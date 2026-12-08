@@ -1,0 +1,506 @@
+(()=>{
+'use strict';
+const PASS=0.75, KEY='atelier.v1';
+const CUR=window.DW_CURRICULUM, WEEKS=window.DW_WEEKS, TRACKS=window.DW_TRACKS, EX=window.DW_EXTRAS||{}, IL=window.DW_ILLUS||{};
+const TC={visual:'#e8603c',cognition:'#4f7cff',research:'#d9a21b',interaction:'#1f9d78',systems:'#8a63e0',access:'#e0508f',ai:'#14a3c7',service:'#7aa62a',product:'#e08a2c',theory:'#9a7355'};
+const CONTENT={};(window.DW_DAYS||[]).forEach(d=>{d.minutes=Math.max(6,Math.round(d.body.split(/\s+/).length/170)+3);d.extras=EX[d.day]||null;d.illus=(IL[d.day]||[]).map(x=>({...x,type:'illus'}));CONTENT[d.day]=d});
+const meta=n=>CUR[n-1];
+const tcs=k=>`style="--tc:${TC[k]}"`;
+const $=s=>document.querySelector(s);
+const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const pad=n=>String(n).padStart(2,'0');
+
+/* ---------- icons ---------- */
+const IC={
+ home:'<path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/>',
+ path:'<path d="M9 4L3 6v14l6-2 6 2 6-2V4l-6 2-6-2z"/><path d="M9 4v14M15 6v14"/>',
+ notes:'<path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 13h7M9 17h5"/>',
+ repeat:'<path d="M17 2l3 3-3 3"/><path d="M4 11V9a4 4 0 014-4h12"/><path d="M7 22l-3-3 3-3"/><path d="M20 13v2a4 4 0 01-4 4H4"/>',
+ compass:'<circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/>',
+ book:'<path d="M4 19.5A2.5 2.5 0 016.5 17H20V3H6.5A2.5 2.5 0 004 5.5z"/><path d="M6.5 17a2.5 2.5 0 000 4H20v-4"/>',
+ sliders:'<path d="M4 6h8M18 6h2M4 12h2M12 12h8M4 18h10M20 18h0"/><circle cx="15" cy="6" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="18" r="2"/>',
+ more:'<circle cx="5" cy="12" r="1.4"/><circle cx="12" cy="12" r="1.4"/><circle cx="19" cy="12" r="1.4"/>',
+ flame:'<path d="M12 3c1 4 5 5 5 10a5 5 0 01-10 0c0-2 1-3 2-4 0 2 1 3 2 3 0-3-1-5 1-9z"/>',
+ check:'<path d="M5 12.5l4.5 4.5L19 7"/>',
+ lock:'<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 018 0v3"/>',
+ clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+ arrow:'<path d="M5 12h14M13 6l6 6-6 6"/>',
+ back:'<path d="M19 12H5M11 6l-6 6 6 6"/>',
+ ext:'<path d="M7 17L17 7M8 7h9v9"/>',
+ play:'<path d="M8 5l11 7-11 7z"/>',
+ print:'<path d="M7 8V3h10v5"/><path d="M7 17H5a1 1 0 01-1-1v-6a2 2 0 012-2h12a2 2 0 012 2v6a1 1 0 01-1 1h-2"/><path d="M7 14h10v7H7z"/>',
+ download:'<path d="M12 4v11M7 11l5 5 5-5M5 20h14"/>',
+ copy:'<rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 012-2h9"/>',
+ star:'<path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/>',
+ pen:'<path d="M4 20l4-1 11-11-3-3L5 16z"/>',
+ target:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/>'
+};
+const icon=(n,s=20)=>`<svg class="i" viewBox="0 0 24 24" width="${s}" height="${s}" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC[n]||''}</svg>`;
+
+/* ---------- state ---------- */
+let S=load();
+function load(){try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.days){s.activity=s.activity||{};s.scores=s.scores||[];s.missed=s.missed||[];s.streak=s.streak||{last:null,count:0};return s}}catch(e){}return{days:{},missed:[],streak:{last:null,count:0},activity:{},scores:[],theme:'auto',paceLock:false,started:today()}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}if(typeof scheduleUpload==='function')scheduleUpload()}
+function dstr(d){return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())}
+function today(){return dstr(new Date())}
+const D=n=>S.days[n]||(S.days[n]={read:false,best:0,attempts:0,passedOn:null,note:'',rating:0});
+const passed=n=>!!(S.days[n]&&S.days[n].best>=PASS);
+function unlocked(n){if(n===1)return true;if(!passed(n-1))return false;if(S.paceLock&&S.days[n-1].passedOn===today())return false;return true}
+const doneCount=()=>CUR.filter(c=>passed(c.day)).length;
+const currentDay=()=>{for(const c of CUR)if(!passed(c.day))return c.day;return null};
+function touchStreak(){
+  const t=today(),s=S.streak;S.activity[t]=true;if(s.last===t)return;
+  const y=new Date();y.setDate(y.getDate()-1);
+  s.count=(s.last===dstr(y))?s.count+1:1;s.last=t;
+}
+function theme(){if(S.theme==='auto')document.documentElement.removeAttribute('data-theme');else document.documentElement.setAttribute('data-theme',S.theme)}
+function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('show');clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.remove('show'),2200)}
+
+/* ---------- markdown ---------- */
+function inline(s){return esc(s).replace(/`([^`]+)`/g,'<code>$1</code>').replace(/\*\*([^*]+)\*\*/g,'<strong>$1</strong>').replace(/(^|[^*])\*([^*\n]+)\*/g,'$1<em>$2</em>')}
+function md(src){
+  const L=String(src||'').replace(/\r/g,'').split('\n');let h='',i=0;
+  while(i<L.length){
+    const l=L[i];if(!l.trim()){i++;continue}
+    let m;
+    if((m=l.match(/^(#{1,4})\s+(.*)/))){const lv=Math.max(2,Math.min(3,m[1].length));h+=`<h${lv}>${inline(m[2])}</h${lv}>`;i++;continue}
+    if(/^\s*[-*]\s+/.test(l)){h+='<ul>';while(i<L.length&&/^\s*[-*]\s+/.test(L[i])){h+='<li>'+inline(L[i].replace(/^\s*[-*]\s+/,''))+'</li>';i++}h+='</ul>';continue}
+    if(/^\s*\d+[.)]\s+/.test(l)){h+='<ol>';while(i<L.length&&/^\s*\d+[.)]\s+/.test(L[i])){h+='<li>'+inline(L[i].replace(/^\s*\d+[.)]\s+/,''))+'</li>';i++}h+='</ol>';continue}
+    if(/^>\s?/.test(l)){let q=[];while(i<L.length&&/^>\s?/.test(L[i])){q.push(L[i].replace(/^>\s?/,''));i++}h+='<blockquote>'+inline(q.join(' '))+'</blockquote>';continue}
+    let p=[];while(i<L.length&&L[i].trim()&&!/^(#{1,4}\s|\s*[-*]\s|\s*\d+[.)]\s|>)/.test(L[i])){p.push(L[i]);i++}
+    h+='<p>'+inline(p.join(' '))+'</p>';
+  }
+  return h;
+}
+function splitSecs(body){
+  const secs=[];let cur={t:null,l:[]};
+  String(body||'').replace(/\r/g,'').split('\n').forEach(l=>{
+    const m=l.match(/^##\s+(.*)/);
+    if(m){if(cur.l.join('').trim()||cur.t!==null)secs.push(cur);cur={t:m[1],l:[l]}}else cur.l.push(l)});
+  secs.push(cur);return secs;
+}
+const safeUrl=u=>/^https?:\/\//i.test(u)?u:'#';
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+
+/* ---------- generative cover art (deterministic per day) ---------- */
+function rng(seed){let s=(seed*2654435761)%4294967296;return()=>{s=(s*1664525+1013904223)%4294967296;return s/4294967296}}
+function art(day,track){
+  const r=rng(day*97+track.length*13),c=TC[track];let g='';
+  const kind=day%5;
+  for(let i=0;i<5;i++){const x=40+r()*320,y=30+r()*180,s=26+r()*90;
+    if(kind===0)g+=`<circle cx="${x|0}" cy="${y|0}" r="${s|0}" fill="none" stroke="${c}" stroke-width="${(1+r()*2).toFixed(1)}" opacity="${(.25+r()*.5).toFixed(2)}"/>`;
+    else if(kind===1)g+=`<rect x="${x|0}" y="${y|0}" width="${s|0}" height="${s|0}" rx="${(r()*s/2)|0}" fill="${c}" opacity="${(.1+r()*.35).toFixed(2)}" transform="rotate(${(r()*90)|0} ${x|0} ${y|0})"/>`;
+    else if(kind===2)g+=`<path d="M${(x-s)|0} ${y|0} A${s|0} ${s|0} 0 0 1 ${(x+s)|0} ${y|0}" fill="none" stroke="${c}" stroke-width="${(6+r()*14)|0}" stroke-linecap="round" opacity="${(.2+r()*.5).toFixed(2)}"/>`;
+    else if(kind===3){for(let k=0;k<6;k++)g+=`<line x1="${(x+k*10)|0}" y1="${y|0}" x2="${(x+k*10)|0}" y2="${(y+s)|0}" stroke="${c}" stroke-width="2" opacity="${(.2+r()*.5).toFixed(2)}"/>`}
+    else g+=`<polygon points="${x|0},${y|0} ${(x+s)|0},${(y+r()*s)|0} ${(x+r()*s)|0},${(y+s)|0}" fill="${c}" opacity="${(.12+r()*.4).toFixed(2)}"/>`;
+  }
+  let dots='';for(let i=0;i<5;i++)for(let j=0;j<4;j++)dots+=`<circle cx="${300+i*14}" cy="${176+j*14}" r="1.6" fill="${c}" opacity=".5"/>`;
+  return `<svg class="art" viewBox="0 0 400 240" preserveAspectRatio="xMaxYMid slice" aria-hidden="true">${g}${dots}</svg>`;
+}
+
+/* ---------- visual figures ---------- */
+function fig(v){
+  const T=esc;let b='';
+  switch(v.type){
+  case 'flow':case 'cycle':
+    b=`<ol class="flow ${v.type}">${(v.steps||[]).map((s,i)=>`<li><span class="no">${i+1}</span><b>${T(s.t)}</b>${s.d?`<span>${T(s.d)}</span>`:''}</li>`).join('')}</ol>${v.type==='cycle'?'<div class="loopback">'+icon('repeat',16)+' then repeat and refine</div>':''}`;break;
+  case 'compare':
+    b=`<div class="cmp"><div class="a"><h4>${T(v.left.title)}</h4><ul>${(v.left.items||[]).map(i=>`<li>${T(i)}</li>`).join('')}</ul></div><div class="b"><h4>${T(v.right.title)}</h4><ul>${(v.right.items||[]).map(i=>`<li>${T(i)}</li>`).join('')}</ul></div></div>`;break;
+  case 'matrix':{
+    const c=v.cells||[];b=`<div class="mtx"><span class="ay">${T(v.y[1])} ↑</span><div class="cells">${c.map(x=>`<div><b>${T(x.t)}</b><span>${T(x.d||'')}</span></div>`).join('')}</div><span class="ax">${T(v.x[0])} ← → ${T(v.x[1])}</span><span class="ay2">↓ ${T(v.y[0])}</span></div>`;break}
+  case 'layers':
+    b=`<div class="lay">${(v.levels||[]).map((l,i,a)=>`<div style="--w:${52+i*(48/Math.max(a.length-1,1))}%"><b>${T(l.t)}</b><span>${T(l.d||'')}</span></div>`).join('')}</div>`;break;
+  case 'spectrum':
+    b=`<div class="spec"><div class="line"><span>${T(v.left)}</span><span>${T(v.right)}</span></div><div class="track">${(v.marks||[]).map((m,i)=>`<i style="left:${Math.max(4,Math.min(96,m.pos))}%" class="${i%2?'dn':'up'}"><em>${T(m.t)}</em></i>`).join('')}</div></div>`;break;
+  case 'hub':
+    b=`<div class="hub"><div class="core">${T(v.center)}</div><div class="spk">${(v.spokes||[]).map(s=>`<div><b>${T(s.t)}</b><span>${T(s.d||'')}</span></div>`).join('')}</div></div>`;break;
+  case 'stats':
+    b=`<div class="sts">${(v.items||[]).map(s=>`<div><b>${T(s.v)}</b><span>${T(s.l)}</span></div>`).join('')}</div>`;break;
+  case 'ui':{
+    const g={button:['<button class="m-btn p">Continue</button><button class="m-btn">Skip</button>','<button class="m-btn p">Continue</button><button class="m-btn p">Skip</button><button class="m-btn p">Back</button>'],
+      form:['<label class="m-l">Email</label><div class="m-in">name@email.com</div><small>We will only use it for receipts.</small>','<div class="m-in ph">Email</div><small class="er">Invalid</small>'],
+      card:['<div class="m-h">Quarterly report</div><div class="m-s">Updated today · 4 min read</div><button class="m-btn p">Open</button>','<div class="m-flat">Quarterly report Updated today 4 min read Open</div>'],
+      nav:['<div class="m-nav"><i class="on">Home</i><i>Search</i><i>Saved</i><i>Profile</i></div>','<div class="m-nav dense"><i>Home</i><i>Srch</i><i>Sav</i><i>Prof</i><i>Set</i><i>Help</i><i>More</i><i>Misc</i></div>']}[v.variant]||['',''];
+    b=`<div class="uim"><div class="good"><span class="tag">Clearer</span><div class="stage">${g[0]}</div><p>${T(v.good)}</p></div><div class="bad"><span class="tag">Harder</span><div class="stage">${g[1]}</div><p>${T(v.bad)}</p></div></div>`;break}
+  case 'illus':b=`<div class="illus">${String(v.svg).replace(/<script[\s\S]*?<\/script>/gi,'').replace(/\son\w+=('[^']*'|"[^"]*")/gi,'')}</div>`;break;
+  default:return '';
+  }
+  return `<figure class="fig ${v.type==='illus'?'pic':''}"><figcaption class="ft"><span class="figtag">${v.type==='illus'?'Illustration':'Figure'}</span>${T(v.title)}</figcaption>${b}<p class="fc">${T(v.caption)}</p></figure>`;
+}
+
+/* ---------- shell ---------- */
+const NAV=[['','home','Today'],['path','path','Path'],['notes','notes','Notes'],['review','repeat','Review'],['compass','compass','Compass'],['glossary','book','Glossary'],['settings','sliders','Settings']];
+const TABS=[['','home','Today'],['path','path','Path'],['notes','notes','Notes'],['review','repeat','Review'],['more','more','More']];
+function renderNav(route){
+  const r=route[0]||'';
+  const act=k=>k===r||(k==='path'&&(r==='week'||r==='day'||r==='quiz'))||(k==='more'&&(r==='glossary'||r==='settings'||r==='compass'));
+  const dn=doneCount();
+  $('#side').innerHTML=`<div class="brand"><i><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="7"/><path d="M12 5v14M5 12h14" stroke-linecap="round"/></svg></i><span>Atelier<small>Design, daily</small></span></div>
+   <nav class="menu">${NAV.map(n=>`<a class="nav" href="#/${n[0]}" ${act(n[0])?'aria-current="page"':''}>${icon(n[1],19)}<span>${n[2]}</span></a>`).join('')}</nav>
+   <div class="spacer"></div>
+   <div class="mini"><div class="mrow"><span>Journey</span><b>${dn}<em>/90</em></b></div><div class="bar"><i style="width:${dn/90*100}%"></i></div><div class="mrow sm">${icon('flame',15)}<span>${S.streak.count} day streak</span></div></div>`;
+  $('#tabbar').innerHTML=TABS.map(n=>`<a href="#/${n[0]}" ${act(n[0])?'aria-current="page"':''}>${icon(n[1],21)}<span>${n[2]}</span></a>`).join('');
+}
+
+/* ---------- Home ---------- */
+function spark(){
+  const a=S.scores.slice(-12).map(x=>x.s);if(a.length<2)return '<svg class="spark" viewBox="0 0 100 28" preserveAspectRatio="none"><line x1="0" y1="20" x2="100" y2="20" stroke="currentColor" stroke-dasharray="2 4" opacity=".4" vector-effect="non-scaling-stroke"/></svg>';
+  const p=a.map((v,i)=>`${(i/(a.length-1)*100).toFixed(1)},${(26-v*24).toFixed(1)}`).join(' ');
+  return `<svg class="spark" viewBox="0 0 100 28" preserveAspectRatio="none"><polyline points="${p}" fill="none" stroke="currentColor" stroke-width="2" vector-effect="non-scaling-stroke" stroke-linejoin="round" stroke-linecap="round"/></svg>`;
+}
+function weekDots(ds,cd){return ds.map(c=>`<i class="${passed(c.day)?'d':c.day===cd?'c':unlocked(c.day)?'u':''}"></i>`).join('')}
+function vHome(){
+  const done=doneCount(),cd=currentDay(),m=cd&&meta(cd),c=cd&&CONTENT[cd];
+  const avg=(()=>{const a=CUR.filter(x=>S.days[x.day]&&S.days[x.day].best>0).map(x=>S.days[x.day].best);return a.length?Math.round(a.reduce((x,y)=>x+y,0)/a.length*100):0})();
+  const week7=[...Array(7)].map((_,i)=>{const d=new Date();d.setDate(d.getDate()-(6-i));return `<i class="${S.activity[dstr(d)]?'on':''}" title="${dstr(d)}"></i>`}).join('');
+  const hero=cd?`<section class="hero" ${tcs(m.track)}>${art(cd,m.track)}<div class="hbody"><div class="eyebrow"><span class="pip"></span>${S.days[cd]&&S.days[cd].read?'Ready for the quiz':(done?'Up next':'Start here')} · Day ${cd} of 90 · ${esc(TRACKS[m.track].name)}</div>
+   <h2>${esc(m.title)}</h2><p>${esc(c?c.summary:'This lesson is being prepared.')}</p>
+   <div class="row" style="margin-top:22px">${unlocked(cd)?`<a class="btn acc" href="#/day/${cd}">${S.days[cd]&&S.days[cd].read?'Take the quiz':'Open lesson'} ${icon('arrow',18)}</a><span class="chip dim">${icon('clock',14)} ${c?c.minutes:'–'} min</span>`:`<span class="chip dim">Unlocks tomorrow · pace lock on</span>`}</div></div></section>`
+   :`<section class="hero"><div class="hbody"><div class="eyebrow">Journey complete</div><h2>All 90 days done.</h2><p>Open your Compass to see where your curiosity and strengths point.</p><div class="row" style="margin-top:22px"><a class="btn acc" href="#/compass">Open Compass ${icon('arrow',18)}</a></div></div></section>`;
+  const cells=CUR.map(x=>`<i class="${passed(x.day)?'d':x.day===cd?'c':''}" style="--tc:${TC[x.track]}" title="Day ${x.day}"></i>`).join('');
+  const wk=WEEKS.map((w,wi)=>{const ds=CUR.filter(x=>x.week===wi+1),d=ds.filter(x=>passed(x.day)).length,open=ds.some(x=>unlocked(x.day)),act=ds.some(x=>x.day===cd);
+    const st=d===ds.length?'Complete':act?'In progress':open?'Open':'Locked';
+    return `<a class="wk ${d===ds.length?'full':act?'act':open?'':'lk'}" href="#/week/${wi+1}"><div class="wtop"><span class="wnum">${pad(wi+1)}</span><span class="wst">${st}</span></div><h3>${esc(w)}</h3><div class="wdots">${weekDots(ds,cd)}</div><div class="wfoot"><span>${d} / ${ds.length} days</span>${icon(open||d?'arrow':'lock',15)}</div></a>`}).join('');
+  return `<div class="pghead"><div><div class="eyebrow">${new Date().toLocaleDateString(undefined,{weekday:'long',month:'long',day:'numeric'})}</div><h1>Good to see you.</h1></div></div>${hero}
+  <section class="prog"><div class="pgrid"><div class="grid90">${cells}</div><div class="legend"><span><i class="d"></i> passed</span><span><i class="c"></i> today</span><span><i></i> ahead</span></div></div>
+   <div class="metrics">
+    <div class="met"><span class="ml">${icon('check',16)} Completed</span><b>${done}<em>/90</em></b><span class="ms">${Math.round(done/90*100)}% of the journey</span></div>
+    <div class="met"><span class="ml">${icon('flame',16)} Streak</span><b>${S.streak.count}<em> days</em></b><div class="wk7">${week7}</div></div>
+    <div class="met"><span class="ml">${icon('target',16)} Quiz average</span><b>${avg}<em>%</em></b>${spark()}</div>
+    <a class="met link" href="#/review"><span class="ml">${icon('repeat',16)} To revisit</span><b>${S.missed.length}<em> questions</em></b><span class="ms">Start a review ${icon('arrow',14)}</span></a>
+   </div></section>
+  <div class="sechead"><h2>Thirteen weeks</h2><span class="muted">One theme a week. Pick up where you left off.</span></div><div class="wks">${wk}</div>`;
+}
+
+/* ---------- Path ---------- */
+function vPath(focusWeek){
+  const cd=currentDay();
+  const html=`<div class="pghead"><div><div class="eyebrow">90 lessons</div><h1>The path</h1><p class="lead">One lesson at a time. Score 75% or more on the quiz to open the next day.</p></div></div>`+
+  WEEKS.map((w,wi)=>{const ds=CUR.filter(c=>c.week===wi+1);return `<section class="week" id="wk${wi+1}"><header><span class="wn" aria-hidden="true">${pad(wi+1)}</span><div><div class="eyebrow">Week ${wi+1}</div><h3>${esc(w)}</h3></div><span class="chip dim">${ds.filter(c=>passed(c.day)).length}/${ds.length}</span></header><div class="days">`+
+   ds.map(c=>{const p=passed(c.day),u=unlocked(c.day),cl=p?'done':c.day===cd?'current':!u?'locked':'';
+    return `<a class="daycard ${cl}" ${tcs(c.track)} href="#/day/${c.day}" ${!u?'aria-disabled="true" tabindex="-1"':''}><span class="n">${p?icon('check',18):u?pad(c.day):icon('lock',16)}</span><span class="tx"><b>${esc(c.title)}</b><small><i class="dot"></i>${esc(TRACKS[c.track].name)}${p?` · ${Math.round(S.days[c.day].best*100)}%`:''}</small></span></a>`}).join('')+`</div></section>`}).join('');
+  if(focusWeek)setTimeout(()=>{const e=document.getElementById('wk'+focusWeek);if(e)e.scrollIntoView({behavior:'smooth',block:'start'})},60);
+  return html;
+}
+
+/* ---------- Lesson ---------- */
+function vDay(n){
+  n=+n;const m=meta(n);if(!m)return vPath();
+  if(!unlocked(n))return `<div class="empty"><div class="bigic">${icon('lock',34)}</div><h1 style="font-size:34px">Day ${n} is locked</h1><p class="lead" style="margin:12px auto">${S.paceLock&&passed(n-1)?'Pace lock is on: this day opens tomorrow.':`Pass Day ${n-1}'s quiz with 75% or more to unlock this lesson.`}</p><p style="margin-top:18px"><a class="btn" href="#/path">Back to the path</a></p></div>`;
+  const c=CONTENT[n],st=D(n),tr=TRACKS[m.track];
+  const crumbs=`<div class="crumbs"><a href="#/path">${icon('back',15)} Path</a><span>/</span><span>Week ${m.week} · ${esc(WEEKS[m.week-1])}</span></div>`;
+  if(!c)return crumbs+`<h1>${esc(m.title)}</h1><div class="empty">This lesson is still being prepared.</div>`;
+  const secs=splitSecs(c.body),vis=[...(c.illus||[]),...((c.extras&&c.extras.visuals)||[])];let k=-1,art_='';
+  const toc=[];
+  secs.forEach(s=>{
+    if(s.t===null){art_+=md(s.l.join('\n'));return}
+    k++;toc.push(s.t);
+    art_+=`<section id="s${k}" class="sec">${md(s.l.join('\n'))}${vis.filter(v=>v.after===k).map(fig).join('')}</section>`;
+  });
+  const hasNotes=!!(c.extras&&c.extras.notes);
+  const stars=[1,2,3,4,5].map(i=>`<button type="button" data-star="${i}" class="${st.rating>=i?'on':''}" aria-label="${i} star${i>1?'s':''}">${icon('star',26)}</button>`).join('');
+  const rail=`<aside class="rail"><div class="rcard"><div class="eyebrow">In this lesson</div><ol class="toc">${toc.map((t,i)=>`<li><a href="#" data-sec="s${i}">${esc(t)}</a></li>`).join('')}</ol></div>
+   <div class="rcard"><div class="eyebrow">Your progress</div><ul class="chk"><li class="${st.read?'ok':''}"><i>${icon('check',13)}</i>Read the lesson</li><li class="${passed(n)?'ok':''}"><i>${icon('check',13)}</i>Pass the quiz${passed(n)?' · '+Math.round(st.best*100)+'%':''}</li><li class="${st.rating?'ok':''}"><i>${icon('check',13)}</i>Rate it</li></ul>
+   ${hasNotes?`<a class="btn ghost sm full ${st.read?'':'off'}" ${st.read?`href="#/notes/${n}"`:'aria-disabled="true"'}>${icon('notes',16)} Revision notes</a>`:''}</div></aside>`;
+  return `${crumbs}<header class="dayhead" ${tcs(m.track)}>${art(n,m.track)}<div class="dhin"><div class="row"><span class="chip">Day ${n}</span><span class="chip tc"><i class="dot"></i>${tr.name}</span><span class="chip dim">${icon('clock',14)} ${c.minutes} min read</span>${passed(n)?`<span class="chip ok">${icon('check',14)} Passed ${Math.round(st.best*100)}%</span>`:''}</div>
+  <h1>${esc(m.title)}</h1><p class="lead">${esc(c.summary)}</p></div></header>
+  <div class="lesson" ${tcs(m.track)}><div class="lmain"><article class="article">${art_}</article>
+  <section class="panel key"><h3>Key takeaways</h3><ul>${(c.takeaways||[]).map(t=>`<li>${inline(t)}</li>`).join('')}</ul></section>
+  ${(c.terms&&c.terms.length)?`<section class="panel"><h3>Terms to remember</h3><dl class="terms">${c.terms.map(t=>`<div><dt>${esc(t[0])}</dt><dd>${esc(t[1])}</dd></div>`).join('')}</dl></section>`:''}
+  <section class="panel try"><h3>${icon('pen',15)} Try it · 10 minutes</h3><p>${inline(c.reflect||'')}</p><textarea id="note" placeholder="Your own notes and reflections (saved on this device)" aria-label="Notes">${esc(st.note||'')}</textarea></section>
+  <section class="panel links"><h3>Go deeper</h3>${(c.links||[]).map(l=>`<a href="${safeUrl(l.url)}" target="_blank" rel="noopener noreferrer"><span>${esc(l.label)}</span>${icon('ext',16)}</a>`).join('')}${c.video?`<a href="${safeUrl(c.video.url)}" target="_blank" rel="noopener noreferrer"><span>${esc(c.video.label)}</span>${icon('play',16)}</a>`:''}</section>
+  <section class="panel"><h3>How much did this spark your curiosity?</h3><div class="stars" id="stars">${stars}</div></section>
+  <div class="cta">${st.read?`<button class="btn ghost" id="unread">${icon('check',17)} Read</button>`:`<button class="btn ghost" id="read">Mark as read</button>`}<a class="btn acc" ${st.read?`href="#/quiz/${n}"`:'aria-disabled="true"'} id="toquiz">${passed(n)?'Retake quiz':'Take the quiz'} ${icon('arrow',17)}</a>${hasNotes?`<a class="btn ghost" ${st.read?`href="#/notes/${n}"`:'aria-disabled="true"'} id="tonotes">${icon('notes',17)} Notes</a>`:''}</div></div>${rail}</div>`;
+}
+function afterDay(n){
+  const st=D(n);
+  const note=$('#note');if(note)note.addEventListener('input',()=>{st.note=note.value;st.u=Date.now();save()});
+  const r=$('#read');if(r)r.onclick=()=>{st.read=true;st.u=Date.now();touchStreak();save();render();window.scrollTo({top:document.body.scrollHeight,behavior:'smooth'});toast('Marked as read. Quiz and notes are ready.')};
+  const u=$('#unread');if(u)u.onclick=()=>{st.read=false;st.u=Date.now();save();render()};
+  ['#toquiz','#tonotes'].forEach(s=>{const e=$(s);if(e&&!st.read)e.onclick=ev=>{ev.preventDefault();toast('Mark the lesson as read first')}});
+  document.querySelectorAll('.rail .off').forEach(e=>e.onclick=ev=>{ev.preventDefault();toast('Mark the lesson as read first')});
+  document.querySelectorAll('[data-star]').forEach(b=>b.onclick=()=>{st.rating=+b.dataset.star;st.u=Date.now();save();document.querySelectorAll('[data-star]').forEach(x=>x.classList.toggle('on',+x.dataset.star<=st.rating))});
+  document.querySelectorAll('[data-sec]').forEach(a=>a.onclick=e=>{e.preventDefault();const t=document.getElementById(a.dataset.sec);if(t)t.scrollIntoView({behavior:'smooth',block:'start'})});
+  const links=[...document.querySelectorAll('[data-sec]')];
+  if(links.length&&'IntersectionObserver' in window){
+    const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)links.forEach(l=>l.classList.toggle('on',l.dataset.sec===e.target.id))}),{rootMargin:'-20% 0px -70% 0px'});
+    document.querySelectorAll('.sec').forEach(s=>io.observe(s));}
+}
+
+/* ---------- Notes ---------- */
+function notesText(n){
+  const c=CONTENT[n],N=c.extras.notes,m=meta(n);let t=`# Day ${n}: ${m.title}\n\n> ${N.oneLiner}\n\n`;
+  N.sections.forEach(s=>{t+=`## ${s.h}\n`+s.items.map(i=>`- ${i}`).join('\n')+'\n\n'});
+  if(N.mnemonic)t+=`## Remember\n${N.mnemonic.phrase}${N.mnemonic.expands?' = '+N.mnemonic.expands:''}\n\n`;
+  if(N.mistakes)t+=`## Common mistakes\n`+N.mistakes.map(i=>`- ${i}`).join('\n')+'\n\n';
+  if(N.recall)t+=`## Cover and recall\n`+N.recall.map((r,i)=>`${i+1}. ${r.q}\n   Answer: ${r.a}`).join('\n')+'\n';
+  return t;
+}
+function vNotes(n){
+  n=+n;const m=meta(n),c=CONTENT[n];
+  if(!m||!c||!c.extras||!c.extras.notes)return `<div class="empty"><h1 style="font-size:34px">Notes are not ready</h1><p class="lead" style="margin:12px auto">This day's revision sheet is not available yet.</p><p style="margin-top:18px"><a class="btn" href="#/notes">All notes</a></p></div>`;
+  if(!unlocked(n))return vDay(n);
+  const N=c.extras.notes,first=(c.extras.visuals||[])[0];
+  const sec=N.sections.map(s=>`<section class="nsec"><h3>${esc(s.h)}</h3><ul>${s.items.map(i=>`<li>${esc(i)}</li>`).join('')}</ul></section>`).join('');
+  return `<div class="noprint crumbs"><a href="#/day/${n}">${icon('back',15)} Back to lesson</a><span>/</span><span>Revision notes</span></div>
+  <div class="noprint pghead tight"><div><div class="eyebrow">Notebook sheet · Day ${n}</div><h1 style="font-size:clamp(28px,4vw,44px)">Revision notes</h1><p class="lead">Read these, then cover the page and try the recall questions. Print or copy them next to your own notebook to spot anything missing.</p></div>
+   <div class="row nact"><button class="btn sm" id="print">${icon('print',16)} Print / Save PDF</button><button class="btn ghost sm" id="copy">${icon('copy',16)} Copy text</button><button class="btn ghost sm" id="dl">${icon('download',16)} Download .md</button></div></div>
+  <article class="sheet" ${tcs(m.track)}><header class="shead"><div><span class="stamp">Day ${pad(n)}</span><h2>${esc(m.title)}</h2><div class="smeta">${esc(TRACKS[m.track].name)} · Week ${m.week}</div></div></header>
+   <div class="one"><span>In one line</span>${esc(N.oneLiner)}</div>
+   <div class="ncols">${sec}</div>
+   ${first?fig(first):''}
+   <div class="nrow">
+    ${N.mnemonic?`<div class="mnem"><span>Remember</span><b>${esc(N.mnemonic.phrase)}</b>${N.mnemonic.expands?`<p>${esc(N.mnemonic.expands)}</p>`:''}</div>`:''}
+    ${(N.mistakes||[]).length?`<div class="mist"><span>Watch out</span><ul>${N.mistakes.map(i=>`<li>${esc(i)}</li>`).join('')}</ul></div>`:''}
+   </div>
+   ${(N.recall||[]).length?`<div class="recall"><h3>Cover and recall</h3>${N.recall.map((r,i)=>`<details><summary><span>${i+1}</span>${esc(r.q)}</summary><p>${esc(r.a)}</p></details>`).join('')}</div>`:''}
+   <footer class="sfoot">Design Atelier · Day ${n} · ${new Date().toLocaleDateString()}</footer></article>`;
+}
+function afterNotes(n){
+  const p=$('#print');if(p)p.onclick=()=>{document.querySelectorAll('.recall details').forEach(d=>d.open=true);window.print()};
+  const cp=$('#copy');if(cp)cp.onclick=()=>{const t=notesText(+n);(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>toast('Notes copied'),()=>toast('Copy not available here'))};
+  const dl=$('#dl');if(dl)dl.onclick=()=>{const b=new Blob([notesText(+n)],{type:'text/markdown'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=`day-${pad(n)}-notes.md`;a.click()};
+}
+function vNotesIndex(){
+  const items=CUR.filter(c=>CONTENT[c.day]&&CONTENT[c.day].extras&&CONTENT[c.day].extras.notes&&unlocked(c.day)&&D(c.day).read);
+  return `<div class="pghead"><div><div class="eyebrow">Your notebook</div><h1>Revision notes</h1><p class="lead">A one-to-two page sheet for every lesson you have read. Built to be memorised: summary, mnemonic, common mistakes, and cover-and-recall questions.</p></div></div>`+
+  (items.length?`<div class="nlist">${items.map(c=>`<a class="ncard" ${tcs(c.track)} href="#/notes/${c.day}"><span class="n">${pad(c.day)}</span><span><b>${esc(c.title)}</b><small>${esc(CONTENT[c.day].extras.notes.oneLiner)}</small></span>${icon('arrow',16)}</a>`).join('')}</div>`:`<div class="empty card" style="margin-top:22px">Read your first lesson and its notes will appear here.</div>`);
+}
+
+/* ---------- quiz ---------- */
+let Q=null;
+function startQuiz(n){const c=CONTENT[n];if(!c)return;
+  const qs=shuffle(c.quiz.map((q,i)=>({...q,day:n,qi:i}))).map(q=>({...q,order:shuffle(q.options.map((o,i)=>i))}));
+  Q={mode:'day',n,qs,i:0,ans:[],picked:null}}
+function startReview(){
+  const pool=[];S.missed.forEach(k=>{const [d,qi]=k.split(':').map(Number);const c=CONTENT[d];if(c&&c.quiz[qi])pool.push({...c.quiz[qi],day:d,qi})});
+  if(pool.length<8){const done=CUR.filter(c=>passed(c.day)&&CONTENT[c.day]).map(c=>c.day);let t=0;
+    while(pool.length<8&&done.length&&t++<200){const d=done[Math.floor(Math.random()*done.length)],c=CONTENT[d],qi=Math.floor(Math.random()*c.quiz.length);if(!pool.some(p=>p.day===d&&p.qi===qi))pool.push({...c.quiz[qi],day:d,qi})}}
+  Q={mode:'review',qs:shuffle(pool).slice(0,8).map(q=>({...q,order:shuffle(q.options.map((o,i)=>i))})),i:0,ans:[],picked:null}}
+function vQuiz(n){n=+n;if(!unlocked(n)||!CONTENT[n])return vDay(n);if(!Q||Q.mode!=='day'||Q.n!==n)startQuiz(n);return renderQ(`#/day/${n}`,`Day ${n} quiz`)}
+function vReview(){
+  if(!Q||Q.mode!=='review'){
+    const avail=CUR.some(c=>passed(c.day)&&CONTENT[c.day]);
+    if(!avail&&!S.missed.length)return `<div class="pghead"><div><div class="eyebrow">Spaced review</div><h1>Review</h1><p class="lead">Questions you missed come back here, mixed with ones from lessons you have passed.</p></div></div><div class="empty card" style="margin-top:22px">Finish your first lesson, then come back.</div>`;
+    return `<div class="pghead"><div><div class="eyebrow">Spaced review</div><h1>Review</h1><p class="lead">Retention beats exposure. Eight quick questions: first the ones you got wrong before, then random ones from earlier lessons.</p></div></div>
+    <div class="card" style="margin-top:22px;display:flex;gap:24px;align-items:center;flex-wrap:wrap"><div class="met" style="padding:0"><span class="ml">${icon('repeat',16)} Waiting for you</span><b>${S.missed.length}<em> questions</em></b></div><button class="btn acc" id="startrev">Start review ${icon('arrow',18)}</button></div>`;
+  }
+  return renderQ('#/review','Review');
+}
+function renderQ(back,title){
+  const q=Q.qs[Q.i],total=Q.qs.length;if(Q.i>=total)return renderResult(back,title);
+  const L='ABCD',rev=Q.picked!==null;
+  const o=q.order.map((oi,k)=>{let cls='';if(rev){if(oi===q.answer)cls='right';else if(oi===Q.picked)cls='wrong'}
+    return `<button class="opt ${cls}" data-o="${oi}" ${rev?'disabled':''}><span class="k">${cls==='right'?icon('check',15):L[k]}</span><span>${esc(q.options[oi])}</span></button>`}).join('');
+  return `<div class="quiz"><div class="crumbs"><a href="${back}" id="quit">${icon('back',15)} Leave quiz</a></div>
+  <div class="qmeta"><span>${title}${Q.mode==='review'?` · from Day ${q.day}`:''}</span><span>${Q.i+1} / ${total}</span></div><div class="bar"><i style="width:${(Q.i+(rev?1:0))/total*100}%"></i></div>
+  <p class="q">${esc(q.q)}</p><div class="opts" role="group" aria-label="Answers">${o}</div>
+  ${rev?`<div class="why"><strong>${Q.picked===q.answer?'Correct.':'Not quite.'}</strong> ${esc(q.why||'')}</div><div class="row" style="margin-top:20px"><button class="btn acc" id="next">${Q.i+1===total?'See result':'Next'} ${icon('arrow',17)}</button></div>`:''}</div>`;
+}
+function renderResult(back,title){
+  const total=Q.qs.length,right=Q.ans.filter(Boolean).length,sc=right/total,ok=sc>=PASS;
+  if(!Q.recorded){Q.recorded=true;S.mu=Date.now();
+    Q.qs.forEach((q,i)=>{const k=q.day+':'+q.qi,ix=S.missed.indexOf(k);if(Q.ans[i]){if(ix>-1)S.missed.splice(ix,1)}else if(ix<0)S.missed.push(k)});
+    if(Q.mode==='day'){const st=D(Q.n);st.u=Date.now();st.attempts++;const was=passed(Q.n);if(sc>st.best)st.best=sc;if(!was&&sc>=PASS)st.passedOn=today();S.scores.push({day:Q.n,s:sc,d:today()})}
+    touchStreak();save();}
+  if(Q.mode==='review')return `<div class="quiz card score"><div class="eyebrow">Review complete</div><div class="big">${right}<em>/${total}</em></div><p class="lead" style="margin:10px auto">${sc>=PASS?'Strong recall. These memories are getting sturdier.':'Good. A little struggle is how memories stick. Those questions will return.'}</p><div class="row" style="justify-content:center;margin-top:22px"><button class="btn acc" id="again">Another round</button><a class="btn ghost" href="#/" id="done">Home</a></div></div>`;
+  const n=Q.n,nextOk=n<90&&unlocked(n+1),hasNotes=!!(CONTENT[n].extras&&CONTENT[n].extras.notes);
+  const msg=ok?(n===90?'You completed the 90-day path. Open your Compass.':(S.paceLock?`Day ${n+1} opens tomorrow.`:`Day ${n+1} is unlocked.`)):`You need ${Math.ceil(PASS*total)} of ${total} to pass. Re-read the lesson or its notes, then try again. Questions are reshuffled.`;
+  const wrong=Q.qs.map((q,i)=>Q.ans[i]?'':`<li><b>${esc(q.q)}</b><span>${esc(q.options[q.answer])}</span></li>`).join('');
+  return `<div class="quiz card score"><div class="eyebrow">${title}</div><div class="big ${ok?'pass':'fail'}">${Math.round(sc*100)}<em>%</em></div><p style="margin-top:8px;font-weight:600">${right} of ${total} correct</p><p class="lead" style="margin:10px auto"><strong class="${ok?'pass':'fail'}">${ok?'Passed.':'Not yet.'}</strong> ${msg}</p>
+  <div class="row" style="justify-content:center;margin-top:22px">${ok?(n===90?`<a class="btn acc" href="#/compass">Open Compass ${icon('arrow',17)}</a>`:nextOk?`<a class="btn acc" href="#/day/${n+1}">Continue to Day ${n+1} ${icon('arrow',17)}</a>`:`<a class="btn acc" href="#/">Home</a>`):`<a class="btn acc" href="#/day/${n}">Re-read lesson</a><button class="btn ghost" id="retry">Retry quiz</button>`}${hasNotes?`<a class="btn ghost" href="#/notes/${n}">${icon('notes',17)} Get revision notes</a>`:''}</div>
+  ${wrong?`<details class="miss"><summary>Review what you missed (${total-right})</summary><ul>${wrong}</ul></details>`:''}</div>`;
+}
+function afterQuiz(){
+  document.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{const q=Q.qs[Q.i];if(Q.picked!==null)return;Q.picked=+b.dataset.o;Q.ans[Q.i]=Q.picked===q.answer;render(true);const nx=$('#next');if(nx)nx.focus({preventScroll:true})});
+  const nx=$('#next');if(nx)nx.onclick=()=>{Q.i++;Q.picked=null;render();window.scrollTo(0,0)};
+  const rt=$('#retry');if(rt)rt.onclick=()=>{startQuiz(Q.n);render()};
+  const ag=$('#again');if(ag)ag.onclick=()=>{startReview();render()};
+  const sr=$('#startrev');if(sr)sr.onclick=()=>{startReview();render()};
+  const qt=$('#quit');if(qt)qt.onclick=()=>{Q=null};
+  const dn=$('#done');if(dn)dn.onclick=()=>{Q=null};
+}
+
+/* ---------- Compass / Glossary / Settings / More ---------- */
+function vCompass(){
+  const done=doneCount();
+  const rows=Object.keys(TRACKS).map(k=>{
+    const ds=CUR.filter(c=>c.track===k),seen=ds.filter(c=>S.days[c.day]&&S.days[c.day].best>0);
+    const sc=seen.length?seen.reduce((a,c)=>a+S.days[c.day].best,0)/seen.length:0;
+    const rated=ds.filter(c=>S.days[c.day]&&S.days[c.day].rating>0);
+    const cu=rated.length?rated.reduce((a,c)=>a+S.days[c.day].rating,0)/rated.length/5:0;
+    const notes=ds.filter(c=>S.days[c.day]&&S.days[c.day].note&&S.days[c.day].note.trim().length>40).length;
+    const pull=rated.length?(cu*.6+sc*.3+Math.min(notes/Math.max(ds.length,1),1)*.1):0;
+    return{k,ds:ds.length,seen:seen.length,sc,cu,pull,rated:rated.length,notes};
+  }).sort((a,b)=>b.pull-a.pull);
+  const top=rows.filter(r=>r.rated>0).slice(0,3),enough=done>=10;
+  const bars=rows.map(r=>`<div class="crow" style="--tc:${TC[r.k]}"><div class="chead"><span class="l"><i class="dot"></i>${TRACKS[r.k].name}</span><b>${r.rated?Math.round(r.pull*100):'–'}</b></div><div class="bar"><i style="width:${Math.round(r.pull*100)}%;background:var(--tc)"></i></div><div class="csub">${r.seen}/${r.ds} lessons · quiz avg ${r.seen?Math.round(r.sc*100)+'%':'–'} · curiosity ${r.rated?(r.cu*5).toFixed(1)+'/5':'–'} · ${r.notes} deep notes</div></div>`).join('');
+  return `<div class="pghead"><div><div class="eyebrow">Find your direction</div><h1>Design Compass</h1><p class="lead">Each lesson belongs to a track. Your star ratings (curiosity), quiz strength and the depth of your notes combine into a pull score per track. Use it to choose where to go deeper.</p></div></div>
+  ${enough&&top.length?`<section class="hero" style="margin-top:24px"><div class="hbody"><div class="eyebrow"><span class="pip"></span>Right now you are drawn to</div><h2>${top.map(t=>TRACKS[t.k].name).join(' · ')}</h2><p>${done<90?`Based on ${done} completed lessons. It sharpens as you go, so rate every lesson honestly.`:'Based on your full 90 days. Take your top track and plan a focused six-month deep-dive: one question, three sources, one artefact.'}</p></div></section>`:`<div class="card" style="margin-top:24px">Complete at least 10 lessons and rate them with stars to see your first reading.</div>`}
+  <div class="sechead"><h2>Track by track</h2></div><div class="card compass">${bars}</div>
+  <div class="sechead"><h2>Next steps</h2></div><div class="card"><ul class="plain"><li>Pick your top two tracks and re-read the lessons you rated 4–5 stars.</li><li>Write a one-page question in your own words for each: <em>what do I still not understand here?</em></li><li>Find three sources for each question and compare how they disagree.</li></ul></div>`;
+}
+function vGlossary(){
+  const items=[];CUR.forEach(c=>{const x=CONTENT[c.day];if(x&&x.terms&&(passed(c.day)||(S.days[c.day]&&S.days[c.day].read)))x.terms.forEach(t=>items.push({t:t[0],d:t[1],day:c.day}))});
+  items.sort((a,b)=>a.t.localeCompare(b.t));
+  return `<div class="pghead"><div><div class="eyebrow">Vocabulary</div><h1>Glossary</h1><p class="lead">Terms appear here as you read each lesson.</p></div></div><input class="search" id="gsearch" type="search" placeholder="Search terms" aria-label="Search terms"><div id="glist">${items.length?items.map(i=>`<div class="gl" data-s="${esc((i.t+' '+i.d).toLowerCase())}"><b>${esc(i.t)}</b> <small>Day ${i.day}</small><div class="muted">${esc(i.d)}</div></div>`).join(''):'<div class="empty">Nothing yet. Read your first lesson.</div>'}</div>`;
+}
+function afterGlossary(){const s=$('#gsearch');if(s)s.oninput=()=>{const v=s.value.toLowerCase();document.querySelectorAll('.gl').forEach(g=>g.style.display=g.dataset.s.includes(v)?'':'none')}}
+function vMore(){return `<div class="pghead"><div><h1>More</h1></div></div><div class="nlist" style="margin-top:22px"><a class="ncard" href="#/compass"><span class="n">${icon('compass',20)}</span><span><b>Compass</b><small>See which areas pull you most</small></span>${icon('arrow',16)}</a><a class="ncard" href="#/glossary"><span class="n">${icon('book',20)}</span><span><b>Glossary</b><small>Every term you have met</small></span>${icon('arrow',16)}</a><a class="ncard" href="#/settings"><span class="n">${icon('sliders',20)}</span><span><b>Settings</b><small>Appearance, pace, backup</small></span>${icon('arrow',16)}</a></div>`}
+function vSettings(){
+  return `<div class="pghead"><div><div class="eyebrow">Preferences</div><h1>Settings</h1></div></div><div class="card" style="margin-top:22px">
+  <div class="switch"><div><strong>Appearance</strong><div class="muted sm">Auto follows your device.</div></div><div class="row">${['auto','light','dark'].map(t=>`<button class="btn sm ${S.theme===t?'':'ghost'}" data-theme="${t}">${t[0].toUpperCase()+t.slice(1)}</button>`).join('')}</div></div>
+  <label class="switch"><div><strong>Pace lock</strong><div class="muted sm">Only one new day per calendar day, even if you pass early. Good for slow, steady learning.</div></div><input type="checkbox" id="pace" ${S.paceLock?'checked':''}></label>
+  ${syncCard()}
+  <div class="switch"><div><strong>Back up or move to another device</strong><div class="muted sm">Progress lives on each device. Export here, import on your phone or iPad.</div></div><div class="row"><button class="btn sm" id="exp">Export</button><button class="btn ghost sm" id="imp">Import</button><input type="file" id="file" accept="application/json" hidden></div></div>
+  <div class="switch" style="border:0"><div><strong>Reset all progress</strong><div class="muted sm">Erases scores, notes and streak on this device.</div></div><button class="btn sm ghost danger" id="reset">Reset</button></div></div>
+  <p class="muted sm" style="margin-top:20px">Lessons are original write-ups of established design knowledge. Each links to the authoritative sources, which are worth reading in full.</p><p class="muted sm" style="margin-top:8px">App build 8 · sync starts on launch</p>`;
+}
+function afterSettings(){
+  document.querySelectorAll('[data-theme]').forEach(b=>b.onclick=()=>{S.theme=b.dataset.theme;save();theme();render()});
+  $('#pace').onchange=e=>{S.paceLock=e.target.checked;save()};
+  $('#exp').onclick=()=>{const b=new Blob([JSON.stringify(S,null,1)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='atelier-progress-'+today()+'.json';a.click();toast('Progress exported')};
+  $('#imp').onclick=()=>$('#file').click();
+  $('#file').onchange=e=>{const f=e.target.files[0];if(!f)return;f.text().then(t=>{try{const j=JSON.parse(t);if(!j.days)throw 0;localStorage.setItem(KEY,JSON.stringify(j));S=load();S.mu=Date.now();Object.values(S.days).forEach(x=>x.u=Date.now());save();theme();render();toast('Progress imported')}catch(_){toast('That file is not valid')}})};
+  const si=$('#signin');if(si)si.onclick=signIn;const so=$('#signout');if(so)so.onclick=signOut;const sn=$('#syncnow');if(sn)sn.onclick=()=>syncNow(true);
+  $('#reset').onclick=()=>{if(confirm(SYNC.user?'Erase all progress on this device AND your cloud copy? This cannot be undone.':'Erase all progress on this device? This cannot be undone.')){localStorage.removeItem(KEY);S=load();S.mu=Date.now();Q=null;theme();(SYNC.user?pushNow():Promise.resolve()).finally(()=>{render();toast('Reset')})}};
+}
+
+
+/* ---------- cloud sync (Firebase: Google sign-in + Firestore) ---------- */
+const FB_BASE=new URL('vendor/firebase/',document.baseURI).href;
+const SYNC={status:(window.DW_FIREBASE&&window.DW_FIREBASE.apiKey)?'loading':'unconfigured',user:null,fb:null,ref:null,unsub:null,timer:null,last:null,err:'',applying:false,lastPushed:''};
+const syncable=x=>({v:1,days:x.days,missed:x.missed,mu:x.mu||0,activity:x.activity,scores:x.scores,streak:x.streak});
+const stab=o=>JSON.stringify(o,(k,v)=>v&&typeof v==='object'&&!Array.isArray(v)?Object.fromEntries(Object.entries(v).sort(([a],[b])=>a<b?-1:1)):v);
+const canon=x=>stab(syncable(x));
+function mergeState(a,b){
+  const out={v:1,days:{},activity:{...(a.activity||{}),...(b.activity||{})}};
+  const keys=new Set([...Object.keys(a.days||{}),...Object.keys(b.days||{})]);
+  keys.forEach(k=>{
+    const x=(a.days||{})[k],y=(b.days||{})[k];
+    if(!x||!y){out.days[k]=x||y;return}
+    const nw=(y.u||0)>(x.u||0)?y:x;
+    const best=Math.max(x.best||0,y.best||0);
+    const pass=[x.passedOn,y.passedOn].filter(Boolean).sort()[0]||null;
+    out.days[k]={read:best>0?true:nw.read,best,attempts:Math.max(x.attempts||0,y.attempts||0),passedOn:best>=PASS?pass:null,note:nw.note||'',rating:nw.rating||0,u:Math.max(x.u||0,y.u||0)};
+  });
+  const nm=(b.mu||0)>(a.mu||0)?b:a;out.missed=(nm.missed||[]).slice();out.mu=Math.max(a.mu||0,b.mu||0);
+  const seen=new Set(),sc=[];[...(a.scores||[]),...(b.scores||[])].forEach(r=>{const id=[r.day,r.d,r.s].join('|');if(!seen.has(id)){seen.add(id);sc.push(r)}});out.scores=sc.slice(-300);
+  const sa=a.streak||{last:null,count:0},sb=b.streak||{last:null,count:0};
+  out.streak=(sa.last||'')>(sb.last||'')?sa:(sb.last||'')>(sa.last||'')?sb:(sa.count>=sb.count?sa:sb);
+  return syncable(out);
+}
+function applyRemote(m){S.days=m.days;S.missed=m.missed;S.mu=m.mu;S.activity=m.activity;S.scores=m.scores;S.streak=m.streak;
+  SYNC.applying=true;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}SYNC.applying=false}
+function refreshUI(){const r=(location.hash.replace(/^#\/?/,'')||'').split('/')[0];if(r==='settings'||SYNC.status==='synced'){const a=document.activeElement;if(a&&a.tagName==='TEXTAREA')return;if(Q&&(r==='quiz'||r==='review'))return;render(true)}}
+function syncMsg(){
+  switch(SYNC.status){
+   case 'unconfigured':return 'Cloud sync is not set up yet. Follow SETUP-FIREBASE.md, then paste your config into js/firebase-config.js.';
+   case 'loading':return 'Connecting…';
+   case 'signedout':return 'Sign in to keep your progress on every device.';
+   case 'syncing':return 'Syncing…';
+   case 'synced':return `Synced${SYNC.last?' at '+SYNC.last.toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}):''}.`;
+   case 'offline':return 'Offline. Changes are saved on this device and will sync when you reconnect.';
+   case 'error':return SYNC.err||'Sync error.';
+   default:return '';}
+}
+function syncCard(){
+  if(SYNC.status==='unconfigured')return `<div class="switch"><div><strong>Cloud sync</strong><div class="muted sm">${syncMsg()}</div></div></div>`;
+  const u=SYNC.user;
+  return `<div class="switch"><div><strong>Cloud sync</strong><div class="muted sm">${u?`Signed in as ${esc(u.email||u.displayName||'your account')}. `:''}${esc(syncMsg())}</div></div><div class="row">${u?`<button class="btn sm" id="syncnow">Sync now</button><button class="btn ghost sm" id="signout">Sign out</button>`:`<button class="btn sm acc" id="signin">Sign in with Google</button>`}</div></div>`;
+}
+async function syncInit(){
+  if(SYNC.initing)return;SYNC.initing=true;
+  const cfg=window.DW_FIREBASE;
+  if(!cfg||!cfg.apiKey){SYNC.status='unconfigured';return}
+  SYNC.status='loading';
+  try{
+    const [A,Au,F]=await Promise.all([import(FB_BASE+'firebase-app.js'),import(FB_BASE+'firebase-auth.js'),import(FB_BASE+'firebase-firestore.js')]);
+    const app=A.initializeApp(cfg),auth=Au.getAuth(app),db=F.getFirestore(app);
+    SYNC.fb={A,Au,F,auth,db};document.documentElement.dataset.sync='ready';if(SYNC.status==='loading'){SYNC.status='signedout';refreshSettings()}
+    Au.getRedirectResult(auth).catch(e=>{SYNC.err=authErr(e);SYNC.status='error'});
+    Au.onAuthStateChanged(auth,u=>{SYNC.user=u;if(u)startSync();else{stopSync();SYNC.status='signedout';refreshSettings()}});
+  }catch(e){SYNC.status=navigator.onLine?'error':'offline';SYNC.err='Could not start sync: '+((e&&e.message)||e)+'. Click Sign in to retry.';SYNC.fb=null;SYNC.initing=false;console.error('Sync init failed',e);refreshSettings()}
+}
+function refreshSettings(){if((location.hash||'').startsWith('#/settings'))render(true)}
+function authErr(e){const c=(e&&e.code)||'';
+  if(c==='auth/unauthorized-domain')return 'This website address is not authorised. In Firebase: Authentication → Settings → Authorized domains → add it.';
+  if(c==='auth/popup-closed-by-user'||c==='auth/cancelled-popup-request')return 'Sign-in cancelled.';
+  if(c==='auth/operation-not-allowed')return 'Google sign-in is not enabled in Firebase (Authentication → Sign-in method).';
+  return 'Sign-in failed'+(c?' ('+c+')':'')+'.'}
+async function signIn(){
+  if(!SYNC.fb){toast(SYNC.status==='error'?SYNC.err||'Sync failed to start. Retrying…':'Still connecting to the sync service. Try again in a few seconds.');if(SYNC.status==='error'||SYNC.status==='offline')syncInit();return}
+  const {Au,auth}=SYNC.fb;
+  const prov=new Au.GoogleAuthProvider();
+  try{await Au.signInWithPopup(auth,prov)}
+  catch(e){
+    if(e&&(e.code==='auth/popup-blocked'||e.code==='auth/operation-not-supported-in-this-environment')){try{await Au.signInWithRedirect(auth,prov);return}catch(e2){e=e2}}
+    SYNC.err=authErr(e);SYNC.status='error';toast(SYNC.err);refreshSettings()}
+}
+async function signOut(){const {Au,auth}=SYNC.fb||{};if(Au){await Au.signOut(auth)}toast('Signed out. Progress stays on this device.')}
+function stopSync(){if(SYNC.unsub){SYNC.unsub();SYNC.unsub=null}clearTimeout(SYNC.timer);SYNC.ref=null}
+async function startSync(){
+  const {F,db}=SYNC.fb,u=SYNC.user;stopSync();SYNC.status='syncing';refreshSettings();
+  SYNC.ref=F.doc(db,'users',u.uid);
+  try{
+    const snap=await F.getDoc(SYNC.ref);
+    const remote=snap.exists()&&snap.data().state?JSON.parse(snap.data().state):null;
+    await reconcile(remote,true);
+    SYNC.unsub=F.onSnapshot(SYNC.ref,s=>{if(s.metadata.hasPendingWrites||!s.exists())return;try{reconcile(JSON.parse(s.data().state),false)}catch(_){}},e=>{SYNC.status='error';SYNC.err='Sync stopped: '+(e.code||'error')+'. Check your Firestore rules.';refreshSettings()});
+  }catch(e){SYNC.status=navigator.onLine?'error':'offline';SYNC.err='Could not reach your cloud copy ('+((e&&e.code)||'error')+'). Check the Firestore rules and that the database exists.';refreshSettings()}
+}
+async function reconcile(remote,initial){
+  const local=syncable(S),merged=remote?mergeState(local,remote):mergeState(local,local);
+  const changedLocal=canon(S)!==stab(merged);
+  if(changedLocal){applyRemote(merged);}
+  const remoteStr=remote?stab(syncable(remote)):'';
+  if(!remote||stab(merged)!==remoteStr)await pushState(merged);
+  SYNC.status='synced';SYNC.last=new Date();
+  if(changedLocal&&!initial){const a=document.activeElement;if(!(a&&a.tagName==='TEXTAREA')&&!Q)render(true)}else if(initial&&!Q)render(true);
+}
+async function pushState(st){
+  const {F}=SYNC.fb;if(!SYNC.ref)return;
+  const str=stab(st);if(str===SYNC.lastPushed)return;
+  await F.setDoc(SYNC.ref,{state:str,updatedAt:F.serverTimestamp()});SYNC.lastPushed=str;
+}
+function pushNow(){clearTimeout(SYNC.timer);return pushState(syncable(S)).catch(()=>{})}
+function scheduleUpload(){
+  if(!SYNC.user||!SYNC.ref||SYNC.applying)return;
+  clearTimeout(SYNC.timer);SYNC.status='syncing';
+  SYNC.timer=setTimeout(async()=>{try{await pushState(syncable(S));SYNC.status='synced';SYNC.last=new Date()}catch(e){SYNC.status=navigator.onLine?'error':'offline';SYNC.err='Could not save to the cloud. It will retry.';}refreshSettings()},1500);
+}
+async function syncNow(manual){
+  if(!SYNC.user||!SYNC.ref)return;const {F}=SYNC.fb;SYNC.status='syncing';refreshSettings();
+  try{const snap=await F.getDoc(SYNC.ref);await reconcile(snap.exists()&&snap.data().state?JSON.parse(snap.data().state):null,false);if(manual)toast('Synced');}catch(e){SYNC.status='error';SYNC.err='Sync failed ('+((e&&e.code)||'error')+').';}
+  refreshSettings();
+}
+window.addEventListener('online',()=>{if(SYNC.user)syncNow(false)});
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&SYNC.user&&SYNC.ref)syncNow(false)});
+
+/* ---------- router ---------- */
+function render(keepScroll){
+  const route=(location.hash.replace(/^#\/?/,'')||'').split('/');
+  const y=window.scrollY;let html,after;
+  switch(route[0]){
+    case 'path':html=vPath();break;
+    case 'week':html=vPath(+route[1]);break;
+    case 'day':html=vDay(route[1]);after=()=>afterDay(+route[1]);break;
+    case 'notes':if(route[1]){html=vNotes(route[1]);after=()=>afterNotes(route[1])}else html=vNotesIndex();break;
+    case 'quiz':html=vQuiz(route[1]);after=afterQuiz;break;
+    case 'review':html=vReview();after=afterQuiz;break;
+    case 'compass':html=vCompass();break;
+    case 'glossary':html=vGlossary();after=afterGlossary;break;
+    case 'settings':html=vSettings();after=afterSettings;break;
+    case 'more':html=vMore();break;
+    default:html=vHome();
+  }
+  if(route[0]!=='quiz'&&route[0]!=='review')Q=null;
+  const main=$('#main');main.innerHTML=html;
+  if(!keepScroll){main.style.animation='none';void main.offsetWidth;main.style.animation=''}
+  renderNav(route);if(after)after();
+  if(keepScroll)window.scrollTo(0,y);
+}
+window.addEventListener('hashchange',()=>{render();if(!/^#\/week\//.test(location.hash))window.scrollTo(0,0);$('#main').focus({preventScroll:true})});
+theme();render();syncInit();
+if('serviceWorker' in navigator&&location.protocol.startsWith('http')&&!/nosw/.test(location.search))navigator.serviceWorker.register('sw.js').catch(()=>{});
+})();
