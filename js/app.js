@@ -184,6 +184,12 @@ function vPath(focusWeek){
 }
 
 /* ---------- Lesson ---------- */
+function actions(n,st,hasNotes,small){
+  const sm=small?' sm full':'';
+  return (st.read?`<button class="btn ghost${sm}" data-act="unread">${icon('check',17)} Marked as read</button>`:`<button class="btn ghost${sm}" data-act="read">Mark as read</button>`)+
+   `<a class="btn acc${sm}" data-act="quiz" ${st.read?`href="#/quiz/${n}"`:'aria-disabled="true"'}>${passed(n)?'Retake quiz':'Take the quiz'} ${icon('arrow',17)}</a>`+
+   (hasNotes?`<a class="btn ghost${sm}" data-act="notes" ${st.read?`href="#/notes/${n}"`:'aria-disabled="true"'}>${icon('notes',17)} Revision notes</a>`:'');
+}
 function vDay(n){
   n=+n;const m=meta(n);if(!m)return vPath();
   if(!unlocked(n))return `<div class="empty"><div class="bigic">${icon('lock',34)}</div><h1 style="font-size:34px">Day ${n} is locked</h1><p class="lead" style="margin:12px auto">${S.paceLock&&passed(n-1)?'Pace lock is on: this day opens tomorrow.':`Pass Day ${n-1}'s quiz with 75% or more to unlock this lesson.`}</p><p style="margin-top:18px"><a class="btn" href="#/path">Back to the path</a></p></div>`;
@@ -201,8 +207,8 @@ function vDay(n){
   const stars=[1,2,3,4,5].map(i=>`<button type="button" data-star="${i}" class="${st.rating>=i?'on':''}" aria-label="${i} star${i>1?'s':''}">${icon('star',26)}</button>`).join('');
   const rail=`<aside class="rail"><div class="rcard"><div class="eyebrow">In this lesson</div><ol class="toc">${toc.map((t,i)=>`<li><a href="#" data-sec="s${i}">${esc(t)}</a></li>`).join('')}</ol></div>
    <div class="rcard"><div class="eyebrow">Your progress</div><ul class="chk"><li class="${st.read?'ok':''}"><i>${icon('check',13)}</i>Read the lesson</li><li class="${passed(n)?'ok':''}"><i>${icon('check',13)}</i>Pass the quiz${passed(n)?' · '+Math.round(st.best*100)+'%':''}</li><li class="${st.rating?'ok':''}"><i>${icon('check',13)}</i>Rate it</li></ul>
-   ${hasNotes?`<a class="btn ghost sm full ${st.read?'':'off'}" ${st.read?`href="#/notes/${n}"`:'aria-disabled="true"'}>${icon('notes',16)} Revision notes</a>`:''}</div></aside>`;
-  return `${crumbs}<header class="dayhead" ${tcs(m.track)}>${art(n,m.track)}<div class="dhin"><div class="row"><span class="chip">Day ${n}</span><span class="chip tc"><i class="dot"></i>${tr.name}</span><span class="chip dim">${icon('clock',14)} ${c.minutes} min read</span>${passed(n)?`<span class="chip ok">${icon('check',14)} Passed ${Math.round(st.best*100)}%</span>`:''}</div>
+   <div class="acts stack">${actions(n,st,hasNotes,true)}</div></div></aside>`;
+  return `<div id="rprog" class="rprog"><i></i></div>${crumbs}<header class="dayhead" ${tcs(m.track)}>${art(n,m.track)}<div class="dhin"><div class="row"><span class="chip">Day ${n}</span><span class="chip tc"><i class="dot"></i>${tr.name}</span><span class="chip dim">${icon('clock',14)} ${c.minutes} min read</span>${passed(n)?`<span class="chip ok">${icon('check',14)} Passed ${Math.round(st.best*100)}%</span>`:''}</div>
   <h1>${esc(m.title)}</h1><p class="lead">${esc(c.summary)}</p></div></header>
   <div class="lesson" ${tcs(m.track)}><div class="lmain"><article class="article">${art_}</article>
   <section class="panel key"><h3>Key takeaways</h3><ul>${(c.takeaways||[]).map(t=>`<li>${inline(t)}</li>`).join('')}</ul></section>
@@ -210,15 +216,17 @@ function vDay(n){
   <section class="panel try"><h3>${icon('pen',15)} Try it · 10 minutes</h3><p>${inline(c.reflect||'')}</p><textarea id="note" placeholder="Your own notes and reflections (saved on this device)" aria-label="Notes">${esc(st.note||'')}</textarea></section>
   <section class="panel links"><h3>Go deeper</h3>${(c.links||[]).map(l=>`<a href="${safeUrl(l.url)}" target="_blank" rel="noopener noreferrer"><span>${esc(l.label)}</span>${icon('ext',16)}</a>`).join('')}${c.video?`<a href="${safeUrl(c.video.url)}" target="_blank" rel="noopener noreferrer"><span>${esc(c.video.label)}</span>${icon('play',16)}</a>`:''}</section>
   <section class="panel"><h3>How much did this spark your curiosity?</h3><div class="stars" id="stars">${stars}</div></section>
-  <div class="cta">${st.read?`<button class="btn ghost" id="unread">${icon('check',17)} Read</button>`:`<button class="btn ghost" id="read">Mark as read</button>`}<a class="btn acc" ${st.read?`href="#/quiz/${n}"`:'aria-disabled="true"'} id="toquiz">${passed(n)?'Retake quiz':'Take the quiz'} ${icon('arrow',17)}</a>${hasNotes?`<a class="btn ghost" ${st.read?`href="#/notes/${n}"`:'aria-disabled="true"'} id="tonotes">${icon('notes',17)} Notes</a>`:''}</div></div>${rail}</div>`;
+  <section class="panel endcta"><h3>${st.read?'Next up':'Finished reading?'}</h3><p class="muted" style="margin:0 0 16px">${st.read?'Take the quiz to unlock the next day, or grab your revision notes first.':'Mark the lesson as read to unlock the quiz and your revision notes.'}</p><div class="row acts">${actions(n,st,hasNotes)}</div></section></div>${rail}</div>`;
 }
 function afterDay(n){
   const st=D(n);
   const note=$('#note');if(note)note.addEventListener('input',()=>{st.note=note.value;st.u=Date.now();save()});
-  const r=$('#read');if(r)r.onclick=()=>{st.read=true;st.u=Date.now();touchStreak();save();render();window.scrollTo({top:document.body.scrollHeight,behavior:'smooth'});toast('Marked as read. Quiz and notes are ready.')};
-  const u=$('#unread');if(u)u.onclick=()=>{st.read=false;st.u=Date.now();save();render()};
-  ['#toquiz','#tonotes'].forEach(s=>{const e=$(s);if(e&&!st.read)e.onclick=ev=>{ev.preventDefault();toast('Mark the lesson as read first')}});
-  document.querySelectorAll('.rail .off').forEach(e=>e.onclick=ev=>{ev.preventDefault();toast('Mark the lesson as read first')});
+  document.querySelectorAll('[data-act=read]').forEach(r=>r.onclick=()=>{st.read=true;st.u=Date.now();touchStreak();save();const y=window.scrollY;render();window.scrollTo(0,y);toast('Marked as read. Quiz and notes are ready.')});
+  document.querySelectorAll('[data-act=unread]').forEach(u=>u.onclick=()=>{st.read=false;st.u=Date.now();save();const y=window.scrollY;render();window.scrollTo(0,y)});
+  document.querySelectorAll('[data-act=quiz],[data-act=notes]').forEach(e=>{if(!st.read)e.onclick=ev=>{ev.preventDefault();toast('Mark the lesson as read first')}});
+  const bar=document.getElementById('rprog');
+  if(bar){const upd=()=>{const el=document.querySelector('.article');if(!el)return;const r=el.getBoundingClientRect(),h=r.height-window.innerHeight*.6;const p=Math.max(0,Math.min(1,(-r.top+window.innerHeight*.3)/Math.max(h,1)));bar.firstElementChild.style.width=(p*100)+'%'};
+    window.removeEventListener('scroll',window.__rp||(()=>{}));window.__rp=upd;window.addEventListener('scroll',upd,{passive:true});upd()}
   document.querySelectorAll('[data-star]').forEach(b=>b.onclick=()=>{st.rating=+b.dataset.star;st.u=Date.now();save();document.querySelectorAll('[data-star]').forEach(x=>x.classList.toggle('on',+x.dataset.star<=st.rating))});
   document.querySelectorAll('[data-sec]').forEach(a=>a.onclick=e=>{e.preventDefault();const t=document.getElementById(a.dataset.sec);if(t)t.scrollIntoView({behavior:'smooth',block:'start'})});
   const links=[...document.querySelectorAll('[data-sec]')];
@@ -354,7 +362,7 @@ function vSettings(){
   ${syncCard()}
   <div class="switch"><div><strong>Back up or move to another device</strong><div class="muted sm">Progress lives on each device. Export here, import on your phone or iPad.</div></div><div class="row"><button class="btn sm" id="exp">Export</button><button class="btn ghost sm" id="imp">Import</button><input type="file" id="file" accept="application/json" hidden></div></div>
   <div class="switch" style="border:0"><div><strong>Reset all progress</strong><div class="muted sm">Erases scores, notes and streak on this device.</div></div><button class="btn sm ghost danger" id="reset">Reset</button></div></div>
-  <p class="muted sm" style="margin-top:20px">Lessons are original write-ups of established design knowledge. Each links to the authoritative sources, which are worth reading in full.</p><p class="muted sm" style="margin-top:8px">App build 8 · sync starts on launch</p>`;
+  <p class="muted sm" style="margin-top:20px">Lessons are original write-ups of established design knowledge. Each links to the authoritative sources, which are worth reading in full.</p><p class="muted sm" style="margin-top:8px">App build 9 · reading layout</p>`;
 }
 function afterSettings(){
   document.querySelectorAll('[data-theme]').forEach(b=>b.onclick=()=>{S.theme=b.dataset.theme;save();theme();render()});
