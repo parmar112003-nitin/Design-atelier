@@ -473,3 +473,13 @@ body.ovopen{overflow:hidden}
   :root{--tab:60px}
   .toast{bottom:calc(var(--tab) + 28px + env(safe-area-inset-bottom))}
 }
+
+/* floating frosted tab bar, no outline */
+@media(max-width:900px){
+  .tabbar{left:14px;right:14px;bottom:calc(12px + env(safe-area-inset-bottom));padding:7px 8px;border:0;border-radius:30px;
+    background:color-mix(in srgb,var(--surface) 55%,transparent);-webkit-backdrop-filter:blur(28px) saturate(180%);backdrop-filter:blur(28px) saturate(180%);
+    box-shadow:0 12px 34px rgba(0,0,0,.22),0 2px 8px rgba(0,0,0,.1)}
+  .tabbar::before{display:none}
+  :root{--tab:68px}
+  .toast{bottom:calc(var(--tab) + 36px + env(safe-area-inset-bottom))}
+}
