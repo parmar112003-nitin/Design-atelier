@@ -242,7 +242,7 @@ function afterDay(n){
 
 /* ---------- Narrated overview ---------- */
 let OV=null;
-function ovClose(){if(!OV)return;OV.dead=true;clearTimeout(OV.tm);try{speechSynthesis.cancel()}catch(e){}const x=document.getElementById('ovx');if(x)x.remove();document.body.classList.remove('ovopen');OV=null}
+function ovClose(){if(!OV)return;OV.dead=true;clearTimeout(OV.tm);try{speechSynthesis.cancel()}catch(e){}if(OV&&OV.aud)OV.aud.pause();const x=document.getElementById('ovx');if(x)x.remove();document.body.classList.remove('ovopen');OV=null}
 function openOverview(n){
   const o=window.DW_OVERVIEW&&window.DW_OVERVIEW[n],c=CONTENT[n],m=meta(n);if(!o||!c)return;ovClose();
   const tts='speechSynthesis' in window&&'SpeechSynthesisUtterance' in window;
@@ -253,7 +253,7 @@ function openOverview(n){
   <div class="ovseg">${sc.map(()=>'<i><u></u></i>').join('')}</div>
   <div class="ovstage" id="ovst"></div><div class="ovcap" id="ovcap"></div>
   <div class="ovctl"><button type="button" class="ovb" id="ovp" aria-label="Previous">${icon('back',20)}</button><button type="button" class="ovb big" id="ovpl" aria-label="Play">${icon('play',26)}</button><button type="button" class="ovb" id="ovn" aria-label="Next" style="transform:scaleX(-1)">${icon('back',20)}</button><button type="button" class="ovrate" id="ovr">${OV.rate}×</button></div>
-  <p class="ovnote">${tts?'Narrated with your device voice.':'Voice is not available in this browser, so scenes advance on their own. Read the captions.'}</p></div>`;
+  <p class="ovnote">${tts?'Narrated by Ava.':'Voice is not available in this browser, so scenes advance on their own. Read the captions.'}</p></div>`;
   document.body.appendChild(d);document.body.classList.add('ovopen');
   const $$=id=>document.getElementById(id);
   const words=t=>t.trim().split(/\s+/).length;
@@ -275,18 +275,28 @@ function openOverview(n){
     return dur}
   function next(){if(!OV||OV.dead)return;if(OV.i<sc.length-1)go(OV.i+1);else{OV.playing=false;OV.done=true;ui()}}
   function go(i){
-    OV.tok++;const tok=OV.tok;clearTimeout(OV.tm);try{speechSynthesis.cancel()}catch(e){}
+    OV.tok++;const tok=OV.tok;clearTimeout(OV.tm);try{speechSynthesis.cancel()}catch(e){}if(OV&&OV.aud)OV.aud.pause();
     const dur=show(i);if(!OV.playing)return;
     let fin=false;const done=()=>{if(fin||!OV||OV.tok!==tok)return;fin=true;clearTimeout(OV.tm);OV.tm=setTimeout(()=>{if(OV&&OV.tok===tok)next()},350)};
-    if(OV.tts){
-      try{const u=new SpeechSynthesisUtterance(sc[i].say);u.rate=OV.rate;u.lang='en-US';
-        const vs=speechSynthesis.getVoices(),pv=localStorage.getItem('atelier.ovvoice');
-        const v=vs.find(x=>x.name===pv)||vs.find(x=>/^en/i.test(x.lang)&&/(Samantha|Google US|Natural|Premium|Enhanced|Daniel|Karen)/i.test(x.name))||vs.find(x=>/^en/i.test(x.lang));if(v){u.voice=v;u.lang=v.lang}
-        u.onend=done;u.onerror=done;speechSynthesis.speak(u);
-        OV.tm=setTimeout(done,(dur+8)*1000)}catch(e){OV.tm=setTimeout(done,dur*1000)}
-    }else OV.tm=setTimeout(done,dur*1000)}
+    const speak=()=>{
+      if(OV.tts){
+        try{const u=new SpeechSynthesisUtterance(sc[i].say);u.rate=OV.rate;u.lang='en-US';
+          const vs=speechSynthesis.getVoices(),pv=localStorage.getItem('atelier.ovvoice');
+          const v=vs.find(x=>x.name===pv)||vs.find(x=>/^en/i.test(x.lang)&&/(Samantha|Google US|Natural|Premium|Enhanced|Daniel|Karen)/i.test(x.name))||vs.find(x=>/^en/i.test(x.lang));if(v){u.voice=v;u.lang=v.lang}
+          u.onend=done;u.onerror=done;speechSynthesis.speak(u);
+          OV.tm=setTimeout(done,(dur+8)*1000)}catch(e){OV.tm=setTimeout(done,dur*1000)}
+      }else OV.tm=setTimeout(done,dur*1000)};
+    // recorded teacher voice first; device voice only if the clip can't load
+    try{
+      const a=OV.aud||(OV.aud=new Audio());a.onended=a.onerror=null;a.pause();
+      let started=false;
+      a.onerror=()=>{if(OV&&OV.tok===tok&&!started){started=true;speak()}};
+      a.onended=done;a.src='audio/'+n+'-'+i+'.m4a';a.playbackRate=OV.rate;
+      const pr=a.play();
+      if(pr&&pr.then)pr.then(()=>{started=true;OV.tm=setTimeout(done,((a.duration||dur)/OV.rate+4)*1000)}).catch(()=>{if(OV&&OV.tok===tok&&!started){started=true;speak()}});
+    }catch(e){speak()}}
   function ui(){const b=$$('ovpl');b.innerHTML=icon(OV.playing?'pause':'play',26);b.setAttribute('aria-label',OV.playing?'Pause':'Play')}
-  $$('ovpl').onclick=()=>{if(OV.playing){OV.playing=false;OV.tok++;clearTimeout(OV.tm);try{speechSynthesis.cancel()}catch(e){}d.querySelectorAll('.ovseg .cur u').forEach(u=>{u.style.transition='none'});ui()}else{OV.playing=true;const restart=OV.done;OV.done=false;ui();go(restart?0:OV.i)}};
+  $$('ovpl').onclick=()=>{if(OV.playing){OV.playing=false;OV.tok++;clearTimeout(OV.tm);try{speechSynthesis.cancel()}catch(e){}if(OV&&OV.aud)OV.aud.pause();d.querySelectorAll('.ovseg .cur u').forEach(u=>{u.style.transition='none'});ui()}else{OV.playing=true;const restart=OV.done;OV.done=false;ui();go(restart?0:OV.i)}};
   $$('ovp').onclick=()=>{OV.done=false;go(Math.max(0,OV.i-1))};
   $$('ovn').onclick=()=>{go(Math.min(sc.length-1,OV.i+1))};
   $$('ovr').onclick=()=>{const r=[1,1.25,1.5,.85];OV.rate=r[(r.indexOf(OV.rate)+1)%r.length];localStorage.setItem('atelier.ovrate',OV.rate);$$('ovr').textContent=OV.rate+'×';if(OV.playing)go(OV.i)};
@@ -423,7 +433,7 @@ function vSettings(){
   ${syncCard()}
   <div class="switch"><div><strong>Back up or move to another device</strong><div class="muted sm">Progress lives on each device. Export here, import on your phone or iPad.</div></div><div class="row"><button class="btn sm" id="exp">Export</button><button class="btn ghost sm" id="imp">Import</button><input type="file" id="file" accept="application/json" hidden></div></div>
   <div class="switch" style="border:0"><div><strong>Reset all progress</strong><div class="muted sm">Erases scores, notes and streak on this device.</div></div><button class="btn sm ghost danger" id="reset">Reset</button></div></div>
-  <p class="muted sm" style="margin-top:20px">Lessons are original write-ups of established design knowledge. Each links to the authoritative sources, which are worth reading in full.</p><p class="muted sm" style="margin-top:8px">App build 10 · narrated overview</p>`;
+  <p class="muted sm" style="margin-top:20px">Lessons are original write-ups of established design knowledge. Each links to the authoritative sources, which are worth reading in full.</p><p class="muted sm" style="margin-top:8px">App build 11 · narrated overview</p>`;
 }
 function afterSettings(){
   document.querySelectorAll('[data-theme]').forEach(b=>b.onclick=()=>{S.theme=b.dataset.theme;save();theme();render()});
