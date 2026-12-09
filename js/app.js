@@ -432,7 +432,7 @@ function vSettings(){
   ${syncCard()}
   <div class="switch"><div><strong>Back up or move to another device</strong><div class="muted sm">Progress lives on each device. Export here, import on your phone or iPad.</div></div><div class="row"><button class="btn sm" id="exp">Export</button><button class="btn ghost sm" id="imp">Import</button><input type="file" id="file" accept="application/json" hidden></div></div>
   <div class="switch" style="border:0"><div><strong>Reset all progress</strong><div class="muted sm">Erases scores, notes and streak on this device.</div></div><button class="btn sm ghost danger" id="reset">Reset</button></div></div>
-  <p class="muted sm" style="margin-top:20px">Lessons are original write-ups of established design knowledge. Each links to the authoritative sources, which are worth reading in full.</p><p class="muted sm" style="margin-top:8px">App build 12 · narrated overview</p>`;
+  <p class="muted sm" style="margin-top:20px">Lessons are original write-ups of established design knowledge. Each links to the authoritative sources, which are worth reading in full.</p><p class="muted sm" style="margin-top:8px">App build 13 · narrated overview</p>`;
 }
 function afterSettings(){
   document.querySelectorAll('[data-theme]').forEach(b=>b.onclick=()=>{S.theme=b.dataset.theme;save();theme();render()});

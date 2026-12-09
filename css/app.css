@@ -451,3 +451,11 @@ body.ovopen{overflow:hidden}
 .ovhero:hover{border-color:var(--tc,var(--acc))}
 .ovhero b{display:block;font-size:15px;line-height:1.2}.ovhero small{color:var(--muted);font-size:12.5px}
 .ovhero .ovplay{width:42px;height:42px}
+
+/* frosted glass tab bar */
+@media(max-width:900px){
+  .tabbar{background:color-mix(in srgb,var(--surface) 46%,transparent);-webkit-backdrop-filter:blur(26px) saturate(180%);backdrop-filter:blur(26px) saturate(180%);border:1px solid color-mix(in srgb,#fff 28%,transparent);box-shadow:0 10px 32px rgba(0,0,0,.18),inset 0 1px 0 color-mix(in srgb,#fff 45%,transparent),inset 0 -1px 0 color-mix(in srgb,#000 6%,transparent)}
+  .tabbar a{transition:background .25s,color .25s}
+  .tabbar a[aria-current=page]{color:var(--ink);background:color-mix(in srgb,var(--ink) 13%,transparent);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);box-shadow:inset 0 1px 0 color-mix(in srgb,#fff 35%,transparent),0 1px 4px rgba(0,0,0,.08)}
+}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){.tabbar{background:var(--surface)!important}}
