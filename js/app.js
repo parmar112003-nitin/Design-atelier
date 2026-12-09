@@ -431,10 +431,12 @@ function vSettings(){
   <label class="switch"><div><strong>Pace lock</strong><div class="muted sm">Only one new day per calendar day, even if you pass early. Good for slow, steady learning.</div></div><input type="checkbox" id="pace" ${S.paceLock?'checked':''}></label>
   ${syncCard()}
   <div class="switch"><div><strong>Back up or move to another device</strong><div class="muted sm">Progress lives on each device. Export here, import on your phone or iPad.</div></div><div class="row"><button class="btn sm" id="exp">Export</button><button class="btn ghost sm" id="imp">Import</button><input type="file" id="file" accept="application/json" hidden></div></div>
+  <div class="switch"><div><strong>Update the app</strong><div class="muted sm">Not seeing the latest version, for example on a home-screen app? This reloads fresh files. Your progress stays.</div></div><button class="btn sm" id="upd">Refresh now</button></div>
   <div class="switch" style="border:0"><div><strong>Reset all progress</strong><div class="muted sm">Erases scores, notes and streak on this device.</div></div><button class="btn sm ghost danger" id="reset">Reset</button></div></div>
-  <p class="muted sm" style="margin-top:20px">Lessons are original write-ups of established design knowledge. Each links to the authoritative sources, which are worth reading in full.</p><p class="muted sm" style="margin-top:8px">App build 14 · narrated overview</p>`;
+  <p class="muted sm" style="margin-top:20px">Lessons are original write-ups of established design knowledge. Each links to the authoritative sources, which are worth reading in full.</p><p class="muted sm" style="margin-top:8px">App build 15 · update button</p>`;
 }
 function afterSettings(){
+  $('#upd').onclick=async()=>{toast('Updating…');try{if('serviceWorker' in navigator){const rs=await navigator.serviceWorker.getRegistrations();await Promise.all(rs.map(r=>r.unregister()))}if(window.caches){const ks=await caches.keys();await Promise.all(ks.map(k=>caches.delete(k)))}}catch(e){}setTimeout(()=>location.replace(location.pathname+'?r='+Date.now()+location.hash),500)};
   document.querySelectorAll('[data-theme]').forEach(b=>b.onclick=()=>{S.theme=b.dataset.theme;save();theme();render()});
   $('#pace').onchange=e=>{S.paceLock=e.target.checked;save()};
   $('#exp').onclick=()=>{const b=new Blob([JSON.stringify(S,null,1)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='atelier-progress-'+today()+'.json';a.click();toast('Progress exported')};
@@ -580,5 +582,5 @@ function render(keepScroll){
 }
 window.addEventListener('hashchange',()=>{render();if(!/^#\/week\//.test(location.hash))window.scrollTo(0,0);$('#main').focus({preventScroll:true})});
 theme();render();syncInit();
-if('serviceWorker' in navigator&&location.protocol.startsWith('http')&&!/nosw/.test(location.search))navigator.serviceWorker.register('sw.js').catch(()=>{});
+if('serviceWorker' in navigator&&location.protocol.startsWith('http')&&!/nosw/.test(location.search)){let had=!!navigator.serviceWorker.controller,rl=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had&&!rl){rl=true;location.reload()}had=true});navigator.serviceWorker.register('sw.js').then(r=>{r.update();document.addEventListener('visibilitychange',()=>{if(!document.hidden)r.update()})}).catch(()=>{})}
 })();
