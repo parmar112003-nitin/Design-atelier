@@ -211,8 +211,7 @@ function vDay(n){
    <div class="rcard"><div class="eyebrow">Your progress</div><ul class="chk"><li class="${st.read?'ok':''}"><i>${icon('check',13)}</i>Read the lesson</li><li class="${passed(n)?'ok':''}"><i>${icon('check',13)}</i>Pass the quiz${passed(n)?' · '+Math.round(st.best*100)+'%':''}</li><li class="${st.rating?'ok':''}"><i>${icon('check',13)}</i>Rate it</li></ul>
    <div class="acts stack">${actions(n,st,hasNotes,true)}</div></div></aside>`;
   return `<div id="rprog" class="rprog"><i></i></div>${crumbs}<header class="dayhead" ${tcs(m.track)}>${art(n,m.track)}<div class="dhin"><div class="row"><span class="chip">Day ${n}</span><span class="chip tc"><i class="dot"></i>${tr.name}</span><span class="chip dim">${icon('clock',14)} ${c.minutes} min read</span>${passed(n)?`<span class="chip ok">${icon('check',14)} Passed ${Math.round(st.best*100)}%</span>`:''}</div>
-  <h1>${esc(m.title)}</h1><p class="lead">${esc(c.summary)}</p></div></header>
-  ${(window.DW_OVERVIEW&&window.DW_OVERVIEW[n])?`<button type="button" class="ovcard" data-ov="${n}" ${tcs(m.track)}><span class="ovplay">${icon('play',20)}</span><span><b>Quick overview · about 1 minute</b><small>Listen to the whole lesson in short narrated scenes</small></span></button>`:''}
+  <h1>${esc(m.title)}</h1><p class="lead">${esc(c.summary)}</p>${(window.DW_OVERVIEW&&window.DW_OVERVIEW[n])?`<button type="button" class="ovhero" data-ov="${n}" aria-label="Play 1-minute overview"><span class="ovplay">${icon('play',22)}</span><span><b>Play overview</b><small>About 1 minute</small></span></button>`:''}</div></header>
   <div class="lesson" ${tcs(m.track)}><div class="lmain"><article class="article">${art_}</article>
   <section class="panel key"><h3>Key takeaways</h3><ul>${(c.takeaways||[]).map(t=>`<li>${inline(t)}</li>`).join('')}</ul></section>
   ${(c.terms&&c.terms.length)?`<section class="panel"><h3>Terms to remember</h3><dl class="terms">${c.terms.map(t=>`<div><dt>${esc(t[0])}</dt><dd>${esc(t[1])}</dd></div>`).join('')}</dl></section>`:''}
@@ -433,7 +432,7 @@ function vSettings(){
   ${syncCard()}
   <div class="switch"><div><strong>Back up or move to another device</strong><div class="muted sm">Progress lives on each device. Export here, import on your phone or iPad.</div></div><div class="row"><button class="btn sm" id="exp">Export</button><button class="btn ghost sm" id="imp">Import</button><input type="file" id="file" accept="application/json" hidden></div></div>
   <div class="switch" style="border:0"><div><strong>Reset all progress</strong><div class="muted sm">Erases scores, notes and streak on this device.</div></div><button class="btn sm ghost danger" id="reset">Reset</button></div></div>
-  <p class="muted sm" style="margin-top:20px">Lessons are original write-ups of established design knowledge. Each links to the authoritative sources, which are worth reading in full.</p><p class="muted sm" style="margin-top:8px">App build 11 · narrated overview</p>`;
+  <p class="muted sm" style="margin-top:20px">Lessons are original write-ups of established design knowledge. Each links to the authoritative sources, which are worth reading in full.</p><p class="muted sm" style="margin-top:8px">App build 12 · narrated overview</p>`;
 }
 function afterSettings(){
   document.querySelectorAll('[data-theme]').forEach(b=>b.onclick=()=>{S.theme=b.dataset.theme;save();theme();render()});

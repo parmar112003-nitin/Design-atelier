@@ -446,3 +446,8 @@ body.ovopen{overflow:hidden}
 .ovrate{height:44px;padding:0 14px;border-radius:22px;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);font:inherit;cursor:pointer}
 .ovnote{margin:0;text-align:center;color:var(--muted);font-size:12.5px}
 @media(max-width:600px){.ovx{padding:0;align-items:flex-end}.ovbox{border-radius:22px 22px 0 0;max-height:96%}.ovstage{min-height:220px}}
+
+.ovhero{display:inline-flex;align-items:center;gap:12px;margin-top:22px;padding:7px 20px 7px 7px;border-radius:40px;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);font:inherit;cursor:pointer;text-align:left}
+.ovhero:hover{border-color:var(--tc,var(--acc))}
+.ovhero b{display:block;font-size:15px;line-height:1.2}.ovhero small{color:var(--muted);font-size:12.5px}
+.ovhero .ovplay{width:42px;height:42px}
