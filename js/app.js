@@ -41,15 +41,44 @@ const icon=(n,s=20)=>`<svg class="i" viewBox="0 0 24 24" width="${s}" height="${
 
 /* ---------- state ---------- */
 let S=load();
-function load(){try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.days){s.activity=s.activity||{};s.scores=s.scores||[];s.missed=s.missed||[];s.streak=s.streak||{last:null,count:0};return s}}catch(e){}return{days:{},missed:[],streak:{last:null,count:0},activity:{},scores:[],theme:'auto',paceLock:false,started:today()}}
+function load(){try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.days){s.activity=s.activity||{};s.scores=s.scores||[];s.missed=s.missed||[];s.streak=s.streak||{last:null,count:0};if(s.onboarded===undefined)s.onboarded=Object.keys(s.days).length>0;return s}}catch(e){}return{onboarded:false,plan:null,days:{},missed:[],streak:{last:null,count:0},activity:{},scores:[],theme:'auto',paceLock:false,started:today()}}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}if(typeof scheduleUpload==='function')scheduleUpload()}
 function dstr(d){return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())}
 function today(){return dstr(new Date())}
 const D=n=>S.days[n]||(S.days[n]={read:false,best:0,attempts:0,passedOn:null,note:'',rating:0});
 const passed=n=>!!(S.days[n]&&S.days[n].best>=PASS);
-function unlocked(n){if(n===1)return true;if(!passed(n-1))return false;if(S.paceLock&&S.days[n-1].passedOn===today())return false;return true}
-const doneCount=()=>CUR.filter(c=>passed(c.day)).length;
-const currentDay=()=>{for(const c of CUR)if(!passed(c.day))return c.day;return null};
+function unlocked(n){const p=PLN(),i=p.indexOf(n);if(i<0)return passed(n);if(i===0)return true;const pr=p[i-1];if(!passed(pr))return false;if(S.paceLock&&S.days[pr].passedOn===today())return false;return true}
+const doneCount=()=>PLN().filter(passed).length;
+const currentDay=()=>{for(const d of PLN())if(!passed(d))return d;return null};
+/* ---------- personalised path ---------- */
+const LPT=window.DW_LP||[];
+const LEVELS=[{k:'beginner',n:'Beginner',s:'New to design',d:'New to design. Start from the foundations and build up.'},{k:'intermediate',n:'Intermediate',s:'Some experience',d:'You have done some design work. Skip the basics and go deeper.'},{k:'pro',n:'Pro',s:'Design daily',d:'You design every day. Focus on advanced, strategic and research-heavy topics.'}];
+const lessonLP=d=>{const t=LPT[d-1]||'22';return{L:+t[0],P:+t[1]}};
+function buildPlan(level,len){
+  const lv=Math.max(1,LEVELS.findIndex(x=>x.k===level)+1),all=CUR.map(c=>c.day),last=all[all.length-1];
+  if(len>=all.length){
+    if(lv===1)return all.slice();
+    const rest=all.filter(d=>d!==last),body=rest.map((d,i)=>({d,i,k:Math.abs(lessonLP(d).L-lv)})).sort((a,b)=>a.k-b.k||a.i-b.i).map(x=>x.d);
+    return [...body,last];
+  }
+  const pick=new Set([last]),cnt={};cnt[meta(last).track]=1;
+  const score=d=>{const x=lessonLP(d);return 2*x.P-2.5*Math.abs(x.L-lv)};
+  while(pick.size<len){
+    let best=null;
+    for(const d of all){if(pick.has(d))continue;const sc=score(d)-(cnt[meta(d).track]||0)*.05;if(best===null||sc>best.sc+1e-9)best={d,sc}}
+    pick.add(best.d);cnt[meta(best.d).track]=(cnt[meta(best.d).track]||0)+1;
+  }
+  return all.filter(d=>pick.has(d));
+}
+const planHours=ids=>{const m=ids.reduce((a,d)=>a+((CONTENT[d]&&CONTENT[d].minutes)||11),0);return Math.round(m/60*10)/10};
+const PLN=()=>S.plan&&S.plan.ids&&S.plan.ids.length?S.plan.ids:CUR.map(c=>c.day);
+const dayNo=n=>PLN().indexOf(n)+1||n;
+const planTotal=()=>PLN().length;
+const nextOf=n=>{const p=PLN(),i=p.indexOf(n);return i>-1&&i<p.length-1?p[i+1]:null};
+const prevOf=n=>{const p=PLN(),i=p.indexOf(n);return i>0?p[i-1]:null};
+const isRefresher=d=>!!(S.plan&&S.plan.len>=90&&S.plan.level!=='beginner'&&lessonLP(d).L<(S.plan.level==='pro'?3:2));
+function planWeeks(){const p=PLN().map(meta),out=[];for(let i=0;i<p.length;i+=7){const ds=p.slice(i,i+7),cnt={};ds.forEach(c=>cnt[c.week]=(cnt[c.week]||0)+1);const w=+Object.keys(cnt).sort((a,b)=>cnt[b]-cnt[a]||a-b)[0];out.push({n:out.length+1,title:WEEKS[w-1],ds})}return out}
+const planLabel=()=>S.plan?`${(LEVELS.find(l=>l.k===S.plan.level)||LEVELS[0]).n} · ${S.plan.len} days`:'Full course · 90 days';
 function touchStreak(){
   const t=today(),s=S.streak;S.activity[t]=true;if(s.last===t)return;
   const y=new Date();y.setDate(y.getDate()-1);
@@ -140,7 +169,7 @@ function renderNav(route){
   $('#side').innerHTML=`<div class="brand"><i><svg viewBox="0 0 24 24" width="24" height="24"><path d="M6 19V12.5a6 6 0 0 1 12 0V19" fill="none" stroke="currentColor" stroke-width="2.6"/><circle cx="12" cy="13.6" r="2.2" fill="#ff6a43"/></svg></i><span>Atelier<small>Design, daily</small></span></div>
    <nav class="menu">${NAV.map(n=>`<a class="nav" href="#/${n[0]}" ${act(n[0])?'aria-current="page"':''}>${icon(n[1],19)}<span>${n[2]}</span></a>`).join('')}</nav>
    <div class="spacer"></div>
-   <div class="mini"><div class="mrow"><span>Journey</span><b>${dn}<em>/90</em></b></div><div class="bar"><i style="width:${dn/90*100}%"></i></div><div class="mrow sm">${icon('flame',15)}<span>${S.streak.count} day streak</span></div></div>`;
+   <div class="mini"><div class="mrow"><span>Journey</span><b>${dn}<em>/${planTotal()}</em></b></div><div class="bar"><i style="width:${dn/planTotal()*100}%"></i></div><div class="mrow sm">${icon('flame',15)}<span>${S.streak.count} day streak</span></div></div>`;
   $('#tabbar').innerHTML=TABS.map(n=>`<a href="#/${n[0]}" ${act(n[0])?'aria-current="page"':''}>${icon(n[1],21)}<span>${n[2]}</span></a>`).join('');
 }
 
@@ -155,32 +184,32 @@ function vHome(){
   const done=doneCount(),cd=currentDay(),m=cd&&meta(cd),c=cd&&CONTENT[cd];
   const avg=(()=>{const a=CUR.filter(x=>S.days[x.day]&&S.days[x.day].best>0).map(x=>S.days[x.day].best);return a.length?Math.round(a.reduce((x,y)=>x+y,0)/a.length*100):0})();
   const week7=[...Array(7)].map((_,i)=>{const d=new Date();d.setDate(d.getDate()-(6-i));return `<i class="${S.activity[dstr(d)]?'on':''}" title="${dstr(d)}"></i>`}).join('');
-  const hero=cd?`<section class="hero" ${tcs(m.track)}>${art(cd,m.track)}<div class="hbody"><div class="eyebrow"><span class="pip"></span>${S.days[cd]&&S.days[cd].read?'Ready for the quiz':(done?'Up next':'Start here')} · Day ${cd} of 90 · ${esc(TRACKS[m.track].name)}</div>
+  const hero=cd?`<section class="hero" ${tcs(m.track)}>${art(cd,m.track)}<div class="hbody"><div class="eyebrow"><span class="pip"></span>${S.days[cd]&&S.days[cd].read?'Ready for the quiz':(done?'Up next':'Start here')} · Day ${dayNo(cd)} of ${planTotal()} · ${esc(TRACKS[m.track].name)}</div>
    <h2>${esc(m.title)}</h2><p>${esc(c?c.summary:'This lesson is being prepared.')}</p>
    <div class="row" style="margin-top:22px">${unlocked(cd)?`<a class="btn acc" href="#/day/${cd}">${S.days[cd]&&S.days[cd].read?'Take the quiz':'Open lesson'} ${icon('arrow',18)}</a><span class="chip dim">${icon('clock',14)} ${c?c.minutes:'–'} min</span>`:`<span class="chip dim">Unlocks tomorrow · pace lock on</span>`}</div></div></section>`
-   :`<section class="hero"><div class="hbody"><div class="eyebrow">Journey complete</div><h2>All 90 days done.</h2><p>Open your Compass to see where your curiosity and strengths point.</p><div class="row" style="margin-top:22px"><a class="btn acc" href="#/compass">Open Compass ${icon('arrow',18)}</a></div></div></section>`;
-  const cells=CUR.map(x=>`<i class="${passed(x.day)?'d':x.day===cd?'c':''}" style="--tc:${TC[x.track]}" title="Day ${x.day}"></i>`).join('');
-  const wk=WEEKS.map((w,wi)=>{const ds=CUR.filter(x=>x.week===wi+1),d=ds.filter(x=>passed(x.day)).length,open=ds.some(x=>unlocked(x.day)),act=ds.some(x=>x.day===cd);
+   :`<section class="hero"><div class="hbody"><div class="eyebrow">Journey complete</div><h2>All ${planTotal()} days done.</h2><p>Open your Compass to see where your curiosity and strengths point.</p><div class="row" style="margin-top:22px"><a class="btn acc" href="#/compass">Open Compass ${icon('arrow',18)}</a></div></div></section>`;
+  const cells=PLN().map(meta).map((x,xi)=>`<i class="${passed(x.day)?'d':x.day===cd?'c':''}" style="--tc:${TC[x.track]}" title="Day ${xi+1}"></i>`).join('');
+  const PW=planWeeks(),wk=PW.map((pw,wi)=>{const w=pw.title,ds=pw.ds,d=ds.filter(x=>passed(x.day)).length,open=ds.some(x=>unlocked(x.day)),act=ds.some(x=>x.day===cd);
     const st=d===ds.length?'Complete':act?'In progress':open?'Open':'Locked';
     return `<a class="wk ${d===ds.length?'full':act?'act':open?'':'lk'}" href="#/week/${wi+1}"><div class="wtop"><span class="wnum">${pad(wi+1)}</span><span class="wst">${st}</span></div><h3>${esc(w)}</h3><div class="wdots">${weekDots(ds,cd)}</div><div class="wfoot"><span>${d} / ${ds.length} days</span>${icon(open||d?'arrow':'lock',15)}</div></a>`}).join('');
-  return `<div class="pghead"><div><div class="eyebrow">${new Date().toLocaleDateString(undefined,{weekday:'long',month:'long',day:'numeric'})}</div><h1>Good to see you.</h1></div></div>${hero}
+  return `<div class="pghead"><div><div class="eyebrow">${new Date().toLocaleDateString(undefined,{weekday:'long',month:'long',day:'numeric'})}</div><h1>Good to see you.</h1></div></div>${hero}${saveNudge('home')}
   <section class="prog"><div class="pgrid"><div class="grid90">${cells}</div><div class="legend"><span><i class="d"></i> passed</span><span><i class="c"></i> today</span><span><i></i> ahead</span></div></div>
    <div class="metrics">
-    <div class="met"><span class="ml">${icon('check',16)} Completed</span><b>${done}<em>/90</em></b><span class="ms">${Math.round(done/90*100)}% of the journey</span></div>
+    <div class="met"><span class="ml">${icon('check',16)} Completed</span><b>${done}<em>/${planTotal()}</em></b><span class="ms">${Math.round(done/planTotal()*100)}% of your path</span></div>
     <div class="met"><span class="ml">${icon('flame',16)} Streak</span><b>${S.streak.count}<em> days</em></b><div class="wk7">${week7}</div></div>
     <div class="met"><span class="ml">${icon('target',16)} Quiz average</span><b>${avg}<em>%</em></b>${spark()}</div>
     <a class="met link" href="#/review"><span class="ml">${icon('repeat',16)} To revisit</span><b>${S.missed.length}<em> questions</em></b><span class="ms">Start a review ${icon('arrow',14)}</span></a>
    </div></section>
-  <div class="sechead"><h2>Thirteen weeks</h2><span class="muted">One theme a week. Pick up where you left off.</span></div><div class="wks">${wk}</div>`;
+  <div class="sechead"><h2>${PW.length} weeks</h2><span class="muted">One theme a week. Pick up where you left off.</span></div><div class="wks">${wk}</div>`;
 }
 
 /* ---------- Path ---------- */
 function vPath(focusWeek){
   const cd=currentDay();
-  const html=`<div class="pghead"><div><div class="eyebrow">90 lessons</div><h1>The path</h1><p class="lead">One lesson at a time. Score 75% or more on the quiz to open the next day.</p></div></div>`+
-  WEEKS.map((w,wi)=>{const ds=CUR.filter(c=>c.week===wi+1);return `<section class="week" id="wk${wi+1}"><header><span class="wn" aria-hidden="true">${pad(wi+1)}</span><div><div class="eyebrow">Week ${wi+1}</div><h3>${esc(w)}</h3></div><span class="chip dim">${ds.filter(c=>passed(c.day)).length}/${ds.length}</span></header><div class="days">`+
+  const html=`<div class="pghead"><div><div class="eyebrow">${planTotal()} lessons · ${planLabel()}</div><h1>The path</h1><p class="lead">One lesson at a time. Score 75% or more on the quiz to open the next day.</p></div><button type="button" class="btn ghost sm" data-pathchange>Change my path</button></div>`+
+  planWeeks().map((pw,wi)=>{const w=pw.title,ds=pw.ds;return `<section class="week" id="wk${wi+1}"><header><span class="wn" aria-hidden="true">${pad(wi+1)}</span><div><div class="eyebrow">Week ${wi+1}</div><h3>${esc(w)}</h3></div><span class="chip dim">${ds.filter(c=>passed(c.day)).length}/${ds.length}</span></header><div class="days">`+
    ds.map(c=>{const p=passed(c.day),u=unlocked(c.day),cl=p?'done':c.day===cd?'current':!u?'locked':'';
-    return `<a class="daycard ${cl}" ${tcs(c.track)} href="#/day/${c.day}" ${!u?'aria-disabled="true" tabindex="-1"':''}><span class="n">${p?icon('check',18):u?pad(c.day):icon('lock',16)}</span><span class="tx"><b>${esc(c.title)}</b><small><i class="dot"></i>${esc(TRACKS[c.track].name)}${p?` · ${Math.round(S.days[c.day].best*100)}%`:''}</small></span></a>`}).join('')+`</div></section>`}).join('');
+    return `<a class="daycard ${cl}" ${tcs(c.track)} href="#/day/${c.day}" ${!u?'aria-disabled="true" tabindex="-1"':''}><span class="n">${p?icon('check',18):u?pad(dayNo(c.day)):icon('lock',16)}</span><span class="tx"><b>${esc(c.title)}</b><small><i class="dot"></i>${esc(TRACKS[c.track].name)}${isRefresher(c.day)?' · Refresher':''}${p?` · ${Math.round(S.days[c.day].best*100)}%`:''}</small></span></a>`}).join('')+`</div></section>`}).join('');
   if(focusWeek)setTimeout(()=>{const e=document.getElementById('wk'+focusWeek);if(e)e.scrollIntoView({behavior:'smooth',block:'start'})},60);
   return html;
 }
@@ -194,9 +223,9 @@ function actions(n,st,hasNotes,small){
 }
 function vDay(n){
   n=+n;const m=meta(n);if(!m)return vPath();
-  if(!unlocked(n))return `<div class="empty"><div class="bigic">${icon('lock',34)}</div><h1 style="font-size:34px">Day ${n} is locked</h1><p class="lead" style="margin:12px auto">${S.paceLock&&passed(n-1)?'Pace lock is on: this day opens tomorrow.':`Pass Day ${n-1}'s quiz with 75% or more to unlock this lesson.`}</p><p style="margin-top:18px"><a class="btn" href="#/path">Back to the path</a></p></div>`;
+  if(!unlocked(n))return `<div class="empty"><div class="bigic">${icon('lock',34)}</div><h1 style="font-size:34px">${PLN().includes(n)?`Day ${dayNo(n)} is locked`:'Not in your path'}</h1><p class="lead" style="margin:12px auto">${!PLN().includes(n)?'This lesson is not part of your current path. You can change your path any time.':S.paceLock&&prevOf(n)&&passed(prevOf(n))?'Pace lock is on: this day opens tomorrow.':`Pass Day ${dayNo(prevOf(n)||n-1)}'s quiz with 75% or more to unlock this lesson.`}</p><p style="margin-top:18px"><a class="btn" href="#/path">Back to the path</a> <button type="button" class="btn ghost" data-pathchange>Change my path</button></p></div>`;
   const c=CONTENT[n],st=D(n),tr=TRACKS[m.track];
-  const crumbs=`<div class="crumbs"><a href="#/path">${icon('back',15)} Path</a><span>/</span><span>Week ${m.week} · ${esc(WEEKS[m.week-1])}</span></div>`;
+  const crumbs=`<div class="crumbs"><a href="#/path">${icon('back',15)} Path</a><span>/</span><span>Day ${dayNo(n)} of ${planTotal()} · ${esc(WEEKS[m.week-1])}</span></div>`;
   if(!c)return crumbs+`<h1>${esc(m.title)}</h1><div class="empty">This lesson is still being prepared.</div>`;
   const secs=splitSecs(c.body),vis=[...(c.illus||[]),...((c.extras&&c.extras.visuals)||[])];let k=-1,art_='';
   const toc=[];
@@ -210,7 +239,7 @@ function vDay(n){
   const rail=`<aside class="rail"><div class="rcard"><div class="eyebrow">In this lesson</div><ol class="toc">${toc.map((t,i)=>`<li><a href="#" data-sec="s${i}">${esc(t)}</a></li>`).join('')}</ol></div>
    <div class="rcard"><div class="eyebrow">Your progress</div><ul class="chk"><li class="${st.read?'ok':''}"><i>${icon('check',13)}</i>Read the lesson</li><li class="${passed(n)?'ok':''}"><i>${icon('check',13)}</i>Pass the quiz${passed(n)?' · '+Math.round(st.best*100)+'%':''}</li><li class="${st.rating?'ok':''}"><i>${icon('check',13)}</i>Rate it</li></ul>
    <div class="acts stack">${actions(n,st,hasNotes,true)}</div></div></aside>`;
-  return `<div id="rprog" class="rprog"><i></i></div>${crumbs}<header class="dayhead" ${tcs(m.track)}>${art(n,m.track)}<div class="dhin"><div class="row"><span class="chip">Day ${n}</span><span class="chip tc"><i class="dot"></i>${tr.name}</span><span class="chip dim">${icon('clock',14)} ${c.minutes} min read</span>${passed(n)?`<span class="chip ok">${icon('check',14)} Passed ${Math.round(st.best*100)}%</span>`:''}</div>
+  return `<div id="rprog" class="rprog"><i></i></div>${crumbs}<header class="dayhead" ${tcs(m.track)}>${art(n,m.track)}<div class="dhin"><div class="row"><span class="chip">Day ${dayNo(n)}</span><span class="chip tc"><i class="dot"></i>${tr.name}</span><span class="chip dim">${icon('clock',14)} ${c.minutes} min read</span>${passed(n)?`<span class="chip ok">${icon('check',14)} Passed ${Math.round(st.best*100)}%</span>`:''}</div>
   <h1>${esc(m.title)}</h1><p class="lead">${esc(c.summary)}</p>${(window.DW_OVERVIEW&&window.DW_OVERVIEW[n])?`<button type="button" class="ovhero" data-ov="${n}" aria-label="Play 1-minute overview"><span class="ovplay">${icon('play',22)}</span><span><b>Play overview</b><small>About 1 minute</small></span></button>`:''}</div></header>
   <div class="lesson" ${tcs(m.track)}><div class="lmain"><article class="article">${art_}</article>
   <section class="panel key"><h3>Key takeaways</h3><ul>${(c.takeaways||[]).map(t=>`<li>${inline(t)}</li>`).join('')}</ul></section>
@@ -248,7 +277,7 @@ function openOverview(n){
   OV={n,i:0,playing:false,rate:+(localStorage.getItem('atelier.ovrate')||1),tm:null,tts,dead:false,tok:0};
   const sc=o.scenes,vis=(c.extras&&c.extras.visuals)||[],il=c.illus||[];
   const d=document.createElement('div');d.id='ovx';d.className='ovx';d.setAttribute('role','dialog');d.setAttribute('aria-label','Lesson overview');
-  d.innerHTML=`<div class="ovbox" ${tcs(m.track)}><div class="ovtop"><div><div class="eyebrow">Day ${n} · overview</div><b>${esc(m.title)}</b></div><button type="button" class="ovb" id="ovc" aria-label="Close">${icon('close',20)}</button></div>
+  d.innerHTML=`<div class="ovbox" ${tcs(m.track)}><div class="ovtop"><div><div class="eyebrow">Day ${dayNo(n)} · overview</div><b>${esc(m.title)}</b></div><button type="button" class="ovb" id="ovc" aria-label="Close">${icon('close',20)}</button></div>
   <div class="ovseg">${sc.map(()=>'<i><u></u></i>').join('')}</div>
   <div class="ovstage" id="ovst"></div><div class="ovcap" id="ovcap"></div>
   <div class="ovctl"><button type="button" class="ovb" id="ovp" aria-label="Previous">${icon('back',20)}</button><button type="button" class="ovb big" id="ovpl" aria-label="Play">${icon('play',26)}</button><button type="button" class="ovb" id="ovn" aria-label="Next" style="transform:scaleX(-1)">${icon('back',20)}</button><button type="button" class="ovrate" id="ovr">${OV.rate}×</button></div>
@@ -257,7 +286,7 @@ function openOverview(n){
   const $$=id=>document.getElementById(id);
   const words=t=>t.trim().split(/\s+/).length;
   function stageFor(sh){
-    if(sh.t==='title')return `<div class="ovtitle">${art(n,m.track)}<div class="ovtt"><span class="chip">Day ${n}</span><h2>${esc(m.title)}</h2></div></div>`;
+    if(sh.t==='title')return `<div class="ovtitle">${art(n,m.track)}<div class="ovtt"><span class="chip">Day ${dayNo(n)}</span><h2>${esc(m.title)}</h2></div></div>`;
     if(sh.t==='illus'){const v=il[sh.i];return v?`<div class="ovfig">${fig(v)}</div>`:''}
     if(sh.t==='fig'){const v=vis[sh.i];return v?`<div class="ovfig">${fig(v)}</div>`:''}
     if(sh.t==='points')return `<div class="ovpts"><h3>${esc(sh.h)}</h3><ul>${sh.items.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`;
@@ -307,7 +336,7 @@ window.addEventListener('hashchange',()=>ovClose());
 
 /* ---------- Notes ---------- */
 function notesText(n){
-  const c=CONTENT[n],N=c.extras.notes,m=meta(n);let t=`# Day ${n}: ${m.title}\n\n> ${N.oneLiner}\n\n`;
+  const c=CONTENT[n],N=c.extras.notes,m=meta(n);let t=`# Day ${dayNo(n)}: ${m.title}\n\n> ${N.oneLiner}\n\n`;
   N.sections.forEach(s=>{t+=`## ${s.h}\n`+s.items.map(i=>`- ${i}`).join('\n')+'\n\n'});
   if(N.mnemonic)t+=`## Remember\n${N.mnemonic.phrase}${N.mnemonic.expands?' = '+N.mnemonic.expands:''}\n\n`;
   if(N.mistakes)t+=`## Common mistakes\n`+N.mistakes.map(i=>`- ${i}`).join('\n')+'\n\n';
@@ -321,9 +350,9 @@ function vNotes(n){
   const N=c.extras.notes,first=(c.extras.visuals||[])[0];
   const sec=N.sections.map(s=>`<section class="nsec"><h3>${esc(s.h)}</h3><ul>${s.items.map(i=>`<li>${esc(i)}</li>`).join('')}</ul></section>`).join('');
   return `<div class="noprint crumbs"><a href="#/day/${n}">${icon('back',15)} Back to lesson</a><span>/</span><span>Revision notes</span></div>
-  <div class="noprint pghead tight"><div><div class="eyebrow">Notebook sheet · Day ${n}</div><h1 style="font-size:clamp(28px,4vw,44px)">Revision notes</h1><p class="lead">Read these, then cover the page and try the recall questions. Print or copy them next to your own notebook to spot anything missing.</p></div>
+  <div class="noprint pghead tight"><div><div class="eyebrow">Notebook sheet · Day ${dayNo(n)}</div><h1 style="font-size:clamp(28px,4vw,44px)">Revision notes</h1><p class="lead">Read these, then cover the page and try the recall questions. Print or copy them next to your own notebook to spot anything missing.</p></div>
    <div class="row nact"><button class="btn sm" id="print">${icon('print',16)} Print / Save PDF</button><button class="btn ghost sm" id="copy">${icon('copy',16)} Copy text</button><button class="btn ghost sm" id="dl">${icon('download',16)} Download .md</button></div></div>
-  <article class="sheet" ${tcs(m.track)}><header class="shead"><div><span class="stamp">Day ${pad(n)}</span><h2>${esc(m.title)}</h2><div class="smeta">${esc(TRACKS[m.track].name)} · Week ${m.week}</div></div></header>
+  <article class="sheet" ${tcs(m.track)}><header class="shead"><div><span class="stamp">Day ${pad(dayNo(n))}</span><h2>${esc(m.title)}</h2><div class="smeta">${esc(TRACKS[m.track].name)} · Week ${m.week}</div></div></header>
    <div class="one"><span>In one line</span>${esc(N.oneLiner)}</div>
    <div class="ncols">${sec}</div>
    ${first?fig(first):''}
@@ -332,7 +361,7 @@ function vNotes(n){
     ${(N.mistakes||[]).length?`<div class="mist"><span>Watch out</span><ul>${N.mistakes.map(i=>`<li>${esc(i)}</li>`).join('')}</ul></div>`:''}
    </div>
    ${(N.recall||[]).length?`<div class="recall"><h3>Cover and recall</h3>${N.recall.map((r,i)=>`<details><summary><span>${i+1}</span>${esc(r.q)}</summary><p>${esc(r.a)}</p></details>`).join('')}</div>`:''}
-   <footer class="sfoot">Design Atelier · Day ${n} · ${new Date().toLocaleDateString()}</footer></article>`;
+   <footer class="sfoot">Design Atelier · Day ${dayNo(n)} · ${new Date().toLocaleDateString()}</footer></article>`;
 }
 function afterNotes(n){
   const p=$('#print');if(p)p.onclick=()=>{document.querySelectorAll('.recall details').forEach(d=>d.open=true);window.print()};
@@ -371,7 +400,7 @@ function renderQ(back,title){
   const o=q.order.map((oi,k)=>{let cls='';if(rev){if(oi===q.answer)cls='right';else if(oi===Q.picked)cls='wrong'}
     return `<button class="opt ${cls}" data-o="${oi}" ${rev?'disabled':''}><span class="k">${cls==='right'?icon('check',15):L[k]}</span><span>${esc(q.options[oi])}</span></button>`}).join('');
   return `<div class="quiz"><div class="crumbs"><a href="${back}" id="quit">${icon('back',15)} Leave quiz</a></div>
-  <div class="qmeta"><span>${title}${Q.mode==='review'?` · from Day ${q.day}`:''}</span><span>${Q.i+1} / ${total}</span></div><div class="bar"><i style="width:${(Q.i+(rev?1:0))/total*100}%"></i></div>
+  <div class="qmeta"><span>${title}${Q.mode==='review'?` · from Day ${dayNo(q.day)}`:''}</span><span>${Q.i+1} / ${total}</span></div><div class="bar"><i style="width:${(Q.i+(rev?1:0))/total*100}%"></i></div>
   <p class="q">${esc(q.q)}</p><div class="opts" role="group" aria-label="Answers">${o}</div>
   ${rev?`<div class="why"><strong>${Q.picked===q.answer?'Correct.':'Not quite.'}</strong> ${esc(q.why||'')}</div><div class="row" style="margin-top:20px"><button class="btn acc" id="next">${Q.i+1===total?'See result':'Next'} ${icon('arrow',17)}</button></div>`:''}</div>`;
 }
@@ -382,12 +411,12 @@ function renderResult(back,title){
     if(Q.mode==='day'){const st=D(Q.n);st.u=Date.now();st.attempts++;const was=passed(Q.n);if(sc>st.best)st.best=sc;if(!was&&sc>=PASS)st.passedOn=today();S.scores.push({day:Q.n,s:sc,d:today()})}
     touchStreak();save();}
   if(Q.mode==='review')return `<div class="quiz card score"><div class="eyebrow">Review complete</div><div class="big">${right}<em>/${total}</em></div><p class="lead" style="margin:10px auto">${sc>=PASS?'Strong recall. These memories are getting sturdier.':'Good. A little struggle is how memories stick. Those questions will return.'}</p><div class="row" style="justify-content:center;margin-top:22px"><button class="btn acc" id="again">Another round</button><a class="btn ghost" href="#/" id="done">Home</a></div></div>`;
-  const n=Q.n,nextOk=n<90&&unlocked(n+1),hasNotes=!!(CONTENT[n].extras&&CONTENT[n].extras.notes);
-  const msg=ok?(n===90?'You completed the 90-day path. Open your Compass.':(S.paceLock?`Day ${n+1} opens tomorrow.`:`Day ${n+1} is unlocked.`)):`You need ${Math.ceil(PASS*total)} of ${total} to pass. Re-read the lesson or its notes, then try again. Questions are reshuffled.`;
+  const n=Q.n,nx=nextOf(n),nextOk=nx&&unlocked(nx),hasNotes=!!(CONTENT[n].extras&&CONTENT[n].extras.notes);
+  const msg=ok?(!nx?`You completed your ${planTotal()}-day path. Open your Compass.`:(S.paceLock?`Day ${dayNo(nx)} opens tomorrow.`:`Day ${dayNo(nx)} is unlocked.`)):`You need ${Math.ceil(PASS*total)} of ${total} to pass. Re-read the lesson or its notes, then try again. Questions are reshuffled.`;
   const wrong=Q.qs.map((q,i)=>Q.ans[i]?'':`<li><b>${esc(q.q)}</b><span>${esc(q.options[q.answer])}</span></li>`).join('');
   return `<div class="quiz card score"><div class="eyebrow">${title}</div><div class="big ${ok?'pass':'fail'}">${Math.round(sc*100)}<em>%</em></div><p style="margin-top:8px;font-weight:600">${right} of ${total} correct</p><p class="lead" style="margin:10px auto"><strong class="${ok?'pass':'fail'}">${ok?'Passed.':'Not yet.'}</strong> ${msg}</p>
-  <div class="row" style="justify-content:center;margin-top:22px">${ok?(n===90?`<a class="btn acc" href="#/compass">Open Compass ${icon('arrow',17)}</a>`:nextOk?`<a class="btn acc" href="#/day/${n+1}">Continue to Day ${n+1} ${icon('arrow',17)}</a>`:`<a class="btn acc" href="#/">Home</a>`):`<a class="btn acc" href="#/day/${n}">Re-read lesson</a><button class="btn ghost" id="retry">Retry quiz</button>`}${hasNotes?`<a class="btn ghost" href="#/notes/${n}">${icon('notes',17)} Get revision notes</a>`:''}</div>
-  ${wrong?`<details class="miss"><summary>Review what you missed (${total-right})</summary><ul>${wrong}</ul></details>`:''}</div>`;
+  <div class="row" style="justify-content:center;margin-top:22px">${ok?(!nx?`<a class="btn acc" href="#/compass">Open Compass ${icon('arrow',17)}</a>`:nextOk?`<a class="btn acc" href="#/day/${nx}">Continue to Day ${dayNo(nx)} ${icon('arrow',17)}</a>`:`<a class="btn acc" href="#/">Home</a>`):`<a class="btn acc" href="#/day/${n}">Re-read lesson</a><button class="btn ghost" id="retry">Retry quiz</button>`}${hasNotes?`<a class="btn ghost" href="#/notes/${n}">${icon('notes',17)} Get revision notes</a>`:''}</div>
+  ${ok&&Q.mode==='day'?saveNudge('result'):''}${wrong?`<details class="miss"><summary>Review what you missed (${total-right})</summary><ul>${wrong}</ul></details>`:''}</div>`;
 }
 function afterQuiz(){
   document.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{const q=Q.qs[Q.i];if(Q.picked!==null)return;Q.picked=+b.dataset.o;Q.ans[Q.i]=Q.picked===q.answer;render(true);const nx=$('#next');if(nx)nx.focus({preventScroll:true})});
@@ -421,23 +450,26 @@ function vCompass(){
 function vGlossary(){
   const items=[];CUR.forEach(c=>{const x=CONTENT[c.day];if(x&&x.terms&&(passed(c.day)||(S.days[c.day]&&S.days[c.day].read)))x.terms.forEach(t=>items.push({t:t[0],d:t[1],day:c.day}))});
   items.sort((a,b)=>a.t.localeCompare(b.t));
-  return `<div class="pghead"><div><div class="eyebrow">Vocabulary</div><h1>Glossary</h1><p class="lead">Terms appear here as you read each lesson.</p></div></div><input class="search" id="gsearch" type="search" placeholder="Search terms" aria-label="Search terms"><div id="glist">${items.length?items.map(i=>`<div class="gl" data-s="${esc((i.t+' '+i.d).toLowerCase())}"><b>${esc(i.t)}</b> <small>Day ${i.day}</small><div class="muted">${esc(i.d)}</div></div>`).join(''):'<div class="empty">Nothing yet. Read your first lesson.</div>'}</div>`;
+  return `<div class="pghead"><div><div class="eyebrow">Vocabulary</div><h1>Glossary</h1><p class="lead">Terms appear here as you read each lesson.</p></div></div><input class="search" id="gsearch" type="search" placeholder="Search terms" aria-label="Search terms"><div id="glist">${items.length?items.map(i=>`<div class="gl" data-s="${esc((i.t+' '+i.d).toLowerCase())}"><b>${esc(i.t)}</b> <small>Day ${dayNo(i.day)}</small><div class="muted">${esc(i.d)}</div></div>`).join(''):'<div class="empty">Nothing yet. Read your first lesson.</div>'}</div>`;
 }
 function afterGlossary(){const s=$('#gsearch');if(s)s.oninput=()=>{const v=s.value.toLowerCase();document.querySelectorAll('.gl').forEach(g=>g.style.display=g.dataset.s.includes(v)?'':'none')}}
 function vMore(){return `<div class="pghead"><div><h1>More</h1></div></div><div class="nlist" style="margin-top:22px"><a class="ncard" href="#/compass"><span class="n">${icon('compass',20)}</span><span><b>Compass</b><small>See which areas pull you most</small></span>${icon('arrow',16)}</a><a class="ncard" href="#/glossary"><span class="n">${icon('book',20)}</span><span><b>Glossary</b><small>Every term you have met</small></span>${icon('arrow',16)}</a><a class="ncard" href="#/settings"><span class="n">${icon('sliders',20)}</span><span><b>Settings</b><small>Appearance, pace, backup</small></span>${icon('arrow',16)}</a></div>`}
 function vSettings(){
   return `<div class="pghead"><div><div class="eyebrow">Preferences</div><h1>Settings</h1></div></div><div class="card" style="margin-top:22px">
+  <div class="switch"><div><strong>Your learning path</strong><div class="muted sm">${esc(planLabel())} · ${planTotal()} lessons. Your progress is kept if you change it.</div></div><button class="btn sm" type="button" data-pathchange>Change path</button></div>
   <div class="switch"><div><strong>Appearance</strong><div class="muted sm">Auto follows your device.</div></div><div class="row">${['auto','light','dark'].map(t=>`<button class="btn sm ${S.theme===t?'':'ghost'}" data-theme="${t}">${t[0].toUpperCase()+t.slice(1)}</button>`).join('')}</div></div>
   <label class="switch"><div><strong>Pace lock</strong><div class="muted sm">Only one new day per calendar day, even if you pass early. Good for slow, steady learning.</div></div><input type="checkbox" id="pace" ${S.paceLock?'checked':''}></label>
   ${syncCard()}
   <div class="switch"><div><strong>Back up or move to another device</strong><div class="muted sm">Progress lives on each device. Export here, import on your phone or iPad.</div></div><div class="row"><button class="btn sm" id="exp">Export</button><button class="btn ghost sm" id="imp">Import</button><input type="file" id="file" accept="application/json" hidden></div></div>
+  <div class="switch"><div><strong>Welcome tour</strong><div class="muted sm">Replay the short intro to how Atelier works.</div></div><button class="btn sm" id="tour">Replay tour</button></div>
   <div class="switch"><div><strong>Update the app</strong><div class="muted sm">Not seeing the latest version, for example on a home-screen app? This reloads fresh files. Your progress stays.</div></div><button class="btn sm" id="upd">Refresh now</button></div>
   <div class="switch" style="border:0"><div><strong>Reset all progress</strong><div class="muted sm">Erases scores, notes and streak on this device.</div></div><button class="btn sm ghost danger" id="reset">Reset</button></div></div>
-  <p class="muted sm" style="margin-top:20px">Lessons are original write-ups of established design knowledge. Each links to the authoritative sources, which are worth reading in full.</p><p class="muted sm" style="margin-top:8px">App build 17 · new logo</p>`;
+  <p class="muted sm" style="margin-top:20px">Lessons are original write-ups of established design knowledge. Each links to the authoritative sources, which are worth reading in full.</p><p class="muted sm" style="margin-top:8px">App build 22 · new logo</p>`;
 }
 function afterSettings(){
   $('#upd').onclick=async()=>{toast('Updating…');try{if('serviceWorker' in navigator){const rs=await navigator.serviceWorker.getRegistrations();await Promise.all(rs.map(r=>r.unregister()))}if(window.caches){const ks=await caches.keys();await Promise.all(ks.map(k=>caches.delete(k)))}}catch(e){}setTimeout(()=>location.replace(location.pathname+'?r='+Date.now()+location.hash),500)};
   document.querySelectorAll('[data-theme]').forEach(b=>b.onclick=()=>{S.theme=b.dataset.theme;save();theme();render()});
+  $('#tour').onclick=()=>{location.hash='#/';OBI=0;maybeOnboard(true)};
   $('#pace').onchange=e=>{S.paceLock=e.target.checked;save()};
   $('#exp').onclick=()=>{const b=new Blob([JSON.stringify(S,null,1)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='atelier-progress-'+today()+'.json';a.click();toast('Progress exported')};
   $('#imp').onclick=()=>$('#file').click();
@@ -450,7 +482,7 @@ function afterSettings(){
 /* ---------- cloud sync (Firebase: Google sign-in + Firestore) ---------- */
 const FB_BASE=new URL('vendor/firebase/',document.baseURI).href;
 const SYNC={status:(window.DW_FIREBASE&&window.DW_FIREBASE.apiKey)?'loading':'unconfigured',user:null,fb:null,ref:null,unsub:null,timer:null,last:null,err:'',applying:false,lastPushed:''};
-const syncable=x=>({v:1,days:x.days,missed:x.missed,mu:x.mu||0,activity:x.activity,scores:x.scores,streak:x.streak});
+const syncable=x=>({v:1,days:x.days,missed:x.missed,mu:x.mu||0,activity:x.activity,scores:x.scores,streak:x.streak,plan:x.plan||null});
 const stab=o=>JSON.stringify(o,(k,v)=>v&&typeof v==='object'&&!Array.isArray(v)?Object.fromEntries(Object.entries(v).sort(([a],[b])=>a<b?-1:1)):v);
 const canon=x=>stab(syncable(x));
 function mergeState(a,b){
@@ -464,13 +496,13 @@ function mergeState(a,b){
     const pass=[x.passedOn,y.passedOn].filter(Boolean).sort()[0]||null;
     out.days[k]={read:best>0?true:nw.read,best,attempts:Math.max(x.attempts||0,y.attempts||0),passedOn:best>=PASS?pass:null,note:nw.note||'',rating:nw.rating||0,u:Math.max(x.u||0,y.u||0)};
   });
-  const nm=(b.mu||0)>(a.mu||0)?b:a;out.missed=(nm.missed||[]).slice();out.mu=Math.max(a.mu||0,b.mu||0);
+  const nm=(b.mu||0)>(a.mu||0)?b:a;out.missed=(nm.missed||[]).slice();out.mu=Math.max(a.mu||0,b.mu||0);out.plan=(b.mu||0)>(a.mu||0)?(b.plan||a.plan||null):(a.plan||b.plan||null);
   const seen=new Set(),sc=[];[...(a.scores||[]),...(b.scores||[])].forEach(r=>{const id=[r.day,r.d,r.s].join('|');if(!seen.has(id)){seen.add(id);sc.push(r)}});out.scores=sc.slice(-300);
   const sa=a.streak||{last:null,count:0},sb=b.streak||{last:null,count:0};
   out.streak=(sa.last||'')>(sb.last||'')?sa:(sb.last||'')>(sa.last||'')?sb:(sa.count>=sb.count?sa:sb);
   return syncable(out);
 }
-function applyRemote(m){S.days=m.days;S.missed=m.missed;S.mu=m.mu;S.activity=m.activity;S.scores=m.scores;S.streak=m.streak;
+function applyRemote(m){S.days=m.days;S.missed=m.missed;S.mu=m.mu;S.activity=m.activity;S.scores=m.scores;S.streak=m.streak;if(m.plan!==undefined)S.plan=m.plan;
   SYNC.applying=true;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}SYNC.applying=false}
 function refreshUI(){const r=(location.hash.replace(/^#\/?/,'')||'').split('/')[0];if(r==='settings'||SYNC.status==='synced'){const a=document.activeElement;if(a&&a.tagName==='TEXTAREA')return;if(Q&&(r==='quiz'||r==='review'))return;render(true)}}
 function syncMsg(){
@@ -557,6 +589,136 @@ async function syncNow(manual){
 window.addEventListener('online',()=>{if(SYNC.user)syncNow(false)});
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&SYNC.user&&SYNC.ref)syncNow(false)});
 
+/* ---------- onboarding, save prompt, install ---------- */
+let DEFER=null;
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();DEFER=e});
+window.addEventListener('appinstalled',()=>{DEFER=null;toast('Installed. Open Atelier from your home screen.')});
+const isStandalone=()=>(window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||navigator.standalone===true;
+const isIOS=()=>/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+const canSignIn=()=>SYNC.status!=='unconfigured'&&!SYNC.user;
+function installHint(){
+  if(isStandalone())return '';
+  if(DEFER)return `<button class="btn ghost sm" data-nudge="install">Install the app</button>`;
+  if(isIOS())return `<span class="muted sm nudge-ios">On iPhone or iPad: tap Share, then <b>Add to Home Screen</b>.</span>`;
+  return '';
+}
+const SAVE_AT=[1,3,7,14,30];
+function saveNudge(where){
+  if(SYNC.user&&isStandalone())return '';
+  const sign=canSignIn(),inst=!isStandalone()&&(DEFER||isIOS());
+  if(!sign&&!inst)return '';
+  const n=doneCount();
+  if(where==='result'){
+    if(!SAVE_AT.includes(n)||S.nudgeAt===n)return '';
+    if(!Q.nudged){Q.nudged=true;S.nudgeAt=n;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+  }else{
+    if(n<1||S.homeNudge===today())return '';
+  }
+  const title=n===1?'Day 1 done. Keep it safe.':'Keep your progress safe.';
+  const body=sign?'Your progress is saved only on this device. Browsers can clear it. Sign in with Google to keep it on every device.':'Add Atelier to your home screen so your progress stays put and the app opens in one tap.';
+  return `<div class="nudge ${where}"><div class="nudge-ic">${icon('lock',20)}</div><div class="nudge-b"><strong>${title}</strong><p class="muted sm">${body}</p><div class="row" style="margin-top:10px">${sign?`<button class="btn acc sm" data-nudge="signin">Sign in with Google</button>`:''}${installHint()}${where==='home'?`<button class="btn ghost sm" data-nudge="later">Not today</button>`:''}</div></div></div>`;
+}
+function bindNudges(){
+  document.querySelectorAll('[data-nudge]').forEach(b=>b.onclick=async()=>{
+    const a=b.dataset.nudge;
+    if(a==='signin')signIn();
+    else if(a==='later'){S.homeNudge=today();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}b.closest('.nudge').remove()}
+    else if(a==='install'&&DEFER){DEFER.prompt();try{await DEFER.userChoice}catch(e){}DEFER=null;render(true)}
+  });
+}
+const OB_FULL=['welcome','plan','path','keep'],OB_PATH=['plan','path'];
+let OBQ=OB_FULL,OBMODE='full',OBCH={level:null,len:null},OBI=-1,OBD=1,OBT=null,OBS=null,OBK=null;
+function obLogo(){
+  return `<svg class="ob-logo" viewBox="0 0 512 512" aria-hidden="true"><defs><radialGradient id="obga" cx="30%" cy="15%" r="90%"><stop offset="0" stop-color="#2f2a25"/><stop offset="1" stop-color="#0d0c0a"/></radialGradient><linearGradient id="obgb" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff8a5c"/><stop offset="1" stop-color="#e8431a"/></linearGradient></defs>
+  <rect class="l-tile" width="512" height="512" rx="116" fill="url(#obga)"/>
+  <path class="l-arch" pathLength="1" d="M136 390V268a120 120 0 0 1 240 0v122" fill="none" stroke="#f6f1e7" stroke-width="54"/>
+  <circle class="l-ring" cx="256" cy="290" r="44" fill="none" stroke="#ff8a5c" stroke-width="6"/>
+  <circle class="l-sun" cx="256" cy="290" r="44" fill="url(#obgb)"/></svg>`;
+}
+
+const LV_BARS=k=>`<span class="ob-bars" aria-hidden="true">${[1,2,3].map(i=>`<i class="${i<=LEVELS.findIndex(l=>l.k===k)+1?'on':''}"></i>`).join('')}</span>`;
+const obHrs=n=>'About '+planHours(buildPlan(OBCH.level||'beginner',n))+' hours';
+const LEN_OPTS=[{n:30,t:'Sprint',d:'The essentials, one lesson a day.'},{n:60,t:'Steady',d:'A solid grounding with room to go deeper.'},{n:90,t:'Full course',d:'Every lesson, the complete picture.'}];
+function obPlanPreview(){
+  const lvl=OBCH.level||'beginner',len=OBCH.len||90,ids=buildPlan(lvl,len),cnt={};
+  ids.forEach(d=>{const t=meta(d).track;cnt[t]=(cnt[t]||0)+1});
+  const top=Object.keys(cnt).sort((x,y)=>cnt[y]-cnt[x]).slice(0,5);
+  const first=ids.slice(0,3).map((d,i)=>`<li><b>Day ${i+1}</b><span>${esc(meta(d).title)}</span></li>`).join('');
+  const note=len>=90&&lvl!=='beginner'?`<p class="ob-note">Everything is included. We start with ${lvl}-level lessons and keep the foundations at the end as optional refreshers.</p>`:'';
+  return {ids,html:`<div class="ob-vis ob-r" style="--d:200ms"><div class="ob-days" style="grid-template-columns:repeat(${len>=90?15:len>=60?12:10},1fr)" aria-hidden="true">${ids.map((d,k)=>`<i class="${k===0?'now':''}" style="--tc:${TC[meta(d).track]};--d:${Math.round(k*(len>=90?11:16))}ms"></i>`).join('')}</div>
+   <div class="ob-mix">${top.map(t=>`<span><i style="background:${TC[t]}"></i>${esc(TRACKS[t].name)} <b>${cnt[t]}</b></span>`).join('')}</div>
+   <ol class="ob-first">${first}</ol></div>`,note};
+}
+function obSlide(id){
+  const sub=(t,h,p,d=60)=>`<div class="ob-eye ob-r" style="--d:${d}ms">${t}</div><h1 class="ob-r" style="--d:${d+80}ms">${h}</h1>${p?`<p class="ob-lead ob-r" style="--d:${d+180}ms">${p}</p>`:''}`;
+  if(id==='welcome')return `<div class="ob-copy">${sub('Welcome','Ninety days to think like a&nbsp;designer.','One short lesson a day, from visual hierarchy to accessibility, research, systems and AI. Tell us where you are starting and we will build the path for you.')}
+   <div class="ob-chips ob-r" style="--d:340ms"><span>Built around your level</span><span>30, 60 or 90 days</span><span>About 11 min a day</span><span>Free, no account needed</span></div>
+   <div class="ob-loop ob-r" style="--d:420ms"><div><b>1</b><span>Read<em>about 11 min</em></span></div><i></i><div><b>2</b><span>Quiz<em>6 of 8 to pass</em></span></div><i></i><div><b>3</b><span>Unlock<em>the next day</em></span></div></div></div>
+   <div class="ob-vis ob-r" style="--d:200ms"><div class="ob-days" aria-hidden="true">${CUR.map((c,k)=>`<i class="${k===0?'now':''}" style="--tc:${TC[c.track]};--d:${Math.round(k*11)}ms"></i>`).join('')}</div><div class="ob-cap"><span><i class="now"></i> Day 1, today</span><span>90 lessons · 10 tracks</span></div></div>`;
+  if(id==='plan'){const lvd=(LEVELS.find(l=>l.k===OBCH.level)||{}).d||'Pick the one that sounds most like you.';
+    return `<div class="ob-copy">${sub('Your plan','Where are you starting, and how fast?','We pick the lessons and the order from your answers. One lesson a day. You can change this any time in Settings.')}</div>
+   <div class="ob-plan"><div class="ob-grp ob-r" style="--d:200ms"><div class="ob-gl">Your level</div><div class="ob-tiles" role="radiogroup" aria-label="Your level">${LEVELS.map(l=>`<button type="button" class="ob-tile" role="radio" aria-checked="${OBCH.level===l.k}" data-lv="${l.k}">${LV_BARS(l.k)}<b>${l.n}</b><small>${l.s}</small></button>`).join('')}</div><p class="ob-hint" id="obhint">${lvd}</p></div>
+   <div class="ob-grp ob-r" style="--d:340ms"><div class="ob-gl">How long do you want to take?</div><div class="ob-tiles" role="radiogroup" aria-label="Path length">${LEN_OPTS.map(o=>`<button type="button" class="ob-tile ob-len" role="radio" aria-checked="${OBCH.len===o.n}" data-len="${o.n}"><span class="ob-num">${o.n}<small>days</small></span><b>${o.t}</b><small data-hrs="${o.n}">${obHrs(o.n)}</small></button>`).join('')}</div></div></div>`}
+  if(id==='path'){const pv=obPlanPreview(),lv=(LEVELS.find(l=>l.k===(OBCH.level||'beginner'))||LEVELS[0]).n;
+    return `<div class="ob-copy">${sub('Your path','Your '+(OBCH.len||90)+'-day path is ready.',`A ${lv.toLowerCase()} path of ${pv.ids.length} lessons, about ${planHours(pv.ids)} hours in all, about ${Math.max(1,Math.round(pv.ids.length/7))} weeks at a lesson a day.`)}${pv.note}</div>${pv.html}`}
+  const sign=canSignIn();
+  return `<div class="ob-copy">${sub('Before you start','Keep your progress with&nbsp;you.','Right now your progress lives only on this device, and browsers can clear it. Two quick things make it last.')}</div>
+   <div class="ob-keep"><div class="ob-kc ob-r" style="--d:240ms"><div class="ob-kic">${icon('star',22)}</div><h3>Sign in with Google</h3><p>Your streak, scores and notes follow you to your phone, iPad and laptop.</p>${sign?`<button class="ob-btn ob-pri" id="obsign">Sign in with Google</button>`:`<span class="ob-ok">${SYNC.user?'Signed in':'Not available right now'}</span>`}</div>
+   <div class="ob-kc ob-r" style="--d:360ms"><div class="ob-kic">${icon('download',22)}</div><h3>Install the app</h3><p>Opens in one tap, works offline, and your browser keeps its data.</p>${isStandalone()?`<span class="ob-ok">Already installed</span>`:DEFER?`<button class="ob-btn" id="obinst">Install Atelier</button>`:isIOS()?`<span class="ob-tip">Tap Share, then <b>Add to Home Screen</b>.</span>`:`<span class="ob-tip">Use your browser menu, then Install app.</span>`}</div></div>`;
+}
+function applyPlanChoice(){
+  if(!OBCH.level||!OBCH.len)return;
+  S.plan={level:OBCH.level,len:OBCH.len,ids:buildPlan(OBCH.level,OBCH.len)};S.mu=Date.now();save();
+}
+function closeOnboard(){
+  const o=document.getElementById('obx');if(o){o.classList.add('out');setTimeout(()=>o.remove(),380)}
+  document.body.classList.remove('ovopen');clearInterval(OBT);clearTimeout(OBS);document.removeEventListener('keydown',OBK);
+  S.onboarded=true;save();render(true);
+}
+const obNeeds=()=>OBQ[OBI]==='plan'&&!(OBCH.level&&OBCH.len);
+function obNext(){
+  if(OBI<0){obGo(0);return}
+  if(obNeeds())return;
+  const id=OBQ[OBI];
+  if(id==='path'){applyPlanChoice();if(OBMODE==='path'){closeOnboard();toast('Your path is saved.');return}}
+  if(OBI>=OBQ.length-1){closeOnboard();return}
+  obGo(OBI+1);
+}
+function obGo(n){if(n<-1||n>=OBQ.length)return;clearTimeout(OBS);OBD=n>=OBI?1:-1;OBI=n;drawOb()}
+function maybeOnboard(force,mode){
+  if(document.getElementById('obx'))return;
+  if(!force&&(S.onboarded||Object.keys(S.days).length>0))return;
+  OBMODE=mode||'full';OBQ=OBMODE==='path'?OB_PATH:OB_FULL;
+  OBCH=OBMODE==='path'&&S.plan?{level:S.plan.level,len:S.plan.len}:{level:null,len:null};
+  OBI=OBMODE==='path'?0:-1;OBD=1;const o=document.createElement('div');o.id='obx';o.className='obx';o.setAttribute('role','dialog');o.setAttribute('aria-modal','true');o.setAttribute('aria-label',OBMODE==='path'?'Choose your path':'Welcome to Atelier');
+  document.body.appendChild(o);document.body.classList.add('ovopen');drawOb();
+  if(OBMODE==='full')OBT=setInterval(()=>{if(SYNC.user){closeOnboard();toast('Signed in. Your progress will sync.')}},800);
+  OBK=e=>{if(e.key==='Escape')closeOnboard();else if(e.key==='ArrowRight'||e.key==='Enter'){if(e.target.closest&&e.target.closest('button')&&e.key==='Enter'&&!e.target.closest('#obnext'))return;obNext()}else if(e.key==='ArrowLeft'&&OBI>0)obGo(OBI-1)};
+  document.addEventListener('keydown',OBK);
+}
+function drawOb(){
+  const o=document.getElementById('obx');if(!o)return;const g=id=>document.getElementById(id);
+  if(OBI<0){
+    o.innerHTML=`<div class="ob-bg"></div><button class="ob-splash" id="obspl" aria-label="Continue"><div class="ob-mark">${obLogo()}</div><div class="ob-word" aria-label="Atelier">${'Atelier'.split('').map((c,i)=>`<span style="--i:${i}">${c}</span>`).join('')}</div><div class="ob-sub">Design, daily</div></button>`;
+    g('obspl').onclick=()=>obGo(0);OBS=setTimeout(()=>obGo(0),3400);return;
+  }
+  const id=OBQ[OBI],last=OBI===OBQ.length-1,N=OBQ.length;
+  const nl=id==='welcome'?'Get started':id==='path'?(OBMODE==='path'?'Save my path':'Looks good'):last?'Start Day 1':'Next';
+  o.innerHTML=`<div class="ob-bg"></div><div class="ob-shell"><header class="ob-head"><div class="ob-brand"><i><svg viewBox="0 0 24 24" width="22" height="22"><path d="M6 19V12.5a6 6 0 0 1 12 0V19" fill="none" stroke="currentColor" stroke-width="2.6"/><circle cx="12" cy="13.6" r="2.2" fill="#ff6a43"/></svg></i>Atelier</div>
+   <div class="ob-prog" role="progressbar" aria-valuemin="1" aria-valuemax="${N}" aria-valuenow="${OBI+1}">${OBQ.map((_,i)=>`<i class="${i<OBI?'d':i===OBI?'c':''}"></i>`).join('')}</div>
+   <button class="ob-skip" id="obskip">${OBMODE==='path'?'Cancel':'Skip intro'}</button></header>
+   <div class="ob-main"><section class="ob-slide ${OBD>0?'fwd':'back'}" aria-live="polite">${obSlide(id)}</section></div>
+   <footer class="ob-foot"><button class="ob-btn ob-ghost" id="obback" ${OBI===0?'disabled':''}>${icon('back',17)} Back</button><span class="ob-count">${OBI+1} / ${N}</span>
+   <button class="ob-btn ob-pri" id="obnext" ${obNeeds()?'disabled':''}>${nl} ${icon('arrow',18)}</button></footer></div>`;
+  g('obskip').onclick=closeOnboard;g('obback').onclick=()=>obGo(OBI-1);g('obnext').onclick=obNext;
+  const sg=g('obsign');if(sg)sg.onclick=signIn;
+  const ib=g('obinst');if(ib)ib.onclick=async()=>{if(DEFER){DEFER.prompt();try{await DEFER.userChoice}catch(e){}DEFER=null;drawOb()}};
+  o.querySelectorAll('[data-lv],[data-len]').forEach(b=>b.onclick=()=>{
+    if(b.dataset.lv){OBCH.level=b.dataset.lv;const h=g('obhint');if(h)h.textContent=LEVELS.find(l=>l.k===OBCH.level).d;o.querySelectorAll('[data-hrs]').forEach(e=>e.textContent=obHrs(+e.dataset.hrs))}else OBCH.len=+b.dataset.len;
+    b.parentNode.querySelectorAll('[role=radio]').forEach(x=>x.setAttribute('aria-checked',x===b));g('obnext').disabled=obNeeds();g('obnext').focus({preventScroll:true})});
+  if(!g('obnext').disabled)g('obnext').focus({preventScroll:true});
+}
+
 /* ---------- router ---------- */
 function render(keepScroll){
   const route=(location.hash.replace(/^#\/?/,'')||'').split('/');
@@ -577,10 +739,11 @@ function render(keepScroll){
   if(route[0]!=='quiz'&&route[0]!=='review')Q=null;
   const main=$('#main');main.innerHTML=html;
   if(!keepScroll){main.style.animation='none';void main.offsetWidth;main.style.animation=''}
-  renderNav(route);if(after)after();
+  renderNav(route);if(after)after();bindNudges();
   if(keepScroll)window.scrollTo(0,y);
 }
 window.addEventListener('hashchange',()=>{render();if(!/^#\/week\//.test(location.hash))window.scrollTo(0,0);$('#main').focus({preventScroll:true})});
-theme();render();syncInit();
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-pathchange]');if(b){e.preventDefault();maybeOnboard(true,'path')}});
+theme();render();syncInit();maybeOnboard();{const m=/[?&]ob=(\d)/.exec(location.search);if(m&&document.getElementById('obx'))obGo(+m[1])}
 if('serviceWorker' in navigator&&location.protocol.startsWith('http')&&!/nosw/.test(location.search)){let had=!!navigator.serviceWorker.controller,rl=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had&&!rl){rl=true;location.reload()}had=true});navigator.serviceWorker.register('sw.js').then(r=>{r.update();document.addEventListener('visibilitychange',()=>{if(!document.hidden)r.update()})}).catch(()=>{})}
 })();
