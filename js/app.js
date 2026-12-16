@@ -226,14 +226,14 @@ function vDay(n){
   n=+n;const m=meta(n);if(!m)return vPath();
   if(!unlocked(n))return `<div class="empty"><div class="bigic">${icon('lock',34)}</div><h1 style="font-size:34px">${PLN().includes(n)?`Day ${dayNo(n)} is locked`:'Not in your path'}</h1><p class="lead" style="margin:12px auto">${!PLN().includes(n)?'This lesson is not part of your current path. You can change your path any time.':S.paceLock&&prevOf(n)&&passed(prevOf(n))?'Pace lock is on: this day opens tomorrow.':`Pass Day ${dayNo(prevOf(n)||n-1)}'s quiz with 75% or more to unlock this lesson.`}</p><p style="margin-top:18px"><a class="btn" href="#/path">Back to the path</a> <button type="button" class="btn ghost" data-pathchange>Change my path</button></p></div>`;
   const c=CONTENT[n],st=D(n),tr=TRACKS[m.track];
-  const crumbs=`<div class="crumbs"><a href="#/path">${icon('back',15)} Path</a><span>/</span><span>Day ${dayNo(n)} of ${planTotal()} · ${esc(WEEKS[m.week-1])}</span></div>`;
+  const crumbs=`<div class="crumbs"><a href="#/path">${icon('back',15)} Path</a><span>/</span><span>Day ${dayNo(n)} of ${planTotal()} · ${esc(WEEKS[m.week-1])}</span>${CARDS[n]?`<a class="cd-switch" href="#/day/${n}">${icon('play',14)} Card view</a>`:''}</div>`;
   if(!c)return crumbs+`<h1>${esc(m.title)}</h1><div class="empty">This lesson is still being prepared.</div>`;
   const secs=splitSecs(c.body),vis=[...(c.illus||[]),...((c.extras&&c.extras.visuals)||[])];let k=-1,art_='';
   const toc=[];
   secs.forEach(s=>{
     if(s.t===null){art_+=md(s.l.join('\n'));return}
     k++;toc.push(s.t);
-    art_+=`<section id="s${k}" class="sec">${md(s.l.join('\n'))}${vis.filter(v=>v.after===k).map(fig).join('')}</section>`;
+    art_+=`<section id="s${k}" class="sec">${md(s.l.join('\n'))}${vis.filter(v=>v.after===k).map(fig).join('')}${k===0?realPanel(n):''}</section>`;
   });
   const hasNotes=!!(c.extras&&c.extras.notes);
   const stars=[1,2,3,4,5].map(i=>`<button type="button" data-star="${i}" class="${st.rating>=i?'on':''}" aria-label="${i} star${i>1?'s':''}">${icon('star',26)}</button>`).join('');
@@ -465,7 +465,7 @@ function vSettings(){
   <div class="switch"><div><strong>Welcome tour</strong><div class="muted sm">Replay the short intro to how Atelier works.</div></div><button class="btn sm" id="tour">Replay tour</button></div>
   <div class="switch"><div><strong>Update the app</strong><div class="muted sm">Not seeing the latest version, for example on a home-screen app? This reloads fresh files. Your progress stays.</div></div><button class="btn sm" id="upd">Refresh now</button></div>
   <div class="switch" style="border:0"><div><strong>Reset all progress</strong><div class="muted sm">Erases scores, notes and streak on this device.</div></div><button class="btn sm ghost danger" id="reset">Reset</button></div></div>
-  <p class="muted sm" style="margin-top:20px">Lessons are original write-ups of established design knowledge. Each links to the authoritative sources, which are worth reading in full.</p><p class="muted sm" style="margin-top:8px">App build 23 · new logo</p>`;
+  <p class="muted sm" style="margin-top:20px">Lessons are original write-ups of established design knowledge. Each links to the authoritative sources, which are worth reading in full.</p><p class="muted sm" style="margin-top:8px">App build 28 · all 90 lessons as cards</p>`;
 }
 function afterSettings(){
   $('#upd').onclick=async()=>{toast('Updating…');try{if('serviceWorker' in navigator){const rs=await navigator.serviceWorker.getRegistrations();await Promise.all(rs.map(r=>r.unregister()))}if(window.caches){const ks=await caches.keys();await Promise.all(ks.map(k=>caches.delete(k)))}}catch(e){}setTimeout(()=>location.replace(location.pathname+'?r='+Date.now()+location.hash),500)};
@@ -686,12 +686,12 @@ function obNext(){
   obGo(OBI+1);
 }
 function obGo(n){if(n<-1||n>=OBQ.length)return;clearTimeout(OBS);OBD=n>=OBI?1:-1;OBI=n;drawOb()}
-function maybeOnboard(force,mode){
+function maybeOnboard(force,mode){const auto=!force;
   if(document.getElementById('obx'))return;
   if(!force&&(S.onboarded||Object.keys(S.days).length>0))return;
   OBMODE=mode||'full';OBQ=OBMODE==='path'?OB_PATH:OB_FULL;
   OBCH=OBMODE==='path'&&S.plan?{level:S.plan.level,len:S.plan.len}:{level:null,len:null};
-  OBI=OBMODE==='path'?0:-1;OBD=1;const o=document.createElement('div');o.id='obx';o.className='obx';o.setAttribute('role','dialog');o.setAttribute('aria-modal','true');o.setAttribute('aria-label',OBMODE==='path'?'Choose your path':'Welcome to Atelier');
+  OBI=(OBMODE==='path'||auto)?0:-1;OBD=1;const o=document.createElement('div');o.id='obx';o.className='obx';o.setAttribute('role','dialog');o.setAttribute('aria-modal','true');o.setAttribute('aria-label',OBMODE==='path'?'Choose your path':'Welcome to Atelier');
   document.body.appendChild(o);document.body.classList.add('ovopen');drawOb();
   if(OBMODE==='full')OBT=setInterval(()=>{if(SYNC.user){closeOnboard();toast('Signed in. Your progress will sync.')}},800);
   OBK=e=>{if(e.key==='Escape')closeOnboard();else if(e.key==='ArrowRight'||e.key==='Enter'){if(e.target.closest&&e.target.closest('button')&&e.key==='Enter'&&!e.target.closest('#obnext'))return;obNext()}else if(e.key==='ArrowLeft'&&OBI>0)obGo(OBI-1)};
@@ -720,10 +720,142 @@ function drawOb(){
   if(!g('obnext').disabled)g('obnext').focus({preventScroll:true});
 }
 
+/* ---------- brand splash: plays on every open ---------- */
+function showSplash(after){
+  after=after||(()=>{});
+  if(/[?&](still|nosplash)\b/.test(location.search)){after();return}
+  const o=document.createElement('div');o.id='spx';o.className='obx';o.setAttribute('role','status');o.setAttribute('aria-label','Atelier is loading');
+  o.innerHTML=`<div class="ob-bg"></div><button type="button" class="ob-splash" id="spxb" aria-label="Skip intro animation"><div class="ob-mark">${obLogo()}</div><div class="ob-word" aria-hidden="true">${'Atelier'.split('').map((c,i)=>`<span style="--i:${i}">${c}</span>`).join('')}</div><div class="ob-sub">Design, daily</div></button>`;
+  document.body.appendChild(o);document.body.classList.add('ovopen');
+  let gone=false;const end=()=>{if(gone)return;gone=true;clearTimeout(t);o.classList.add('out');after();setTimeout(()=>{o.remove();if(!document.getElementById('obx')){document.body.classList.remove('ovopen');const m=$('#main');if(m)m.focus({preventScroll:true})}else{const n=document.getElementById('obnext');if(n)n.focus({preventScroll:true})}},420)};
+  const reduce=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const t=setTimeout(end,reduce?900:3300);
+  o.onclick=end;
+  document.addEventListener('keydown',function k(e){if(e.key==='Escape'||e.key==='Enter'||e.key===' '){document.removeEventListener('keydown',k);end()}});
+}
+/* ---------- card lessons (swipeable, one idea per card) ---------- */
+const CARDS=window.DW_CARDS||{};
+let CK=null,CKH=null;
+const cdSave=()=>{try{sessionStorage.setItem('atelier.card.'+CK.n,CK.i)}catch(e){}};
+function cdMock(id){
+  const lines=n=>'<i></i>'.repeat(n);
+  switch(id){
+  case 'plansFlat':return `<div class="mk plans" aria-hidden="true">${'<div class="pl"><i></i><b></b><u></u></div>'.repeat(3)}</div>`;
+  case 'plansLead':return `<div class="mk plans" aria-hidden="true"><div class="pl"><i></i><b></b><u></u></div><div class="pl lead"><em></em><i></i><b></b><u></u></div><div class="pl"><i></i><b></b><u></u></div></div>`;
+  case 'textTight':return `<p class="mk tx tight">Readers skim, pause and jump back a line. Comfortable type makes each step easier.</p>`;
+  case 'textRoomy':return `<p class="mk tx roomy">Readers skim, pause and jump back a line. Comfortable type makes each step easier.</p>`;
+  case 'search':return `<div class="mk srch" id="cdsrch" aria-hidden="true"><div class="top"><i></i><i></i><i></i></div><div class="logo"></div><div class="box"></div><div class="btns"><i></i><i></i></div></div>`;
+  case 'columns':return `<div class="mk cols" aria-hidden="true"><div><div class="blk wide">${lines(7)}</div><span>Edge to edge</span></div><div><div class="blk narrow">${[0,1,2].map(()=>`<div>${lines(7)}</div>`).join('')}</div><span>Newspaper columns</span></div></div>`;
+  }return '';
+}
+function cdVis(v){
+  if(!v)return '';
+  if(v.type==='rank')return `<div class="v-rank">${v.rows.map((r,i)=>`<div style="--w:${r.w}%;--o:${[1,.55,.28][i]||.2}"><span>${esc(r.t)}</span><i></i></div>`).join('')}</div>`;
+  if(v.type==='chips')return `<div class="v-chips">${v.items.map(t=>`<span>${esc(t)}</span>`).join('')}</div>`;
+  if(v.type==='tiles')return `<div class="v-tiles n${v.items.length}">${v.items.map(t=>`<div class="${t.on?'on':''}"><small>${esc(t.k)}</small><b>${esc(t.v)}</b></div>`).join('')}</div>`;
+  if(v.type==='pair')return `<div class="v-pair">${[v.a,v.b].map(g=>`<figure><div class="bars">${g.bars.map(b=>`<i class="${b.on?'on':''}" style="height:${b.h}%"></i>`).join('')}</div><figcaption>${esc(g.l)}</figcaption></figure>`).join('')}</div>`;
+  if(v.type==='steps')return `<ol class="v-steps n${v.items.length}">${v.items.map((t,i)=>`<li><b>${i+1}</b><span>${esc(t)}</span></li>`).join('')}</ol>`;
+  if(v.type==='compare')return `<div class="v-cmp">${[v.a,v.b].map((g,i)=>`<div class="${i?'good':''}"><h4>${esc(g.l)}</h4><ul>${g.items.map(t=>`<li>${esc(t)}</li>`).join('')}</ul></div>`).join('')}</div>`;
+  if(v.type==='stat'){const it=v.items||[{big:v.big,label:v.label}];return `<div class="v-stat n${it.length}">${it.map(t=>`<div><b>${esc(t.big)}</b><span>${esc(t.label)}</span></div>`).join('')}</div>`}
+  return '';
+}
+function realPanel(n){
+  const L=CARDS[n];if(!L||!L.real)return '';const r=L.real;
+  return `<aside class="panel real"><h3>${icon('star',15)} In real life</h3><span class="rl-h">${esc(r.h)}</span><p>${esc(r.p)}</p>${r.also?`<p class="muted sm">${esc(r.also)}</p>`:''}</aside>`;
+}
+const cdNum=i=>String(i+1).padStart(2,'0');
+function cdThemes(L){let k=0;return L.cards.map(c=>c.k==='hook'||c.k==='done'?'tc':c.k==='real'?'sun':c.k==='try'?'cream':(k++%2?'deep':'cream'))}
+function cdInner(i){
+  const n=CK.n,L=CARDS[n],c=L.cards[i],m=meta(n),st=D(n),pick=CK.pick[i],num=`<span class="cd-num" aria-hidden="true">${cdNum(i)}</span>`;
+  if(c.k==='hook')return `${num}<div class="cd-art" aria-hidden="true">${art(n,m.track)}</div><div class="cd-top"><span class="cd-tag">Day ${dayNo(n)} · ${esc(TRACKS[m.track].name)}</span></div>
+    <div class="cd-copy lift"><h1>${esc(c.h)}</h1><p class="lead">${esc(c.p)}</p></div>
+    <div class="cd-gain"><div class="cd-gl">In ${L.mins} minutes you will</div><ul>${c.gain.map(g=>`<li>${icon('check',18)}<span>${esc(g)}</span></li>`).join('')}</ul></div>`;
+  if(c.k==='idea')return `${num}<div class="cd-top"><span class="cd-eye"><i class="dot"></i>Key idea</span></div><div class="cd-vis">${cdVis(c.v)}</div><div class="cd-copy"><h1>${esc(c.h)}</h1><p class="lead">${esc(c.p)}</p></div>`;
+  if(c.k==='guess'){const done=pick!==undefined;
+    return `${num}<div class="cd-top"><span class="cd-eye"><i class="dot"></i>Your call</span></div>
+      <div class="cd-opts n${c.opts.length}" role="group" aria-label="Choose one">${c.opts.map((o,j)=>`<button type="button" class="cd-opt ${done?(j===c.right?'ok':(j===pick?'no':'dim')):''}" data-pick="${j}" ${done?'disabled':''} aria-label="Option ${esc(o.t)}${o.text?': '+esc(o.text):''}"><span class="cd-ol">${esc(o.t)}</span>${o.text?`<span class="cd-ot">${esc(o.text)}</span>`:cdMock(o.mock)}</button>`).join('')}</div>
+      <div class="cd-copy"><h1>${esc(c.h)}</h1>${done?`<div class="cd-why ${pick===c.right?'ok':'no'}" role="status"><span class="cd-wi">${icon(pick===c.right?'check':'close',16)}</span><p>${pick===c.right?'':'Not this one. '}${esc(c.why)}</p></div>`:'<p class="lead cd-hint">Tap one.</p>'}</div>`}
+  if(c.k==='real'){const r=L.real;
+    return `${num}<div class="cd-top"><span class="cd-tag">${icon('star',14)} In real life</span></div><div class="cd-vis">${r.v?cdVis(r.v):cdMock(r.mock)}${r.mock==='search'?`<button type="button" class="btn ghost sm" id="cdsq" aria-pressed="false">Squint at it</button>`:''}</div>
+      <div class="cd-copy"><h1>${esc(r.h)}</h1><p class="lead">${esc(r.p)}</p>${r.also?`<p class="cd-also">${esc(r.also)}</p>`:''}</div>`}
+  if(c.k==='try')return `${num}<div class="cd-top"><span class="cd-eye"><i class="dot"></i>Try it · 10 min</span></div><div class="cd-copy"><h1>${esc(c.h)}</h1><p class="lead">${esc(c.p)}</p></div><div class="cd-vis"><label class="cd-nl" for="cdnote">Your notes</label><textarea id="cdnote" rows="4" placeholder="Jot down what you notice (saved on this device)">${esc(st.note||'')}</textarea></div>`;
+  const hasNotes=!!(CONTENT[n].extras&&CONTENT[n].extras.notes);
+  return `<div class="cd-art" aria-hidden="true">${art(n,m.track)}</div><div class="cd-top"><span class="cd-tag ok">${icon('check',14)} ${st.read?'Marked as read':'Lesson done'}</span></div>
+    <div class="cd-copy lift"><h1>Lesson done.</h1><ul class="cd-take">${c.takeaways.map(t=>`<li>${esc(t)}</li>`).join('')}</ul></div>
+    <div class="cd-end"><a class="btn acc full" href="#/quiz/${n}">${passed(n)?'Retake quiz':'Take the quiz'} ${icon('arrow',18)}</a>${hasNotes?`<a class="btn ghost full" href="#/notes/${n}">${icon('notes',17)} Revision notes</a>`:''}<a class="cd-link" href="#/day/${n}/full">Read the full article</a></div>`;
+}
+const cdEl=id=>document.getElementById(id);
+function cdLayout(){
+  const st=cdEl('cdstage'),tr=cdEl('cdtrack');if(!st||!tr||!CK)return;
+  const c=tr.children[0];if(!c)return;const cw=c.offsetWidth,gap=parseFloat(getComputedStyle(tr).columnGap)||0;
+  tr.style.setProperty('--tx',(st.clientWidth/2-cw/2-CK.i*(cw+gap))+'px');
+}
+function cdUpdate(){
+  const o=cdEl('cdx');if(!o||!CK)return;const n=CK.n,L=CARDS[n],N=L.cards.length,i=CK.i,st=D(n);
+  if(L.cards[i].k==='done'&&!st.read){st.read=true;st.u=Date.now();touchStreak();save();cdEl('cdtrack').children[i].innerHTML=cdInner(i)}
+  [...cdEl('cdtrack').children].forEach((el,j)=>{const d=Math.abs(j-i);el.classList.toggle('act',d===0);el.classList.toggle('near',d===1);el.classList.toggle('far',d>1);
+    if(d===0){el.removeAttribute('inert');el.removeAttribute('aria-hidden')}else{el.setAttribute('inert','');el.setAttribute('aria-hidden','true')}});
+  [...cdEl('cdprog').children].forEach((el,j)=>el.className=j<i?'d':j===i?'c':'');
+  cdEl('cdprog').setAttribute('aria-valuenow',i+1);
+  cdEl('cdcount').textContent=(i+1)+' / '+N;cdEl('cdback').disabled=i===0;
+  const nx=cdEl('cdnext');nx.hidden=i===N-1;cdEl('cdsp').hidden=i!==N-1;nx.firstChild.nodeValue=(L.cards[i].k==='hook'?'Start':'Next')+' ';
+  cdLayout();
+}
+function cdGo(i){const N=CARDS[CK.n].cards.length;if(i<0||i>=N||i===CK.i)return;CK.i=i;cdSave();cdUpdate();const nx=cdEl('cdnext');if(nx&&!nx.hidden)nx.focus({preventScroll:true})}
+function unmountCards(){
+  const o=cdEl('cdx');if(o)o.remove();
+  if(CKH){document.removeEventListener('keydown',CKH);window.removeEventListener('resize',CKH.r);CKH=null}
+  document.body.classList.remove('ovopen','cdopen');
+}
+function mountCards(n){
+  let i=0;try{i=+sessionStorage.getItem('atelier.card.'+n)||0}catch(e){}
+  const L=CARDS[n],N=L.cards.length;
+  if(!CK||CK.n!==n)CK={n,i:Math.min(i,N-1),pick:{}};
+  {const mc=/[?&]card=(\d+)/.exec(location.search),mp=/[?&]pick=(\d)/.exec(location.search);if(mc){CK.i=Math.min(+mc[1],N-1);if(mp)CK.pick[CK.i]=+mp[1]}}
+  const th=cdThemes(L);
+  const o=document.createElement('div');o.id='cdx';o.className='cdx';o.setAttribute('role','region');o.setAttribute('aria-roledescription','carousel');o.setAttribute('aria-label','Lesson cards');
+  o.setAttribute('style',`--tc:${TC[meta(n).track]}`);
+  o.innerHTML=`<header class="cd-top2"><button type="button" class="cd-x" id="cdclose" aria-label="Back to the path">${icon('close',20)}</button>
+    <div class="cd-prog" id="cdprog" role="progressbar" aria-label="Lesson progress" aria-valuemin="1" aria-valuemax="${N}" aria-valuenow="${CK.i+1}">${L.cards.map(()=>'<i></i>').join('')}</div>
+    <a class="cd-full" href="#/day/${n}/full" aria-label="Read the full article" title="Read the full article">${icon('book',18)}<span>Full article</span></a></header>
+   <div class="cd-stage" id="cdstage"><div class="cd-track" id="cdtrack" aria-live="polite">${L.cards.map((_,j)=>`<article class="cd-card t-${th[j]} k-${L.cards[j].k}" data-i="${j}" role="group" aria-roledescription="slide" aria-label="Card ${j+1} of ${N}">${cdInner(j)}</article>`).join('')}</div></div>
+   <footer class="cd-foot"><button type="button" class="btn ghost" id="cdback">${icon('back',17)} Back</button><span class="cd-count" id="cdcount"></span>
+   <button type="button" class="btn acc" id="cdnext">Next ${icon('arrow',18)}</button><span class="cd-sp" id="cdsp" hidden></span></footer>`;
+  document.body.appendChild(o);document.body.classList.add('ovopen','cdopen');
+  cdEl('cdclose').onclick=()=>{location.hash='#/path'};cdEl('cdback').onclick=()=>cdGo(CK.i-1);cdEl('cdnext').onclick=()=>cdGo(CK.i+1);
+  const tr=cdEl('cdtrack'),stg=cdEl('cdstage');
+  stg.addEventListener('click',e=>{
+    if(CK.moved)return;
+    const card=e.target.closest('.cd-card');
+    if(!card){const r=tr.children[CK.i].getBoundingClientRect();if(e.clientX>r.right)cdGo(CK.i+1);else if(e.clientX<r.left)cdGo(CK.i-1);return}
+    const j=+card.dataset.i;
+    if(j!==CK.i){e.preventDefault();cdGo(j);return}
+    const pk=e.target.closest('[data-pick]');
+    if(pk){CK.pick[j]=+pk.dataset.pick;card.innerHTML=cdInner(j);return}
+    const sq=e.target.closest('#cdsq');
+    if(sq){const on=cdEl('cdsrch').classList.toggle('sq');sq.setAttribute('aria-pressed',on);sq.textContent=on?'Look clearly':'Squint at it'}
+  });
+  tr.addEventListener('input',e=>{if(e.target.id==='cdnote'){const s=D(CK.n);s.note=e.target.value;s.u=Date.now();save()}});
+  /* drag / swipe */
+  let x0=0,t0=0,drag=false,down=false;
+  stg.addEventListener('pointerdown',e=>{if(e.button>0||e.target.closest('textarea,input'))return;down=true;drag=false;x0=e.clientX;t0=Date.now()});
+  stg.addEventListener('pointermove',e=>{if(!down)return;const dx=e.clientX-x0;
+    if(!drag&&Math.abs(dx)>10){drag=true;CK.moved=true;tr.classList.add('drag');try{stg.setPointerCapture(e.pointerId)}catch(_){}}
+    if(drag){const edge=(CK.i===0&&dx>0)||(CK.i===N-1&&dx<0);tr.style.setProperty('--dx',(edge?dx*.3:dx)+'px')}});
+  const end=e=>{if(!down)return;down=false;const dx=e.clientX-x0,v=dx/Math.max(1,Date.now()-t0);
+    if(drag){tr.classList.remove('drag');tr.style.setProperty('--dx','0px');if(dx<-60||v<-.5)cdGo(CK.i+1);else if(dx>60||v>.5)cdGo(CK.i-1);setTimeout(()=>{CK.moved=false},60)}drag=false};
+  stg.addEventListener('pointerup',end);stg.addEventListener('pointercancel',end);
+  CKH=e=>{if(e.target.closest&&e.target.closest('textarea,input'))return;if(e.key==='ArrowRight')cdGo(CK.i+1);else if(e.key==='ArrowLeft')cdGo(CK.i-1);else if(e.key==='Escape')location.hash='#/path'};
+  CKH.r=()=>cdLayout();
+  document.addEventListener('keydown',CKH);window.addEventListener('resize',CKH.r);
+  cdUpdate();requestAnimationFrame(cdLayout);if(document.fonts&&document.fonts.ready)document.fonts.ready.then(cdLayout);
+  const nx=cdEl('cdnext');if(nx&&!nx.hidden)nx.focus({preventScroll:true});
+}
+
 /* ---------- router ---------- */
 function render(keepScroll){
   const route=(location.hash.replace(/^#\/?/,'')||'').split('/');
-  const y=window.scrollY;let html,after;
+  const y=window.scrollY;let html,after;unmountCards();
   switch(route[0]){
     case 'path':html=vPath();break;
     case 'week':html=vPath(+route[1]);break;
@@ -741,10 +873,11 @@ function render(keepScroll){
   const main=$('#main');main.innerHTML=html;
   if(!keepScroll){main.style.animation='none';void main.offsetWidth;main.style.animation=''}
   renderNav(route);if(after)after();bindNudges();
+  if(route[0]==='day'&&CARDS[+route[1]]&&route[2]!=='full'&&CONTENT[+route[1]]&&unlocked(+route[1]))mountCards(+route[1]);
   if(keepScroll)window.scrollTo(0,y);
 }
 window.addEventListener('hashchange',()=>{render();if(!/^#\/week\//.test(location.hash))window.scrollTo(0,0);$('#main').focus({preventScroll:true})});
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-pathchange]');if(b){e.preventDefault();maybeOnboard(true,'path')}});
-theme();render();syncInit();maybeOnboard();{const m=/[?&]ob=(\d)/.exec(location.search);if(m&&document.getElementById('obx'))obGo(+m[1])}
+theme();render();syncInit();showSplash(()=>maybeOnboard());{const m=/[?&]ob=(\d)/.exec(location.search);if(m&&document.getElementById('obx'))obGo(+m[1])}
 if('serviceWorker' in navigator&&location.protocol.startsWith('http')&&!/nosw/.test(location.search)){let had=!!navigator.serviceWorker.controller,rl=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had&&!rl){rl=true;location.reload()}had=true});navigator.serviceWorker.register('sw.js').then(r=>{r.update();document.addEventListener('visibilitychange',()=>{if(!document.hidden)r.update()})}).catch(()=>{})}
 })();

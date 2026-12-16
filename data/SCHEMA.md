@@ -18,3 +18,11 @@ window.DW_DAYS.push(
 ,
 { ...next day... }
 );
+
+## Cards (data/cards.js)
+Optional per-day card version of a lesson. `window.DW_CARDS[day] = { mins, real, cards }`.
+- `real`: `{h, p, also?, mock?}` the real-life example (heading, one sentence, optional extra line, optional mock: `search` or `columns`). Required for every card lesson.
+- Card files: `cards.js` (Days 1-2) and `cards-03-15.js` … `cards-76-90.js`, loaded by index.html and cached in sw.js. Writers follow `data/CARDS-BRIEF.md`.
+- Visuals `v` (idea cards and `real.v`): `rank`, `chips`, `tiles`, `pair`, `steps`, `compare`, `stat`. `guess` options are `{t, text}` (or a built-in `mock`), 2 or 3 of them.
+- `cards`: 6 to 9, first `hook` `{h,p,gain:[3]}`, last `done` `{takeaways:[3]}`, between them `idea` `{h,p,v}` (v: `rank`, `chips`, `tiles`, `pair`), `guess` `{h,opts:[2 {mock,t}],right,why}`, `real` (uses `real` above), `try` `{h,p}`.
+- Heading at most 8 words, one sentence under 20. Check with `node data/validate-cards.js`.

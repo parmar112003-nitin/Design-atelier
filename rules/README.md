@@ -22,6 +22,7 @@ The rules every change to this app must follow. Read this before building or cha
 | 07 | [Flows and onboarding](07-flows-onboarding.md) | Steps, progress, one screen = one job, fits without scrolling |
 | 08 | [UX laws and heuristics](08-ux-laws.md) | Hick, Fitts, Miller, Nielsen's 10 and how to apply them here |
 | 09 | [Motion](09-motion.md) | When to animate, how long, reduced motion |
+| 10 | [Lesson content](10-lesson-content.md) | Real-life example in every lesson, hook first, card view budgets |
 
 ## Adding a rule
 
