@@ -2,3 +2,5 @@
 *.textClipping
 seed.html
 t*.html
+
+.device-checks/

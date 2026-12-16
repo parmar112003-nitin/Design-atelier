@@ -1,6 +1,7 @@
 (()=>{
 'use strict';
 const PASS=0.75, KEY='atelier.v1';
+if(/[?&]still\b/.test(location.search))document.documentElement.classList.add('still');
 const CUR=window.DW_CURRICULUM, WEEKS=window.DW_WEEKS, TRACKS=window.DW_TRACKS, EX=window.DW_EXTRAS||{}, IL=window.DW_ILLUS||{};
 const TC={visual:'#e8603c',cognition:'#4f7cff',research:'#d9a21b',interaction:'#1f9d78',systems:'#8a63e0',access:'#e0508f',ai:'#14a3c7',service:'#7aa62a',product:'#e08a2c',theory:'#9a7355'};
 const CONTENT={};(window.DW_DAYS||[]).forEach(d=>{d.minutes=Math.max(6,Math.round(d.body.split(/\s+/).length/170)+3);d.extras=EX[d.day]||null;d.illus=(IL[d.day]||[]).map(x=>({...x,type:'illus'}));CONTENT[d.day]=d});
@@ -464,7 +465,7 @@ function vSettings(){
   <div class="switch"><div><strong>Welcome tour</strong><div class="muted sm">Replay the short intro to how Atelier works.</div></div><button class="btn sm" id="tour">Replay tour</button></div>
   <div class="switch"><div><strong>Update the app</strong><div class="muted sm">Not seeing the latest version, for example on a home-screen app? This reloads fresh files. Your progress stays.</div></div><button class="btn sm" id="upd">Refresh now</button></div>
   <div class="switch" style="border:0"><div><strong>Reset all progress</strong><div class="muted sm">Erases scores, notes and streak on this device.</div></div><button class="btn sm ghost danger" id="reset">Reset</button></div></div>
-  <p class="muted sm" style="margin-top:20px">Lessons are original write-ups of established design knowledge. Each links to the authoritative sources, which are worth reading in full.</p><p class="muted sm" style="margin-top:8px">App build 22 · new logo</p>`;
+  <p class="muted sm" style="margin-top:20px">Lessons are original write-ups of established design knowledge. Each links to the authoritative sources, which are worth reading in full.</p><p class="muted sm" style="margin-top:8px">App build 23 · new logo</p>`;
 }
 function afterSettings(){
   $('#upd').onclick=async()=>{toast('Updating…');try{if('serviceWorker' in navigator){const rs=await navigator.serviceWorker.getRegistrations();await Promise.all(rs.map(r=>r.unregister()))}if(window.caches){const ks=await caches.keys();await Promise.all(ks.map(k=>caches.delete(k)))}}catch(e){}setTimeout(()=>location.replace(location.pathname+'?r='+Date.now()+location.hash),500)};
@@ -637,34 +638,34 @@ function obLogo(){
 }
 
 const LV_BARS=k=>`<span class="ob-bars" aria-hidden="true">${[1,2,3].map(i=>`<i class="${i<=LEVELS.findIndex(l=>l.k===k)+1?'on':''}"></i>`).join('')}</span>`;
-const obHrs=n=>'About '+planHours(buildPlan(OBCH.level||'beginner',n))+' hours';
+const obHrs=n=>planHours(buildPlan(OBCH.level||'beginner',n))+' hours';
 const LEN_OPTS=[{n:30,t:'Sprint',d:'The essentials, one lesson a day.'},{n:60,t:'Steady',d:'A solid grounding with room to go deeper.'},{n:90,t:'Full course',d:'Every lesson, the complete picture.'}];
 function obPlanPreview(){
   const lvl=OBCH.level||'beginner',len=OBCH.len||90,ids=buildPlan(lvl,len),cnt={};
   ids.forEach(d=>{const t=meta(d).track;cnt[t]=(cnt[t]||0)+1});
   const top=Object.keys(cnt).sort((x,y)=>cnt[y]-cnt[x]).slice(0,5);
   const first=ids.slice(0,3).map((d,i)=>`<li><b>Day ${i+1}</b><span>${esc(meta(d).title)}</span></li>`).join('');
-  const note=len>=90&&lvl!=='beginner'?`<p class="ob-note">Everything is included. We start with ${lvl}-level lessons and keep the foundations at the end as optional refreshers.</p>`:'';
+  const note=len>=90&&lvl!=='beginner'?`<p class="ob-note">Everything is included. Foundations come last, as optional refreshers.</p>`:'';
   return {ids,html:`<div class="ob-vis ob-r" style="--d:200ms"><div class="ob-days" style="grid-template-columns:repeat(${len>=90?15:len>=60?12:10},1fr)" aria-hidden="true">${ids.map((d,k)=>`<i class="${k===0?'now':''}" style="--tc:${TC[meta(d).track]};--d:${Math.round(k*(len>=90?11:16))}ms"></i>`).join('')}</div>
    <div class="ob-mix">${top.map(t=>`<span><i style="background:${TC[t]}"></i>${esc(TRACKS[t].name)} <b>${cnt[t]}</b></span>`).join('')}</div>
    <ol class="ob-first">${first}</ol></div>`,note};
 }
 function obSlide(id){
   const sub=(t,h,p,d=60)=>`<div class="ob-eye ob-r" style="--d:${d}ms">${t}</div><h1 class="ob-r" style="--d:${d+80}ms">${h}</h1>${p?`<p class="ob-lead ob-r" style="--d:${d+180}ms">${p}</p>`:''}`;
-  if(id==='welcome')return `<div class="ob-copy">${sub('Welcome','Ninety days to think like a&nbsp;designer.','One short lesson a day, from visual hierarchy to accessibility, research, systems and AI. Tell us where you are starting and we will build the path for you.')}
-   <div class="ob-chips ob-r" style="--d:340ms"><span>Built around your level</span><span>30, 60 or 90 days</span><span>About 11 min a day</span><span>Free, no account needed</span></div>
+  if(id==='welcome')return `<div class="ob-copy">${sub('Welcome','Ninety days to think like a&nbsp;designer.','One short lesson a day, from visual hierarchy to AI. Pick your level and pace and we build your path.')}
+   <div class="ob-chips ob-r" style="--d:340ms"><span>30, 60 or 90 days</span><span>About 11 min a day</span><span>Free to start</span></div>
    <div class="ob-loop ob-r" style="--d:420ms"><div><b>1</b><span>Read<em>about 11 min</em></span></div><i></i><div><b>2</b><span>Quiz<em>6 of 8 to pass</em></span></div><i></i><div><b>3</b><span>Unlock<em>the next day</em></span></div></div></div>
    <div class="ob-vis ob-r" style="--d:200ms"><div class="ob-days" aria-hidden="true">${CUR.map((c,k)=>`<i class="${k===0?'now':''}" style="--tc:${TC[c.track]};--d:${Math.round(k*11)}ms"></i>`).join('')}</div><div class="ob-cap"><span><i class="now"></i> Day 1, today</span><span>90 lessons · 10 tracks</span></div></div>`;
   if(id==='plan'){const lvd=(LEVELS.find(l=>l.k===OBCH.level)||{}).d||'Pick the one that sounds most like you.';
-    return `<div class="ob-copy">${sub('Your plan','Where are you starting, and how fast?','We pick the lessons and the order from your answers. One lesson a day. You can change this any time in Settings.')}</div>
+    return `<div class="ob-copy">${sub('Your plan','Where are you starting, and how fast?','One lesson a day. You can change this any time in Settings.')}</div>
    <div class="ob-plan"><div class="ob-grp ob-r" style="--d:200ms"><div class="ob-gl">Your level</div><div class="ob-tiles" role="radiogroup" aria-label="Your level">${LEVELS.map(l=>`<button type="button" class="ob-tile" role="radio" aria-checked="${OBCH.level===l.k}" data-lv="${l.k}">${LV_BARS(l.k)}<b>${l.n}</b><small>${l.s}</small></button>`).join('')}</div><p class="ob-hint" id="obhint">${lvd}</p></div>
    <div class="ob-grp ob-r" style="--d:340ms"><div class="ob-gl">How long do you want to take?</div><div class="ob-tiles" role="radiogroup" aria-label="Path length">${LEN_OPTS.map(o=>`<button type="button" class="ob-tile ob-len" role="radio" aria-checked="${OBCH.len===o.n}" data-len="${o.n}"><span class="ob-num">${o.n}<small>days</small></span><b>${o.t}</b><small data-hrs="${o.n}">${obHrs(o.n)}</small></button>`).join('')}</div></div></div>`}
   if(id==='path'){const pv=obPlanPreview(),lv=(LEVELS.find(l=>l.k===(OBCH.level||'beginner'))||LEVELS[0]).n;
-    return `<div class="ob-copy">${sub('Your path','Your '+(OBCH.len||90)+'-day path is ready.',`A ${lv.toLowerCase()} path of ${pv.ids.length} lessons, about ${planHours(pv.ids)} hours in all, about ${Math.max(1,Math.round(pv.ids.length/7))} weeks at a lesson a day.`)}${pv.note}</div>${pv.html}`}
+    return `<div class="ob-copy">${sub('Your path','Your '+(OBCH.len||90)+'-day path is ready.',`A ${lv.toLowerCase()} path: ${pv.ids.length} lessons, about ${planHours(pv.ids)} hours.`)}${pv.note}</div>${pv.html}`}
   const sign=canSignIn();
-  return `<div class="ob-copy">${sub('Before you start','Keep your progress with&nbsp;you.','Right now your progress lives only on this device, and browsers can clear it. Two quick things make it last.')}</div>
-   <div class="ob-keep"><div class="ob-kc ob-r" style="--d:240ms"><div class="ob-kic">${icon('star',22)}</div><h3>Sign in with Google</h3><p>Your streak, scores and notes follow you to your phone, iPad and laptop.</p>${sign?`<button class="ob-btn ob-pri" id="obsign">Sign in with Google</button>`:`<span class="ob-ok">${SYNC.user?'Signed in':'Not available right now'}</span>`}</div>
-   <div class="ob-kc ob-r" style="--d:360ms"><div class="ob-kic">${icon('download',22)}</div><h3>Install the app</h3><p>Opens in one tap, works offline, and your browser keeps its data.</p>${isStandalone()?`<span class="ob-ok">Already installed</span>`:DEFER?`<button class="ob-btn" id="obinst">Install Atelier</button>`:isIOS()?`<span class="ob-tip">Tap Share, then <b>Add to Home Screen</b>.</span>`:`<span class="ob-tip">Use your browser menu, then Install app.</span>`}</div></div>`;
+  return `<div class="ob-copy">${sub('Before you start','Keep your progress with&nbsp;you.','Progress is saved on this device only, and browsers can clear it.')}</div>
+   <div class="ob-keep"><div class="ob-kc ob-r" style="--d:240ms"><div class="ob-kic">${icon('star',22)}</div><h3>Sign in with Google</h3><p>Keep your streak, scores and notes on every device.</p>${sign?`<button class="ob-btn ob-pri" id="obsign">Sign in with Google</button>`:`<span class="ob-ok">${SYNC.user?'Signed in':'Not available right now'}</span>`}</div>
+   <div class="ob-kc ob-r" style="--d:360ms"><div class="ob-kic">${icon('download',22)}</div><h3>Install the app</h3><p>Opens in one tap and works offline.</p>${isStandalone()?`<span class="ob-ok">Already installed</span>`:DEFER?`<button class="ob-btn" id="obinst">Install Atelier</button>`:isIOS()?`<span class="ob-tip">Tap Share, then <b>Add to Home Screen</b>.</span>`:`<span class="ob-tip">Use your browser menu, then Install app.</span>`}</div></div>`;
 }
 function applyPlanChoice(){
   if(!OBCH.level||!OBCH.len)return;

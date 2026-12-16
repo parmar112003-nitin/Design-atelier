@@ -1,0 +1,7 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Device frame</title>
+<style>html,body{margin:0;background:#888;height:100%}iframe{display:block;border:0;background:#fff}</style></head>
+<body><script>
+const q=new URLSearchParams(location.search),w=+q.get('w')||390,h=+q.get('h')||844,src=q.get('src')||'/';
+const f=document.createElement('iframe');f.width=w;f.height=h;f.style.width=w+'px';f.style.height=h+'px';f.src=src;document.body.appendChild(f);
+</script></body></html>

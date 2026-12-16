@@ -1,0 +1,19 @@
+# Design Atelier
+
+A static, no-build web app (vanilla JS, `python3 -m http.server 8080`). Run it from this folder.
+
+## Rule book (mandatory)
+
+Before building or changing any screen, component or copy, read [rules/README.md](rules/README.md) and the rules it lists. They apply to every change.
+
+The non-negotiable one: **check every UI change on all three devices, laptop (1440×900), iPad (820×1180) and phone (390×844, plus 360×640), before calling it done.** Use `rules/tools/check-devices.sh "<path>" <name>` and look at each screenshot. In the hand-off, say what you checked on each device. If you could not check one, say so; never claim a check that was not done.
+
+Other rules that bite most often: nothing clipped or hidden (headings especially), a phone screen with one job fits without scrolling, less text (rule 06), onboarding stays at 4 steps or fewer (rule 07).
+
+New rules are added to `rules/`. Keep the index in `rules/README.md` in step.
+
+## Project notes
+
+- Lesson data lives in `data/`; per-lesson level and priority for paths in `data/paths.js`.
+- When assets change, bump the cache name in `sw.js` and the build label in Settings (`js/app.js`).
+- Dev hook: `?ob=N` jumps the onboarding to slide N; `?nosw` skips the service worker.
