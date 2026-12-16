@@ -206,6 +206,8 @@ function vHome(){
 
 /* ---------- Path ---------- */
 function wCur(tr){const cs=[...tr.querySelectorAll('.wcard')];let bi=0,bd=1e9;cs.forEach((c,i)=>{const d=Math.abs(c.offsetLeft+c.offsetWidth/2-tr.scrollLeft-tr.clientWidth/2);if(d<bd){bd=d;bi=i}});return bi}
+function wFit(){const tr=document.querySelector('.wtrack');if(!tr)return;const tb=document.querySelector('.tabbar'),cs=tr.querySelectorAll('.wcard');if(!tb||getComputedStyle(tb).display==='none'){cs.forEach(c=>c.style.minHeight='');return}const top=tr.getBoundingClientRect().top+scrollY+(parseFloat(getComputedStyle(tr).paddingTop)||0),h=Math.floor(tb.getBoundingClientRect().top-24-top);if(h>200)cs.forEach(c=>c.style.minHeight=h+'px')}
+window.addEventListener('resize',wFit);if(window.visualViewport)visualViewport.addEventListener('resize',wFit);
 function wSync(tr){const i=wCur(tr),n=tr.querySelectorAll('.wcard').length;document.querySelectorAll('.wdn').forEach((d,k)=>{d.classList.toggle('on',k===i);d.setAttribute('aria-selected',k===i)});tr.querySelectorAll('.wcard').forEach((c,k)=>c.classList.toggle('on',k===i));const c=document.querySelector('.wcount');if(c)c.textContent='Week '+(i+1)+' of '+n;const pv=document.querySelector('[data-wgo="-1"]'),nx=document.querySelector('[data-wgo="1"]');if(pv)pv.disabled=i===0;if(nx)nx.disabled=i===n-1}
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-wgo]');if(!b)return;const tr=document.querySelector('.wtrack');if(!tr)return;const cs=tr.querySelectorAll('.wcard'),v=+b.dataset.wgo,i=b.dataset.abs?v:Math.max(0,Math.min(cs.length-1,wCur(tr)+v)),c=cs[i];if(c)tr.scrollTo({left:c.offsetLeft-(tr.clientWidth-c.offsetWidth)/2,behavior:'smooth'})});
 function vPath(focusWeek){
@@ -218,7 +220,7 @@ function vPath(focusWeek){
      return `<li><a class="wrow ${cl}" href="#/day/${c.day}" ${!u?'aria-disabled="true" tabindex="-1"':''}><span class="n">${p?icon('check',16):u?pad(dayNo(c.day)):icon('lock',14)}</span><b>${esc(c.title)}</b></a></li>`}).join('')+`</ol></section>`}).join('');
    html+=`<div class="wnav"><button type="button" class="wbtn" data-wgo="-1" aria-label="Previous week">${icon('back',18)}</button><div class="wdotsnav" role="tablist" aria-label="Weeks">${PW.map((pw,wi)=>`<button type="button" class="wdn" data-wgo="${wi}" data-abs="1" aria-label="Week ${wi+1}"></button>`).join('')}</div><span class="wcount" aria-live="polite"></span><button type="button" class="wbtn" data-wgo="1" aria-label="Next week">${icon('arrow',18)}</button></div><div class="wstage"><div class="wtrack" tabindex="0" aria-label="Weeks, scroll sideways">${cards}</div></div>`;
    const go=+focusWeek||cw+1;
-   setTimeout(()=>{const tr=document.querySelector('.wtrack');if(!tr)return;const e=document.getElementById('wk'+go);if(e)tr.scrollLeft=e.offsetLeft-(tr.clientWidth-e.offsetWidth)/2;wSync(tr);let r;tr.addEventListener('scroll',()=>{cancelAnimationFrame(r);r=requestAnimationFrame(()=>wSync(tr))},{passive:true})},30)})();
+   setTimeout(()=>{const tr=document.querySelector('.wtrack');if(!tr)return;const e=document.getElementById('wk'+go);if(e)tr.scrollLeft=e.offsetLeft-(tr.clientWidth-e.offsetWidth)/2;wFit();wSync(tr);let r;tr.addEventListener('scroll',()=>{cancelAnimationFrame(r);r=requestAnimationFrame(()=>wSync(tr))},{passive:true})},30)})();
   return html;
 }
 
@@ -472,7 +474,7 @@ function vSettings(){
   <div class="switch"><div><strong>Welcome tour</strong><div class="muted sm">Replay the short intro to how Atelier works.</div></div><button class="btn sm" id="tour">Replay tour</button></div>
   <div class="switch"><div><strong>Update the app</strong><div class="muted sm">Not seeing the latest version, for example on a home-screen app? This reloads fresh files. Your progress stays.</div></div><button class="btn sm" id="upd">Refresh now</button></div>
   <div class="switch" style="border:0"><div><strong>Reset all progress</strong><div class="muted sm">Erases scores, notes and streak on this device.</div></div><button class="btn sm ghost danger" id="reset">Reset</button></div></div>
-  <p class="muted sm" style="margin-top:20px">Lessons are original write-ups of established design knowledge. Each links to the authoritative sources, which are worth reading in full.</p><p class="muted sm" style="margin-top:8px">App build 31 · all 90 lessons as cards</p>`;
+  <p class="muted sm" style="margin-top:20px">Lessons are original write-ups of established design knowledge. Each links to the authoritative sources, which are worth reading in full.</p><p class="muted sm" style="margin-top:8px">App build 32 · all 90 lessons as cards</p>`;
 }
 function afterSettings(){
   $('#upd').onclick=async()=>{toast('Updating…');try{if('serviceWorker' in navigator){const rs=await navigator.serviceWorker.getRegistrations();await Promise.all(rs.map(r=>r.unregister()))}if(window.caches){const ks=await caches.keys();await Promise.all(ks.map(k=>caches.delete(k)))}}catch(e){}setTimeout(()=>location.replace(location.pathname+'?r='+Date.now()+location.hash),500)};
