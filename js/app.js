@@ -205,13 +205,19 @@ function vHome(){
 }
 
 /* ---------- Path ---------- */
+function wCur(tr){const cs=[...tr.querySelectorAll('.wcard')];let bi=0,bd=1e9;cs.forEach((c,i)=>{const d=Math.abs(c.offsetLeft-tr.offsetLeft-tr.scrollLeft-(parseFloat(getComputedStyle(tr).paddingLeft)||0));if(d<bd){bd=d;bi=i}});return bi}
+function wSync(tr){const i=wCur(tr),n=tr.querySelectorAll('.wcard').length;document.querySelectorAll('.wdn').forEach((d,k)=>{d.classList.toggle('on',k===i);d.setAttribute('aria-selected',k===i)});const c=document.querySelector('.wcount');if(c)c.textContent='Week '+(i+1)+' of '+n;const pv=document.querySelector('[data-wgo="-1"]'),nx=document.querySelector('[data-wgo="1"]');if(pv)pv.disabled=i===0;if(nx)nx.disabled=i===n-1}
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-wgo]');if(!b)return;const tr=document.querySelector('.wtrack');if(!tr)return;const cs=tr.querySelectorAll('.wcard'),v=+b.dataset.wgo,i=b.dataset.abs?v:Math.max(0,Math.min(cs.length-1,wCur(tr)+v)),c=cs[i];if(c)tr.scrollTo({left:c.offsetLeft-tr.offsetLeft-(parseFloat(getComputedStyle(tr).paddingLeft)||0),behavior:'smooth'})});
 function vPath(focusWeek){
   const cd=currentDay();
-  const html=`<div class="pghead"><div><div class="eyebrow">${planTotal()} lessons · ${planLabel()}</div><h1>The path</h1><p class="lead">One lesson at a time. Score 75% or more on the quiz to open the next day.</p></div><button type="button" class="btn ghost sm" data-pathchange>Change my path</button></div>`+
-  planWeeks().map((pw,wi)=>{const w=pw.title,ds=pw.ds;return `<section class="week" id="wk${wi+1}"><header><span class="wn" aria-hidden="true">${pad(wi+1)}</span><div><div class="eyebrow">Week ${wi+1}</div><h3>${esc(w)}</h3></div><span class="chip dim">${ds.filter(c=>passed(c.day)).length}/${ds.length}</span></header><div class="days">`+
-   ds.map(c=>{const p=passed(c.day),u=unlocked(c.day),cl=p?'done':c.day===cd?'current':!u?'locked':'';
-    return `<a class="daycard ${cl}" ${tcs(c.track)} href="#/day/${c.day}" ${!u?'aria-disabled="true" tabindex="-1"':''}><span class="n">${p?icon('check',18):u?pad(dayNo(c.day)):icon('lock',16)}</span><span class="tx"><b>${esc(c.title)}</b><small><i class="dot"></i>${esc(TRACKS[c.track].name)}${isRefresher(c.day)?' · Refresher':''}${p?` · ${Math.round(S.days[c.day].best*100)}%`:''}</small></span></a>`}).join('')+`</div></section>`}).join('');
-  if(focusWeek)setTimeout(()=>{const e=document.getElementById('wk'+focusWeek);if(e)e.scrollIntoView({behavior:'smooth',block:'start'})},60);
+  let html=`<div class="pghead"><div><div class="eyebrow">${planTotal()} lessons · ${planLabel()}</div><h1>The path</h1><p class="lead">One lesson at a time. Score 75% or more on the quiz to open the next day.</p></div><button type="button" class="btn ghost sm" data-pathchange>Change my path</button></div>`;
+  (()=>{const PW=planWeeks(),cw=Math.max(0,PW.findIndex(pw=>pw.ds.some(c=>c.day===cd)));
+   const cards=PW.map((pw,wi)=>{const ds=pw.ds,dn=ds.filter(c=>passed(c.day)).length;return `<section class="wcard${wi===cw?' now':''}" id="wk${wi+1}" aria-label="Week ${wi+1}: ${esc(pw.title)}"><header><span class="wn" aria-hidden="true">${pad(wi+1)}</span><div><div class="eyebrow">Week ${wi+1}</div><h3>${esc(pw.title)}</h3></div><span class="chip dim">${dn}/${ds.length}</span></header><div class="days">`+
+    ds.map(c=>{const p=passed(c.day),u=unlocked(c.day),cl=p?'done':c.day===cd?'current':!u?'locked':'';
+     return `<a class="daycard ${cl}" ${tcs(c.track)} href="#/day/${c.day}" ${!u?'aria-disabled="true" tabindex="-1"':''}><span class="n">${p?icon('check',18):u?pad(dayNo(c.day)):icon('lock',16)}</span><span class="tx"><b>${esc(c.title)}</b><small><i class="dot"></i>${esc(TRACKS[c.track].name)}${isRefresher(c.day)?' \u00b7 Refresher':''}${p?` \u00b7 ${Math.round(S.days[c.day].best*100)}%`:''}</small></span></a>`}).join('')+`</div></section>`}).join('');
+   html+=`<div class="wnav"><button type="button" class="wbtn" data-wgo="-1" aria-label="Previous week">${icon('back',18)}</button><div class="wdotsnav" role="tablist" aria-label="Weeks">${PW.map((pw,wi)=>`<button type="button" class="wdn" data-wgo="${wi}" data-abs="1" aria-label="Week ${wi+1}"></button>`).join('')}</div><span class="wcount" aria-live="polite"></span><button type="button" class="wbtn" data-wgo="1" aria-label="Next week">${icon('arrow',18)}</button></div><div class="wtrack" tabindex="0" aria-label="Weeks, scroll sideways">${cards}</div>`;
+   const go=+focusWeek||cw+1;
+   setTimeout(()=>{const tr=document.querySelector('.wtrack');if(!tr)return;const e=document.getElementById('wk'+go);if(e)tr.scrollLeft=e.offsetLeft-tr.offsetLeft-(parseFloat(getComputedStyle(tr).paddingLeft)||0);wSync(tr);let r;tr.addEventListener('scroll',()=>{cancelAnimationFrame(r);r=requestAnimationFrame(()=>wSync(tr))},{passive:true})},30)})();
   return html;
 }
 
@@ -465,7 +471,7 @@ function vSettings(){
   <div class="switch"><div><strong>Welcome tour</strong><div class="muted sm">Replay the short intro to how Atelier works.</div></div><button class="btn sm" id="tour">Replay tour</button></div>
   <div class="switch"><div><strong>Update the app</strong><div class="muted sm">Not seeing the latest version, for example on a home-screen app? This reloads fresh files. Your progress stays.</div></div><button class="btn sm" id="upd">Refresh now</button></div>
   <div class="switch" style="border:0"><div><strong>Reset all progress</strong><div class="muted sm">Erases scores, notes and streak on this device.</div></div><button class="btn sm ghost danger" id="reset">Reset</button></div></div>
-  <p class="muted sm" style="margin-top:20px">Lessons are original write-ups of established design knowledge. Each links to the authoritative sources, which are worth reading in full.</p><p class="muted sm" style="margin-top:8px">App build 28 · all 90 lessons as cards</p>`;
+  <p class="muted sm" style="margin-top:20px">Lessons are original write-ups of established design knowledge. Each links to the authoritative sources, which are worth reading in full.</p><p class="muted sm" style="margin-top:8px">App build 30 · all 90 lessons as cards</p>`;
 }
 function afterSettings(){
   $('#upd').onclick=async()=>{toast('Updating…');try{if('serviceWorker' in navigator){const rs=await navigator.serviceWorker.getRegistrations();await Promise.all(rs.map(r=>r.unregister()))}if(window.caches){const ks=await caches.keys();await Promise.all(ks.map(k=>caches.delete(k)))}}catch(e){}setTimeout(()=>location.replace(location.pathname+'?r='+Date.now()+location.hash),500)};
@@ -751,11 +757,11 @@ function cdMock(id){
 function cdVis(v){
   if(!v)return '';
   if(v.type==='rank')return `<div class="v-rank">${v.rows.map((r,i)=>`<div style="--w:${r.w}%;--o:${[1,.55,.28][i]||.2}"><span>${esc(r.t)}</span><i></i></div>`).join('')}</div>`;
-  if(v.type==='chips')return `<div class="v-chips">${v.items.map(t=>`<span>${esc(t)}</span>`).join('')}</div>`;
-  if(v.type==='tiles')return `<div class="v-tiles n${v.items.length}">${v.items.map(t=>`<div class="${t.on?'on':''}"><small>${esc(t.k)}</small><b>${esc(t.v)}</b></div>`).join('')}</div>`;
+  if(v.type==='chips')return `<div class="v-chips">${v.items.map(t=>`<span>${cdWrap(t)}</span>`).join('')}</div>`;
+  if(v.type==='tiles')return `<div class="v-tiles n${v.items.length}">${v.items.map(t=>`<div class="${t.on?'on':''}"><small>${esc(t.k)}</small><b>${cdWrap(t.v)}</b></div>`).join('')}</div>`;
   if(v.type==='pair')return `<div class="v-pair">${[v.a,v.b].map(g=>`<figure><div class="bars">${g.bars.map(b=>`<i class="${b.on?'on':''}" style="height:${b.h}%"></i>`).join('')}</div><figcaption>${esc(g.l)}</figcaption></figure>`).join('')}</div>`;
-  if(v.type==='steps')return `<ol class="v-steps n${v.items.length}">${v.items.map((t,i)=>`<li><b>${i+1}</b><span>${esc(t)}</span></li>`).join('')}</ol>`;
-  if(v.type==='compare')return `<div class="v-cmp">${[v.a,v.b].map((g,i)=>`<div class="${i?'good':''}"><h4>${esc(g.l)}</h4><ul>${g.items.map(t=>`<li>${esc(t)}</li>`).join('')}</ul></div>`).join('')}</div>`;
+  if(v.type==='steps')return `<ol class="v-steps n${v.items.length}">${v.items.map((t,i)=>`<li><b>${i+1}</b><span>${cdWrap(t)}</span></li>`).join('')}</ol>`;
+  if(v.type==='compare')return `<div class="v-cmp">${[v.a,v.b].map((g,i)=>`<div class="${i?'good':''}"><h4>${esc(g.l)}</h4><ul>${g.items.map(t=>`<li>${cdWrap(t)}</li>`).join('')}</ul></div>`).join('')}</div>`;
   if(v.type==='stat'){const it=v.items||[{big:v.big,label:v.label}];return `<div class="v-stat n${it.length}">${it.map(t=>`<div><b>${esc(t.big)}</b><span>${esc(t.label)}</span></div>`).join('')}</div>`}
   return '';
 }
@@ -763,6 +769,8 @@ function realPanel(n){
   const L=CARDS[n];if(!L||!L.real)return '';const r=L.real;
   return `<aside class="panel real"><h3>${icon('star',15)} In real life</h3><span class="rl-h">${esc(r.h)}</span><p>${esc(r.p)}</p>${r.also?`<p class="muted sm">${esc(r.also)}</p>`:''}</aside>`;
 }
+const cdWhy=t=>{const m=/^([ABC])\.\s+(.*)$/.exec(t);return m?`<strong>${m[1]} is right.</strong> ${esc(m[2])}`:esc(t)};
+const cdWrap=t=>esc(t).replace(/\./g,'.<wbr>');
 const cdNum=i=>String(i+1).padStart(2,'0');
 function cdThemes(L){let k=0;return L.cards.map(c=>c.k==='hook'||c.k==='done'?'tc':c.k==='real'?'sun':c.k==='try'?'cream':(k++%2?'deep':'cream'))}
 function cdInner(i){
@@ -773,8 +781,8 @@ function cdInner(i){
   if(c.k==='idea')return `${num}<div class="cd-top"><span class="cd-eye"><i class="dot"></i>Key idea</span></div><div class="cd-vis">${cdVis(c.v)}</div><div class="cd-copy"><h1>${esc(c.h)}</h1><p class="lead">${esc(c.p)}</p></div>`;
   if(c.k==='guess'){const done=pick!==undefined;
     return `${num}<div class="cd-top"><span class="cd-eye"><i class="dot"></i>Your call</span></div>
-      <div class="cd-opts n${c.opts.length}" role="group" aria-label="Choose one">${c.opts.map((o,j)=>`<button type="button" class="cd-opt ${done?(j===c.right?'ok':(j===pick?'no':'dim')):''}" data-pick="${j}" ${done?'disabled':''} aria-label="Option ${esc(o.t)}${o.text?': '+esc(o.text):''}"><span class="cd-ol">${esc(o.t)}</span>${o.text?`<span class="cd-ot">${esc(o.text)}</span>`:cdMock(o.mock)}</button>`).join('')}</div>
-      <div class="cd-copy"><h1>${esc(c.h)}</h1>${done?`<div class="cd-why ${pick===c.right?'ok':'no'}" role="status"><span class="cd-wi">${icon(pick===c.right?'check':'close',16)}</span><p>${pick===c.right?'':'Not this one. '}${esc(c.why)}</p></div>`:'<p class="lead cd-hint">Tap one.</p>'}</div>`}
+      <div class="cd-opts n${c.opts.length}" role="group" aria-label="Choose one">${c.opts.map((o,j)=>`<button type="button" class="cd-opt ${done?(j===c.right?'ok':(j===pick?'no':'dim')):''}" data-pick="${j}" ${done?'disabled':''} aria-label="Option ${esc(o.t)}${o.text?': '+esc(o.text):''}"><span class="cd-ol">${esc(o.t)}</span>${o.text?`<span class="cd-ot">${cdWrap(o.text)}</span>`:cdMock(o.mock)}</button>`).join('')}</div>
+      <div class="cd-copy"><h1>${esc(c.h)}</h1>${done?`<div class="cd-why ${pick===c.right?'ok':'no'}" role="status"><span class="cd-wi">${icon(pick===c.right?'check':'close',16)}</span><p>${pick===c.right?'':'Not this one. '}${cdWhy(c.why)}</p></div>`:'<p class="lead cd-hint">Tap one.</p>'}</div>`}
   if(c.k==='real'){const r=L.real;
     return `${num}<div class="cd-top"><span class="cd-tag">${icon('star',14)} In real life</span></div><div class="cd-vis">${r.v?cdVis(r.v):cdMock(r.mock)}${r.mock==='search'?`<button type="button" class="btn ghost sm" id="cdsq" aria-pressed="false">Squint at it</button>`:''}</div>
       <div class="cd-copy"><h1>${esc(r.h)}</h1><p class="lead">${esc(r.p)}</p>${r.also?`<p class="cd-also">${esc(r.also)}</p>`:''}</div>`}
