@@ -14,6 +14,8 @@ New rules are added to `rules/`. Keep the index in `rules/README.md` in step.
 
 ## Project notes
 
+- **Phone preview without pushing:** `rules/tools/mobile-preview.sh` prints a link (`http://<mac-ip>:8080/...`) that opens the working folder on a phone on the same Wi-Fi. Save a file, reload on the phone. The service worker does not run on that address, so there is no stale cache.
+
 - Lesson data lives in `data/`; per-lesson level and priority for paths in `data/paths.js`.
 - When assets change, bump the cache name in `sw.js` and the build label in Settings (`js/app.js`).
 - Dev hooks: `?ob=N` jumps the onboarding to slide N; `?card=N` (and `&pick=0|1`) jumps a card lesson to card N; `?nosw` skips the service worker; `?theme=light|dark` forces a theme; `?seed=N` skips onboarding with days 1..N-1 passed (for screenshots).

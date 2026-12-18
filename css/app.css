@@ -25,7 +25,7 @@
   --good:#7ad8a0; --good-bg:#143120; --bad:#f39080; --bad-bg:#3b1c16;
   --shadow:0 1px 0 rgba(255,255,255,.03),0 18px 40px -22px rgba(0,0,0,.7);
   --float:0 2px 4px rgba(0,0,0,.4),0 30px 60px -28px rgba(0,0,0,.8);
-  --wc-base1:#211f1c;--wc-base2:#151412;--wc-t1:15%;--wc-t2:11%;--wc-panel:#1a1917;--wc-ptint:30%;--wc-ink:#f3efe6;--wc-muted:#b6b0a1;--wc-line:#3a3731;--wc-paper:#2c2a26;--wc-row:rgba(255,255,255,.055);--wc-rowline:rgba(255,255,255,.1);--wc-rowshadow:none;--wc-tagbg:#f3efe6;--wc-tagink:#17160f;--wc-pat:.09;--wc-tcx:62%;--wc-tcxmix:#ffffff;--wc-edge:rgba(255,255,255,.1);
+  --wc-base1:#1c1b19;--wc-base2:#121110;--wc-t1:44%;--wc-t2:30%;--wc-panel:#1d1c1a;--wc-ptint:46%;--wc-ink:#f3efe6;--wc-muted:#b6b0a1;--wc-line:#3a3731;--wc-paper:#2c2a26;--wc-row:rgba(255,255,255,.055);--wc-rowline:rgba(255,255,255,.1);--wc-rowshadow:none;--wc-tagbg:#f3efe6;--wc-tagink:#17160f;--wc-pat:.09;--wc-tcx:62%;--wc-tcxmix:#ffffff;--wc-edge:rgba(255,255,255,.1);
 }
 @media (prefers-color-scheme:dark){
   :root:not([data-theme=light]){
@@ -34,7 +34,7 @@
     --good:#7ad8a0; --good-bg:#143120; --bad:#f39080; --bad-bg:#3b1c16;
     --shadow:0 1px 0 rgba(255,255,255,.03),0 18px 40px -22px rgba(0,0,0,.7);
     --float:0 2px 4px rgba(0,0,0,.4),0 30px 60px -28px rgba(0,0,0,.8);
-    --wc-base1:#211f1c;--wc-base2:#151412;--wc-t1:15%;--wc-t2:11%;--wc-panel:#1a1917;--wc-ptint:30%;--wc-ink:#f3efe6;--wc-muted:#b6b0a1;--wc-line:#3a3731;--wc-paper:#2c2a26;--wc-row:rgba(255,255,255,.055);--wc-rowline:rgba(255,255,255,.1);--wc-rowshadow:none;--wc-tagbg:#f3efe6;--wc-tagink:#17160f;--wc-pat:.09;--wc-tcx:62%;--wc-tcxmix:#ffffff;--wc-edge:rgba(255,255,255,.1);
+    --wc-base1:#1c1b19;--wc-base2:#121110;--wc-t1:44%;--wc-t2:30%;--wc-panel:#1d1c1a;--wc-ptint:46%;--wc-ink:#f3efe6;--wc-muted:#b6b0a1;--wc-line:#3a3731;--wc-paper:#2c2a26;--wc-row:rgba(255,255,255,.055);--wc-rowline:rgba(255,255,255,.1);--wc-rowshadow:none;--wc-tagbg:#f3efe6;--wc-tagink:#17160f;--wc-pat:.09;--wc-tcx:62%;--wc-tcxmix:#ffffff;--wc-edge:rgba(255,255,255,.1);
   }
 }
 *{box-sizing:border-box;margin:0}
@@ -878,7 +878,7 @@ html.still .ob-r{animation:none;opacity:1;transform:none}html.still .ob-days i{a
 .wbot{grid-area:foot;display:flex;flex-direction:column;gap:6px;min-width:0}
 .wcard h2{margin:0;font-size:clamp(26px,2.6vw,40px);line-height:1.06;letter-spacing:-.03em;text-wrap:balance}
 .wcard .wsub{margin:0;font-size:clamp(15px,1.2vw,17px);color:var(--muted);line-height:1.4}
-.wseg{display:flex;gap:5px;margin-top:8px;max-width:320px}.wseg i{flex:1;height:5px;border-radius:3px;background:var(--line)}.wseg i.d{background:var(--tc)}
+.wseg{display:flex;gap:5px;margin-top:8px;max-width:320px}.wseg i{flex:1;height:5px;border-radius:3px;background:color-mix(in srgb,var(--ink) 18%,transparent)}.wseg i.d{background:var(--tc)}
 /* lesson rows: small cards with a number badge, title, track and minutes, and a clear state on the right */
 .wlist{grid-area:list;list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px;min-width:0;align-self:center}
 .wlist li{display:flex}
@@ -910,14 +910,30 @@ html.still .ob-r{animation:none;opacity:1;transform:none}html.still .ob-days i{a
 }
 @media (min-width:760px) and (max-width:999px){.wtrack{--cw:calc(100cqw - 120px)}.wcard{padding:28px}.wart{height:230px}}
 @media (min-width:1000px){.wart>svg{inset:auto;left:50%;top:50%;width:100%;height:auto;aspect-ratio:4/3;transform:translate(-50%,-50%)}}
+
+
+/* mid-height phones (real iPhone viewports are ~660-850px tall): keep the whole card above the tab bar */
+/* PHONE: a boxy card that fills the space above the tab bar. Big scene on top, title and progress under it,
+   then the lessons as a grid of square tiles with one-word names. */
 @media (max-width:759px){
-  .wtrack{--cw:calc(100cqw - 56px);padding-bottom:14px}
-  .wcard{padding:14px;border-radius:28px}
-  .wart{border-radius:20px;height:clamp(112px,17vh,150px)}.wart .cd-tag{top:10px;left:10px;padding:6px 11px}
-  .wrow{padding:4px 10px 4px 8px;gap:12px;min-height:36px;border-radius:14px}.wrow b{font-size:16px}.wrow .n{width:30px;height:30px;border-radius:10px;font-size:12px}
-  .wfull,.wlong,.wmeta{display:none}.wshort{display:inline}.wst2 em{font-size:11px;padding:3px 8px}.wst2 .go{width:26px;height:26px}
-  .wcard h2{font-size:26px}
+  .wtrack{--cw:calc(100cqw - 40px);padding-bottom:12px}
+  .wcard{padding:12px;border-radius:28px;grid-template-columns:1fr;grid-template-rows:minmax(110px,1fr) auto auto;grid-template-areas:"art" "foot" "list";row-gap:12px;align-items:stretch}
+  .wart{height:auto;min-height:0;border-radius:20px}.wart .cd-tag{top:10px;left:10px;padding:6px 11px}
+  .wart>svg{inset:auto;left:50%;top:50%;width:100%;height:auto;aspect-ratio:4/3;transform:translate(-50%,-50%)}
+  .wbot{gap:2px;padding:0 4px}.wcard h2{font-size:24px}.wcard .wsub{font-size:14px}.wseg{margin-top:8px;max-width:none}
+  .wlist{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;align-self:auto;justify-content:normal}
+  .wlist li{flex:none;min-height:0}.wlist li:last-child:nth-child(odd){grid-column:1/-1}
+  .wrow{padding:8px 10px;gap:9px;min-height:46px;border-radius:14px}
+  .wrow .n{width:28px;height:28px;border-radius:9px;font-size:12px}
+  .wrow b{font-size:14.5px;line-height:1.15;overflow-wrap:anywhere}
+  .wfull,.wlong,.wmeta,.wst2{display:none}.wshort{display:inline}
   .wnav{margin-top:10px}.wdotsnav{display:none}.wcount{margin-left:0;order:0;flex:1}.wbtn{width:40px;height:40px}
   .pghead .lead,.pghead .eyebrow{display:none}.pghead{flex-wrap:nowrap;align-items:center;margin-bottom:0}.pghead h1{margin-top:0;font-size:34px}
 }
-@media (max-width:759px) and (max-height:700px){.pghead h1{font-size:28px}.wbtn{width:34px;height:34px}.wnav{margin-top:6px}.wcard{padding:10px;row-gap:6px}.wart{height:48px}.wart .cd-tag{top:8px;left:8px;padding:5px 9px;font-size:10.5px}.wlist{gap:5px}.wrow{min-height:28px;padding:1px 8px 1px 6px}.wrow b{font-size:14.5px}.wrow .n{width:24px;height:24px;font-size:11px;border-radius:8px}.wst2 .go{width:22px;height:22px}.wst2 em{display:none}.wcard h2{font-size:20px}.wcard .wsub{font-size:13px}.wseg{margin-top:4px}.wbot{gap:2px}}
+@media (max-width:759px) and (max-height:860px){.pghead h1{font-size:30px}.wnav{margin-top:6px}.wbtn{width:36px;height:36px}.wcard{padding:10px;row-gap:10px}.wlist{gap:6px}.wrow{min-height:42px;padding:6px 9px}.wcard h2{font-size:22px}}
+@media (max-width:759px) and (max-height:700px){.pghead h1{font-size:28px}.wbtn{width:34px;height:34px}.wcard{row-gap:8px;grid-template-rows:minmax(64px,1fr) auto auto}.wart .cd-tag{top:8px;left:8px;padding:5px 9px;font-size:10.5px}.wlist{gap:5px}.wrow{min-height:36px;padding:4px 8px;gap:7px}.wrow .n{width:24px;height:24px;font-size:11px;border-radius:8px}.wrow b{font-size:13.5px}.wcard h2{font-size:20px}.wcard .wsub{font-size:13px}.wseg{margin-top:5px}}
+/* locked lessons: dashed outline, no fill, a small lock in the badge, muted name. Clearly different from open ones. */
+.wrow.locked{opacity:1;background:transparent;border:1.5px dashed color-mix(in srgb,var(--ink) 26%,transparent);box-shadow:none}
+.wrow.locked .n{background:transparent;border:1.5px dashed color-mix(in srgb,var(--ink) 30%,transparent);color:var(--muted)}
+.wrow.locked .n svg{width:14px;height:14px}
+.wrow.locked .wtx,.wrow.locked b{color:var(--muted);opacity:.8}

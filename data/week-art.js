@@ -3,7 +3,7 @@
    fwh = constant white, ta = text in palette a, sa/sb/sc/sk = strokes, o1-o9 = opacity. */
 (function(){
 const P=[
- {a:'#e8603c',b:'#1f7a8c',c:'#f2c14e'},{a:'#4f7cff',b:'#a78bfa',c:'#f4a6c0'},{a:'#d9a21b',b:'#e8603c',c:'#2f9e6f'},
+ {a:'#e8603c',b:'#1f7a8c',c:'#f2c14e'},{a:'#4f7cff',b:'#a78bfa',c:'#f4a6c0'},{a:'#eaa43a',b:'#f06a5f',c:'#2f9e6f'},
  {a:'#1f9d78',b:'#4f7cff',c:'#f2c14e'},{a:'#8a63e0',b:'#14a3c7',c:'#f08f6e'},{a:'#e0508f',b:'#f2994a',c:'#4f7cff'},
  {a:'#14a3c7',b:'#8a63e0',c:'#f2c14e'},{a:'#2f9e6f',b:'#4f7cff',c:'#e8603c'},{a:'#e08a2c',b:'#1f9d78',c:'#4f7cff'},
  {a:'#6d5be0',b:'#14a3c7',c:'#ff7ab6'},{a:'#7aa62a',b:'#1f7a8c',c:'#e0508f'},{a:'#9a7355',b:'#4f7cff',c:'#e8b84a'},
