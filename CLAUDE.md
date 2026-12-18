@@ -16,5 +16,5 @@ New rules are added to `rules/`. Keep the index in `rules/README.md` in step.
 
 - Lesson data lives in `data/`; per-lesson level and priority for paths in `data/paths.js`.
 - When assets change, bump the cache name in `sw.js` and the build label in Settings (`js/app.js`).
-- Dev hooks: `?ob=N` jumps the onboarding to slide N; `?card=N` (and `&pick=0|1`) jumps a card lesson to card N; `?nosw` skips the service worker.
+- Dev hooks: `?ob=N` jumps the onboarding to slide N; `?card=N` (and `&pick=0|1`) jumps a card lesson to card N; `?nosw` skips the service worker; `?theme=light|dark` forces a theme; `?seed=N` skips onboarding with days 1..N-1 passed (for screenshots).
 - Card lessons live in `data/cards.js` and `data/cards-NN-NN.js` (all 90 days). Writers follow `data/CARDS-BRIEF.md`; check with `node data/validate-cards.js` and `node rules/tools/audit-cards.mjs`. See rule 10.

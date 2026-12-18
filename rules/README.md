@@ -23,6 +23,7 @@ The rules every change to this app must follow. Read this before building or cha
 | 08 | [UX laws and heuristics](08-ux-laws.md) | Hick, Fitts, Miller, Nielsen's 10 and how to apply them here |
 | 09 | [Motion](09-motion.md) | When to animate, how long, reduced motion |
 | 10 | [Lesson content](10-lesson-content.md) | Real-life example in every lesson, hook first, card view budgets |
+| 11 | [Clean, uncluttered, adaptive](11-clean-and-adaptive.md) | No overlaps, one-word names on phone, cards hug content |
 
 ## Adding a rule
 
