@@ -1037,15 +1037,12 @@ html.still .ob-r{animation:none;opacity:1;transform:none}html.still .ob-days i{a
 @media (max-width:999px){.wcard.wdetail{grid-template-columns:1fr;grid-template-areas:"art" "foot" "list";grid-template-rows:auto auto auto}.wcard.wdetail .wart{height:auto;aspect-ratio:16/7;min-height:0}}
 @media (max-width:759px){.wcard.wdetail .wart{aspect-ratio:16/10}}
 
-/* locked weeks recede: quieter scene and text, the tag and lock stay at full strength */
-:root{--wlk:.7}
-:root[data-theme=dark]{--wlk:.55}
-@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--wlk:.55}}
-.wlock .wart>svg{filter:saturate(.4) opacity(var(--wlk))}
-.wlock .wart{background:radial-gradient(circle at 18% 12%,color-mix(in srgb,var(--c) 14%,transparent),transparent 58%),linear-gradient(150deg,color-mix(in srgb,var(--a) calc(var(--wc-ptint)*.5),var(--wc-panel)),color-mix(in srgb,var(--b) calc(var(--wc-ptint)*.5),var(--wc-panel)))}
-.wk.lk h3,.wk.lk .wfoot{opacity:calc(var(--wlk) + .05)}
-.wk.lk .wdots{opacity:.6}
-.wcard.wlock .wbot{opacity:calc(var(--wlk) + .2)}
+/* locked weeks keep their colour; the lock is stated in the tag and the subtitle instead of fading the card */
+.wlock .wart>svg{filter:saturate(.85)}
+.wart .cd-tag{display:inline-flex;align-items:center;gap:6px}
+.wcard .wsub svg{vertical-align:-2px;margin-right:6px}
+.wk.lk h3,.wk.lk .wfoot{opacity:.85}
+
 /* week page on laptop: use the whole window */
 @media (min-width:1000px){
   .wpage{max-width:none}
@@ -1089,3 +1086,7 @@ html.still .ob-r{animation:none;opacity:1;transform:none}html.still .ob-days i{a
   .wcard:not(.wtoday){background:linear-gradient(160deg,color-mix(in srgb,var(--a) calc(var(--wc-t1)*.22),var(--wc-base1)),color-mix(in srgb,var(--b) calc(var(--wc-t2)*.22),var(--wc-base2)))}
   .wcard:not(.wtoday)::before{opacity:.5}
 }
+/* frosted lock badge in the corner of a locked week's scene */
+.wlockb{position:absolute;right:14px;bottom:14px;z-index:2;width:46px;height:46px;border-radius:50%;display:grid;place-items:center;color:var(--wc-ink);background:color-mix(in srgb,var(--wc-paper) 66%,transparent);-webkit-backdrop-filter:blur(12px) saturate(1.4);backdrop-filter:blur(12px) saturate(1.4);box-shadow:0 6px 16px -4px rgba(0,0,0,.35),inset 0 0 0 1px color-mix(in srgb,#fff 30%,transparent)}
+@media (max-width:759px){.wlockb{right:12px;bottom:12px;width:42px;height:42px}}
+@media (max-width:759px) and (max-height:700px){.wlockb{right:10px;bottom:10px;width:36px;height:36px}.wlockb svg{width:17px;height:17px}}
