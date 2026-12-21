@@ -920,7 +920,7 @@ html.still .ob-r{animation:none;opacity:1;transform:none}html.still .ob-days i{a
 /* PHONE: a boxy card that fills the space above the tab bar. Big scene on top, title and progress under it,
    then the lessons as a grid of square tiles with one-word names. */
 @media (max-width:759px){
-  .wstage{margin-inline:-16px}.wtrack{--cw:calc(100cqw - 72px);padding-bottom:30px;gap:8px}
+  .wstage{margin-inline:-16px}.wtrack{--cw:calc(100cqw - 62px);padding-bottom:30px;gap:8px}
   .wcard{padding:12px;border-radius:28px;grid-template-columns:1fr;grid-template-rows:minmax(110px,1fr) auto auto;grid-template-areas:"art" "foot" "list";row-gap:12px;align-items:stretch}
   .wart{height:auto;min-height:0;border-radius:20px}.wart .cd-tag{top:10px;left:10px;padding:6px 11px}
   .wart>svg{inset:auto;left:50%;top:50%;width:100%;height:auto;aspect-ratio:4/3;transform:translate(-50%,-50%)}
