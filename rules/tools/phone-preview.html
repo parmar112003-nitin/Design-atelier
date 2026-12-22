@@ -36,10 +36,10 @@ iframe{display:block;border:0;background:#0d0d0b}
 <script>
 const R=[['Today','#/'],['Path','#/path'],['Week 5','#/week/5'],['Lesson','#/day/1'],['Cards','#/day/1?card=0'],['More','#/more']];
 const D=[['iPhone 15',393,852,59,1],['iPhone SE',375,667,20,0],['Small 360',360,640,24,0]];
-const Z=[['Real size','real'],['Fit window','fit']];
+const Z=[['Fit window','fit'],['Real size','real']];
 const S=[['Day 1',1],['Week 1 done',9],['Week 5',30]];
 const q=new URLSearchParams(location.search);
-let st={zoom:q.get('z')||'real',route:q.get('r')||'#/path',theme:q.get('t')||'dark',dev:+q.get('d')||0,seed:+q.get('s')||3};
+let st={zoom:q.get('z')||'fit',route:q.get('r')||'#/path',theme:q.get('t')||'dark',dev:+q.get('d')||0,seed:+q.get('s')||3};
 const $=id=>document.getElementById(id);
 function chips(el,list,key,val){el.innerHTML='';list.forEach((it,i)=>{const b=document.createElement('button');b.textContent=it[0];const v=key==='dev'?i:key==='seed'?it[1]:it[1];if(String(st[key])===String(v))b.className='on';b.onclick=()=>{st[key]=v;go()};el.appendChild(b)})}
 function go(){
@@ -50,7 +50,7 @@ function go(){
   document.querySelector('.island').style.display=isl?'block':'none';
   sb.style.height=top+'px';
   f.style.width=w+'px';f.style.height=(h-top)+'px';
-  const base=`/?nosw&nosplash&theme=${st.theme}&seed=${st.seed}`;
+  const base=`/?nosw&nosplash&demo&theme=${st.theme}&seed=${st.seed}`;
   const hash=st.route.includes('?')?st.route.split('?')[0]:st.route;
   const extra=st.route.includes('?')?'&'+st.route.split('?')[1]:'';
   f.src=base+extra+hash;

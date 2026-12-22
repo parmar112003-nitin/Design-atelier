@@ -40,8 +40,17 @@ const S=[
 /*13 Craft, Career & Direction: steps, a climber and a flag */
 ()=>bg(0)+`<path d="M56 206Q100 150 172 138" fill="none" class="sk o3" stroke-width="3" stroke-dasharray="2 9" stroke-linecap="round"/>`+sh([[40,44],[106,88],[172,132],[238,176]].map(([x,h],i)=>`<rect x="${x}" y="${256-h}" width="66" height="${h}" rx="12" class="${['fc','fb','fc','fa'][i]}"/>`).join(''))+sh(`<circle cx="206" cy="94" r="11" class="fk"/><path d="M194 130a12 12 0 0 1 24 0v-4a12 12 0 0 0-24 0z" class="fk"/><rect x="195" y="106" width="22" height="26" rx="9" class="fk"/>`)+`<line x1="272" y1="42" x2="272" y2="80" class="sk" stroke-width="5" stroke-linecap="round"/>`+sh(`<path d="M275 42l54 15-54 15z" class="fa"/>`)+`<path d="M338 110Q341 124 354 127Q341 130 338 144Q335 130 322 127Q335 124 338 110Z" class="fc"/>`+plus(76,76,7)+plus(350,236,6,'sb o5')
 ];
-const defs=w=>`<defs>`+['a','b','c'].map(k=>`<linearGradient id="g${k}${w}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style="stop-color:color-mix(in srgb,var(--${k}) 62%,#fff)"/><stop offset="1" style="stop-color:var(--${k})"/></linearGradient>`).join('')+`<filter id="shW${w}" x="-20%" y="-20%" width="140%" height="150%"><feDropShadow dx="0" dy="7" stdDeviation="7" flood-color="#000" flood-opacity=".2"/></filter></defs>`;
+/* Lesson palettes: a lesson scene can carry its own colours instead of its week's */
+const LP={"Type scales and font pairing":{a:'#6d5be0',b:'#ff7ab6',c:'#ffd166'}};
+/* Lesson scenes: a topic-specific illustration for the Today hero, keyed by lesson title (falls back to the week scene) */
+const L={
+"Type scales and font pairing":()=>bg(0)+dots(30,70,3,3,12)+plus(362,176,8)+
+ `<circle cx="348" cy="70" r="24" class="fb"/><rect x="24" y="192" width="42" height="42" rx="12" transform="rotate(-12 45 213)" class="fc"/><circle cx="354" cy="238" r="10" class="fa"/>`+
+ sh(`<rect x="64" y="58" width="272" height="196" rx="26" class="fw"/>`)+
+ [30,46,66,92].map((h,k)=>{const x=92+58*k,y=226-h,s=[22,30,42,60][k];return `<g class="tsS tsS${k}"><rect x="${x}" y="${y}" width="46" height="${h}" rx="10" class="${['fa o3','fa o5','fa o7','fa'][k]}"/>`+(k<3?`<text x="${x+23}" y="${y-8}" font-size="${s}" font-weight="800" text-anchor="middle" class="fk">A</text>`:`<text x="${x+23}" y="${y-8}" font-size="${s}" font-weight="700" font-style="italic" text-anchor="middle" class="fb" font-family="Georgia,'Times New Roman',serif">A</text>`)+`</g>`}).join('')
+};
+const defs=w=>`<defs>`+['a','b','c'].map(k=>`<linearGradient id="g${k}${w}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style="stop-color:var(--${k})"/><stop offset="1" style="stop-color:var(--${k})"/></linearGradient>`).join('')+`<filter id="shW${w}" x="-20%" y="-20%" width="140%" height="150%"><feDropShadow dx="0" dy="7" stdDeviation="7" flood-color="#000" flood-opacity=".2"/></filter></defs>`;
 /* build: add per-card gradient fills and shadow ids */
-const build=(i,w)=>{let s=S[i]();s=s.replace(/class="([^"]*?)\bf([abc])\b/g,(m,pre,c)=>`fill="url(#g${c}${w})" ${m}`).replace(/url\(#shW\)/g,`url(#shW${w})`);return defs(w)+s};
-window.DW_WEEKART={pal:P,art:(i,w)=>S[i]?build(i,w):''};
+const build=(i,w,fn)=>{let s=(fn||S[i])();s=s.replace(/class="([^"]*?)\bf([abc])\b/g,(m,pre,c)=>`fill="url(#g${c}${w})" ${m}`).replace(/url\(#shW\)/g,`url(#shW${w})`);return defs(w)+s};
+window.DW_WEEKART={pal:P,art:(i,w)=>S[i]?build(i,w):'',lesson:(t,i,w)=>L[t]?build(i,w,L[t]):'',lessonPal:t=>LP[t]||null};
 })();

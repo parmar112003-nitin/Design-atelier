@@ -75,6 +75,9 @@
   <div class="ds-grid ds-g4" data-sw="primary|Primary|Main action, current, progress;on-primary|On primary|Content on primary;primary-hover|Hover|14% lighter;primary-deep|Deep|Button lip, pressed;primary-soft|Soft|12% tint for fills"></div>
   <div class="ds-sub"><h3 class="ib-h3">Status</h3></div>
   <div class="ds-grid ds-g4" data-sw="success|Success|Done, saved;success-soft|Success soft|Badge, alert fill;warning|Warning|Caution;warning-soft|Warning soft|Badge, alert fill;danger|Danger|Error, destructive;danger-soft|Danger soft|Badge, alert fill"></div>
+  <div class="ds-sub"><h3 class="ib-h3">Light &amp; dark map</h3><code>every token, both themes</code></div>
+  <p class="ds-lead">One name, two values. Components only use the name, so switching theme re-colours the whole app. Surfaces swap light for dark; <b>primary</b> and the status colours step lighter in dark so they keep their contrast. <b>No gradients</b> for now: every fill is one solid colour.</p>
+  <div class="ds-spec-wrap"><table class="ds-spec" id="themeMap"><thead><tr><th>Token</th><th>Role</th><th>Light</th><th>Dark</th></tr></thead><tbody></tbody></table></div>
   <div class="ds-sub"><h3 class="ib-h3">Proportion</h3></div>
   <div class="ds-bar"><span style="flex:70;background:var(--ib-bg);color:var(--ib-text-2)">Neutral surfaces 70%</span><span style="flex:20;background:var(--ib-raised);color:var(--ib-text-2)">Text &amp; lines 20%</span><span style="flex:8;background:var(--ib-primary);color:var(--ib-on-primary)">Primary</span><span style="flex:2;background:var(--ib-danger)"></span></div>
   <div class="ds-dd"><div class="ds-do"><h5>Do</h5><ul><li>Use primary for one main action per screen.</li><li>Use soft tints for status backgrounds.</li><li>Pair every status colour with an icon or word.</li></ul></div><div class="ds-dont"><h5>Don't</h5><ul><li>Put raw hex values in components.</li><li>Use primary for decoration or large areas.</li><li>Rely on colour alone to show state.</li></ul></div></div>
@@ -293,13 +296,13 @@
       <a href="#" aria-current="page"><i data-i="home"></i>Home</a><a href="#"><i data-i="grid"></i>Projects</a><a href="#"><i data-i="message"></i>Inbox<span class="ib-count">4</span></a><a href="#"><i data-i="chart"></i>Reports</a>
       <div class="ib-sidebar__group">Account</div><a href="#"><i data-i="user"></i>Profile</a><a href="#"><i data-i="sliders"></i>Settings</a></nav>
   </div></div>
-  <div class="ds-demo"><p class="ds-cap">Tab dock · phone and tablet. Frosted dark glass over any content. Tap to see the pill glide</p><div class="ds-stage" style="justify-content:center;padding:36px 24px;background:radial-gradient(circle at 20% 30%,#2457f5 0,transparent 40%),radial-gradient(circle at 80% 70%,#e8603c 0,transparent 38%),radial-gradient(circle at 55% 20%,#14a3c7 0,transparent 35%),var(--ib-bg)">
+  <div class="ds-demo"><p class="ds-cap">Tab dock · phone and tablet. Solid dark dock (no gradient) over any content. Tap to see the pill glide</p><div class="ds-stage" style="justify-content:center;padding:36px 24px;background:var(--ib-bg)">
     <div class="ib-dock" style="max-width:360px" role="navigation" aria-label="Tabs"><a href="#" aria-label="Home" aria-current="page"><i data-i="home"></i><span>Home</span></a><a href="#" aria-label="Explore"><i data-i="search"></i><span>Explore</span></a><a href="#" aria-label="Alerts"><i data-i="bell"></i><span>Alerts</span></a><a href="#" aria-label="Profile"><i data-i="user"></i><span>Profile</span></a></div>
   </div></div>
   <div class="ds-spec-wrap"><table class="ds-spec"><thead><tr><th>Organism</th><th>Use when</th><th>Active state</th></tr></thead><tbody>
     <tr><td>Navbar</td><td>Marketing sites, simple apps, up to ~6 destinations</td><td>Sunk pill behind current link</td></tr>
     <tr><td>Sidebar</td><td>Desktop apps with many destinations and groups</td><td>Soft primary fill and primary icon (no edge marker)</td></tr>
-    <tr><td>Tab dock</td><td>Phone and tablet, 3–5 destinations</td><td>Frosted dark glass (blur 28px), no border. Icon-only tabs; the active tab expands to icon + white label on a gliding charcoal pill, icon in primary. Dark in both themes. Needs <code>dock.js</code> and an <code>aria-label</code> on each tab</td></tr>
+    <tr><td>Tab dock</td><td>Phone and tablet, 3–5 destinations</td><td>Solid dark charcoal (blur 28px behind it), no border, no gradient. Icon-only tabs; the active tab expands to icon + white label on a gliding charcoal pill, icon in primary. Dark in both themes. Needs <code>dock.js</code> and an <code>aria-label</code> on each tab</td></tr>
   </tbody></table></div>
 </section>
 

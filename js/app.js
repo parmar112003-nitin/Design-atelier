@@ -5,7 +5,7 @@ if(/[?&]demo\b/.test(location.search))try{Object.defineProperty(window,'localSto
 if(/[?&]still\b/.test(location.search))document.documentElement.classList.add('still');
 const PROTO=(/[?&]proto=(\w+)/.exec(location.search)||[])[1]||'a'; /* design A is the live design; ?proto=0 shows the previous one */
 try{if(localStorage.getItem('atelier.rail'))document.documentElement.classList.add('rail')}catch(e){}
-if(PROTO==='a'){document.documentElement.classList.add('protoA');[['link','stylesheet','css/proto-a.css?v=97']].forEach(([t,r,h])=>{const l=document.createElement(t);l.rel=r;l.href=h;document.head.appendChild(l)})}
+if(PROTO==='a'){document.documentElement.classList.add('protoA');[['link','stylesheet','css/proto-a.css?v=123']].forEach(([t,r,h])=>{const l=document.createElement(t);l.rel=r;l.href=h;document.head.appendChild(l)})}
 const CUR=window.DW_CURRICULUM, WEEKS=window.DW_WEEKS, TRACKS=window.DW_TRACKS, EX=window.DW_EXTRAS||{}, IL=window.DW_ILLUS||{};
 const TC={visual:'#e8603c',cognition:'#4f7cff',research:'#d9a21b',interaction:'#1f9d78',systems:'#8a63e0',access:'#e0508f',ai:'#14a3c7',service:'#7aa62a',product:'#e08a2c',theory:'#9a7355'};
 const CONTENT={};(window.DW_DAYS||[]).forEach(d=>{d.minutes=Math.max(6,Math.round(d.body.split(/\s+/).length/170)+3);d.extras=EX[d.day]||null;d.illus=(IL[d.day]||[]).map(x=>({...x,type:'illus'}));CONTENT[d.day]=d});
@@ -172,10 +172,14 @@ function renderNav(route){
   const r=route[0]||'';
   const act=k=>k===r||(k===''&&r==='week')||(k==='path'&&(r==='day'||r==='quiz'))||(k==='more'&&(r==='glossary'||r==='settings'||r==='compass'));
   const dn=doneCount();
-  $('#side').innerHTML=`<div class="brand"><i><svg viewBox="0 0 24 24" width="24" height="24"><path d="M6 19V12.5a6 6 0 0 1 12 0V19" fill="none" stroke="currentColor" stroke-width="2.6"/><circle cx="12" cy="13.6" r="2.2" fill="#6b8cff"/></svg></i><span>Atelier<small>Design, daily</small></span></div>
+  const sd=$('#side'),sk=dn+'|'+S.streak.count+'|'+S.missed.length;
+  if(sd.dataset.k===sk&&sd.querySelector('.nav')){[...sd.querySelectorAll('.nav')].forEach((a,k)=>{if(act(NAV[k][0]))a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')})}
+  else{sd.dataset.k=sk;
+  sd.innerHTML=`<div class="brand"><i><svg viewBox="0 0 24 24" width="24" height="24"><path d="M6 19V12.5a6 6 0 0 1 12 0V19" fill="none" stroke="currentColor" stroke-width="2.6"/><circle cx="12" cy="13.6" r="2.2" fill="#6b8cff"/></svg></i><span>Atelier<small>Design, daily</small></span></div>
    <nav class="menu">${NAV.map(n=>`<a class="nav" href="#/${n[0]}" title="${n[2]}" ${act(n[0])?'aria-current="page"':''}>${icon(n[1],19)}<span>${n[2]}</span>${n[0]==='review'&&S.missed.length?`<i class="nb" aria-label="${S.missed.length} to revisit">${S.missed.length}</i>`:''}</a>`).join('')}</nav>
    <div class="spacer"></div>
    <div class="mini"><div class="mrow"><span>Journey</span><b>${dn}<em>/${planTotal()}</em></b></div><div class="bar"><i style="width:${dn/planTotal()*100}%"></i></div><div class="mrow sm">${icon('flame',15)}<span>${S.streak.count} day streak</span></div></div><button type="button" class="railbtn" id="railbtn" aria-label="Collapse menu" title="Collapse menu"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>`;
+  }
   const rb=$('#railbtn');if(rb)rb.onclick=()=>{const on=document.documentElement.classList.toggle('rail');try{localStorage.setItem('atelier.rail',on?'1':'')}catch(e){}rb.setAttribute('aria-label',on?'Expand menu':'Collapse menu')};
   {const tb=$('#tabbar'),ai=Math.max(0,TABS.findIndex(n=>act(n[0])));
    if(tb.children.length!==TABS.length)tb.innerHTML=TABS.map(n=>`<a href="#/${n[0]}" aria-label="${n[2]}">${icon(n[1],22)}<span>${n[2]}</span></a>`).join('');
@@ -191,8 +195,11 @@ function spark(){
   return `<svg class="spark" viewBox="0 0 100 28" preserveAspectRatio="none"><polyline points="${p}" fill="none" stroke="currentColor" stroke-width="2" vector-effect="non-scaling-stroke" stroke-linejoin="round" stroke-linecap="round"/></svg>`;
 }
 function weekDots(ds,cd){return ds.map(c=>`<i class="${passed(c.day)?'d':c.day===cd?'c':unlocked(c.day)?'u':''}"></i>`).join('')}
-function wScene(pw,wi,extra){const WA=window.DW_WEEKART;if(!WA||!WA.art)return '';const aw=(pw.w-1)%13,pl=WA.pal[aw]||{a:'#e8603c',b:'#1f7a8c',c:'#f2c14e'};return `<div class="wart hs" aria-hidden="true" style="--a:${pl.a};--b:${pl.b};--c:${pl.c}"><svg viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice">${WA.art(aw,wi+1)}</svg>${extra||''}</div>`}
+function wScene(pw,wi,extra,title,fit){const WA=window.DW_WEEKART;if(!WA||!WA.art)return '';const aw=(pw.w-1)%13,pl=(title&&WA.lessonPal&&WA.lessonPal(title))||WA.pal[aw]||{a:'#e8603c',b:'#1f7a8c',c:'#f2c14e'};return `<div class="wart hs${fit?' fit':''}" aria-hidden="true" style="--a:${pl.a};--b:${pl.b};--c:${pl.c}"><svg viewBox="0 0 400 300" preserveAspectRatio="xMidYMid ${fit?'meet':'slice'}">${(title&&WA.lesson&&WA.lesson(title,aw,wi+1))||WA.art(aw,wi+1)}</svg>${extra||''}</div>`}
 /* Living illustrations: wrap the scene's shapes so they can drift, float and spin around each other (CSS does the motion). */
+/* laptop: keep the lesson list on the picture's centre line by telling each card how tall its title block is */
+const wFootRO=window.ResizeObserver?new ResizeObserver(es=>es.forEach(e=>{const c=e.target.closest('.wcard');if(c)c.style.setProperty('--wfoot',(e.target.offsetHeight+20)+'px')})):null;
+function alignLists(root){if(wFootRO)(root||document).querySelectorAll('.wcard .wbot').forEach(b=>{if(!b.dataset.ro){b.dataset.ro='1';wFootRO.observe(b)}})}
 function liveScenes(root){
   (root||document).querySelectorAll('.wart svg').forEach(svg=>{
     if(svg.dataset.live||!svg.getBoundingClientRect().width)return;svg.dataset.live='1';
@@ -226,7 +233,7 @@ function comingUp(cd){
 }
 function vHome(){
   const done=doneCount(),cd=currentDay(),m=cd&&meta(cd),c=cd&&CONTENT[cd];
-  const PW0=planWeeks(),cwi=Math.max(0,PW0.findIndex(pw=>pw.ds.some(x=>x.day===cd))),heroScene=cd?wScene(PW0[cwi],cwi):'';
+  const PW0=planWeeks(),cwi=Math.max(0,PW0.findIndex(pw=>pw.ds.some(x=>x.day===cd))),heroScene=cd?wScene(PW0[cwi],cwi,'',m.title,1):'';
   const avg=(()=>{const a=CUR.filter(x=>S.days[x.day]&&S.days[x.day].best>0).map(x=>S.days[x.day].best);return a.length?Math.round(a.reduce((x,y)=>x+y,0)/a.length*100):0})();
   const week7=[...Array(7)].map((_,i)=>{const d=new Date();d.setDate(d.getDate()-(6-i));return `<i class="${S.activity[dstr(d)]?'on':''}" title="${dstr(d)}"></i>`}).join('');
   const hero=cd?`<section class="hero${heroScene?' hv':''}" ${tcs(m.track)}>${heroScene?'':art(cd,m.track)}<div class="hbody"><div class="eyebrow"><span class="pip"></span>${S.days[cd]&&S.days[cd].read?'Ready for the quiz':(done?'Up next':'Start here')} · Day ${dayNo(cd)} of ${planTotal()} · ${esc(TRACKS[m.track].name)}</div>
@@ -552,7 +559,7 @@ function vSettings(){
   <div class="switch"><div><strong>Welcome tour</strong><div class="muted sm">Replay the short intro to how Atelier works.</div></div><button class="btn sm" id="tour">Replay tour</button></div>
   <div class="switch"><div><strong>Update the app</strong><div class="muted sm">Not seeing the latest version, for example on a home-screen app? This reloads fresh files. Your progress stays.</div></div><button class="btn sm" id="upd">Refresh now</button></div>
   <div class="switch" style="border:0"><div><strong>Reset all progress</strong><div class="muted sm">Erases scores, notes and streak on this device.</div></div><button class="btn sm ghost danger" id="reset">Reset</button></div></div>
-  <p class="muted sm" style="margin-top:20px">Lessons are original write-ups of established design knowledge. Each links to the authoritative sources, which are worth reading in full.</p><p class="muted sm" style="margin-top:8px">App build 97 · ink + blue</p>`;
+  <p class="muted sm" style="margin-top:20px">Lessons are original write-ups of established design knowledge. Each links to the authoritative sources, which are worth reading in full.</p><p class="muted sm" style="margin-top:8px">App build 123 · ink + blue</p>`;
 }
 function afterSettings(){
   $('#upd').onclick=async()=>{toast('Updating…');try{if('serviceWorker' in navigator){const rs=await navigator.serviceWorker.getRegistrations();await Promise.all(rs.map(r=>r.unregister()))}if(window.caches){const ks=await caches.keys();await Promise.all(ks.map(k=>caches.delete(k)))}}catch(e){}setTimeout(()=>location.replace(location.pathname+'?r='+Date.now()+location.hash),500)};
@@ -717,7 +724,7 @@ function bindNudges(){
 const OB_FULL=['welcome','plan','path','keep'],OB_PATH=['plan','path'];
 let OBQ=OB_FULL,OBMODE='full',OBCH={level:null,len:null},OBI=-1,OBD=1,OBT=null,OBS=null,OBK=null;
 function obLogo(){
-  return `<svg class="ob-logo" viewBox="0 0 512 512" aria-hidden="true"><defs><radialGradient id="obga" cx="30%" cy="15%" r="90%"><stop offset="0" stop-color="#22222c"/><stop offset="1" stop-color="#09090c"/></radialGradient><linearGradient id="obgb" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8fa8ff"/><stop offset="1" stop-color="#2457f5"/></linearGradient></defs>
+  return `<svg class="ob-logo" viewBox="0 0 512 512" aria-hidden="true"><defs><radialGradient id="obga" cx="30%" cy="15%" r="90%"><stop offset="0" stop-color="#09090c"/><stop offset="1" stop-color="#09090c"/></radialGradient><linearGradient id="obgb" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2457f5"/><stop offset="1" stop-color="#2457f5"/></linearGradient></defs>
   <rect class="l-tile" width="512" height="512" rx="116" fill="url(#obga)"/>
   <path class="l-arch" pathLength="1" d="M136 390V268a120 120 0 0 1 240 0v122" fill="none" stroke="#f4f4f7" stroke-width="54"/>
   <circle class="l-ring" cx="256" cy="290" r="44" fill="none" stroke="#8fa8ff" stroke-width="6"/>
@@ -961,11 +968,11 @@ function render(keepScroll){
   if(route[0]!=='quiz'&&route[0]!=='review')Q=null;
   const main=$('#main');main.innerHTML=html;
   if(!keepScroll){main.style.animation='none';void main.offsetWidth;main.style.animation=''}
-  renderNav(route);if(after)after();bindNudges();liveScenes(main);
+  renderNav(route);if(after)after();bindNudges();liveScenes(main);alignLists(main);
   if(route[0]==='day'&&CARDS[+route[1]]&&route[2]!=='full'&&CONTENT[+route[1]]&&unlocked(+route[1]))mountCards(+route[1]);
   if(keepScroll)window.scrollTo(0,y);
 }
-window.addEventListener('hashchange',()=>{render();if(!/^#\/week\//.test(location.hash))window.scrollTo(0,0);$('#main').focus({preventScroll:true})});
+window.addEventListener('hashchange',()=>{render();if(!/^#\/week\//.test(location.hash))window.scrollTo({top:0,behavior:'instant'});$('#main').focus({preventScroll:true})});
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-pathchange]');if(b){e.preventDefault();maybeOnboard(true,'path')}});
 theme();{const m=/[?&]theme=(light|dark)/.exec(location.search);if(m)document.documentElement.setAttribute('data-theme',m[1])}render();syncInit();showSplash(()=>maybeOnboard());{const m=/[?&]ob=(\d)/.exec(location.search);if(m&&document.getElementById('obx'))obGo(+m[1])}
 if('serviceWorker' in navigator&&location.protocol.startsWith('http')&&!/nosw/.test(location.search)){let had=!!navigator.serviceWorker.controller,rl=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had&&!rl){rl=true;location.reload()}had=true});navigator.serviceWorker.register('sw.js').then(r=>{r.update();document.addEventListener('visibilitychange',()=>{if(!document.hidden)r.update()})}).catch(()=>{})}

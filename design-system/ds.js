@@ -77,6 +77,16 @@ function tokens(){const tb=$('#tokTable tbody');if(!tb)return;
     return `<tr><td><code>--ib-${t}</code></td><td style="white-space:nowrap">${isC?`<i style="display:inline-block;width:14px;height:14px;border-radius:4px;vertical-align:-2px;margin-right:8px;border:1px solid var(--ib-border);background:var(--ib-${t})"></i>`:''}<code>${isC?val:(val.length>42?val.slice(0,42)+'…':val)}</code></td><td>${role}</td><td><button class="ib-btn ib-btn--quiet ib-btn--sm" data-c="var(--ib-${t})">Copy</button></td></tr>`}).join('');
   $$('[data-c]',tb).forEach(b=>b.onclick=()=>{navigator.clipboard&&navigator.clipboard.writeText(b.dataset.c);b.textContent='Copied';setTimeout(()=>b.textContent='Copy',1200)})}
 
+/* light vs dark map: reads each token under both themes */
+function themeMap(){const tb=$('#themeMap tbody');if(!tb||tb.dataset.done)return;tb.dataset.done=1;
+  const mk=t=>{const d=document.createElement('div');d.setAttribute('data-theme',t);d.style.cssText='position:absolute;visibility:hidden;pointer-events:none';document.body.appendChild(d);return d};
+  const L=mk('light'),D=mk('dark');
+  const val=(el,t)=>{el.style.color='var(--ib-'+t+')';const c=getComputedStyle(el).color;el.style.color='';return c};
+  const names=TOK.filter(([t])=>!/^(e1|e2|e3|ring|hover-border)$/.test(t));
+  tb.innerHTML=names.map(([t,role])=>{const a=val(L,t),b=val(D,t),h=c=>{try{return hex(c)}catch(e){return c}};
+    const cell=(c,th)=>`<td style="white-space:nowrap"><i style="display:inline-block;width:18px;height:18px;border-radius:5px;vertical-align:-4px;margin-right:8px;border:1px solid ${th==='dark'?'#32323e':'#dedee3'};background:${c}"></i><code>${h(c)}</code></td>`;
+    return `<tr><td><code>--ib-${t}</code></td><td>${role}</td>${cell(a,'light')}${cell(b,'dark')}</tr>`}).join('');
+  L.remove();D.remove()}
 /* icon grid */
 const NAMES=JSON.parse($('#iconNames').textContent);
 $('#iconGrid').innerHTML=NAMES.map(k=>`<button class="ds-ic" type="button" data-n="${k}" title="Copy name"><svg class="ib-icon"><use href="${SPRITE}#${k}"/></svg>${k}</button>`).join('');
@@ -106,7 +116,7 @@ if(rb){rb.innerHTML=BR.map((b,i)=>`<button type="button" class="ds-sw-btn" data-
   let cur=0;const apply=()=>{const t=$('#rebrandStage'),c=BR[cur][theme==='dark'?2:1];t.style.setProperty('--ib-primary',c);t.style.setProperty('--ib-on-primary',lum(rgb(c))>.4?'#05102e':'#ffffff');$$('.ds-sw-btn',rb).forEach((x,i)=>x.setAttribute('aria-pressed',i===cur));$('#rebrandCode').textContent=`:root{ --ib-primary:${c}; --ib-on-primary:${lum(rgb(c))>.4?'#05102e':'#ffffff'}; }`};
   rb.onclick=e=>{const b=e.target.closest('button');if(b){cur=+b.dataset.i;apply()}};window.__rebrand=apply;apply()}
 
-function paint(){swatches();prims();ratios();tokens();window.__rebrand&&window.__rebrand()}
+function paint(){swatches();prims();ratios();tokens();themeMap();window.__rebrand&&window.__rebrand()}
 setTheme(theme);
 codeViews();
 })();
