@@ -290,7 +290,6 @@ html.protoA .nav{position:relative;border-radius:16px;transition:background .18s
 html.protoA .nav:hover{background:var(--sunk);color:var(--ink);transform:translateX(2px)}
 html.protoA .nav[aria-current=page]{background:color-mix(in srgb,var(--acc) 13%,transparent);color:var(--ink)}
 html.protoA .nav[aria-current=page] svg{color:var(--acc)}
-html.protoA .nav[aria-current=page]::before{content:"";position:absolute;left:-14px;top:50%;width:4px;height:22px;margin-top:-11px;border-radius:0 4px 4px 0;background:var(--acc)}
 html.protoA .nb{margin-left:auto;min-width:20px;height:20px;padding:0 6px;border-radius:10px;background:var(--acc);color:var(--acc-ink);font:800 11px/20px var(--font);font-style:normal;text-align:center}
 html.protoA .railbtn{display:grid;place-items:center;width:100%;height:36px;margin-top:6px;border-radius:12px;border:1px solid var(--line);background:transparent;color:var(--muted);cursor:pointer;transition:background .18s,color .18s}
 html.protoA .railbtn:hover{background:var(--sunk);color:var(--ink)}
@@ -303,7 +302,6 @@ html.protoA .railbtn svg{transition:transform .3s}
   html.rail.protoA .brand{padding-inline:0 0;justify-content:center}
   html.rail.protoA .brand span,html.rail.protoA .nav span,html.rail.protoA .mini{display:none}
   html.rail.protoA .nav{justify-content:center;padding:13px 0}
-  html.rail.protoA .nav[aria-current=page]::before{left:-10px}
   html.rail.protoA .nb{position:absolute;top:4px;right:6px;min-width:16px;height:16px;line-height:16px;font-size:10px;padding:0 4px}
   html.rail.protoA .railbtn svg{transform:rotate(180deg)}
 }
@@ -359,3 +357,59 @@ html.protoA .railbtn svg{transition:transform .3s}
   html.protoA .tabbar::before,html.protoA[data-theme=dark] .tabbar::before{background:#383838;border:0;box-shadow:none}
   html.protoA .tabbar a{color:rgba(255,255,255,.55)}
 }
+
+/* frosted dark glass dock: translucent charcoal, strong blur, no border */
+@media (max-width:900px){
+  html.protoA .tabbar,html.protoA[data-theme=dark] .tabbar{border:0;
+    background:linear-gradient(180deg,rgba(30,30,34,.88),rgba(10,10,13,.93));
+    -webkit-backdrop-filter:blur(28px) saturate(190%) brightness(.9);backdrop-filter:blur(28px) saturate(190%) brightness(.9);
+    box-shadow:0 20px 40px -16px rgba(0,0,0,.55),0 2px 8px rgba(0,0,0,.18)}
+  html.protoA .tabbar::before,html.protoA[data-theme=dark] .tabbar::before{background:rgba(255,255,255,.15);border:0;box-shadow:none}
+}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){html.protoA .tabbar{background:#1f1f1f!important}}
+
+/* Coming up: neutral tiles, only the number is coloured */
+html.protoA .pa-tile,html.protoA[data-theme=dark] .pa-tile{background:var(--raise);border:1px solid var(--line)}
+html.protoA .pa-tile:hover{border-color:color-mix(in srgb,var(--ink) 30%,var(--line))}
+html.protoA .pa-tn{background:var(--acc);color:var(--acc-ink)}
+
+/* primary button hover: stays blue, a touch lighter, lip stays in step */
+html.protoA .btn.acc:hover,html.protoA .hero .btn.acc:hover{background:color-mix(in srgb,var(--acc) 86%,#fff);border-color:transparent;color:var(--acc-ink)}
+html.protoA[data-theme=dark] .btn.acc:hover,html.protoA[data-theme=dark] .hero .btn.acc:hover{background:color-mix(in srgb,var(--acc) 82%,#fff)}
+
+/* ===== Hover system: one rule for every card, row and option =====
+   Lift 1-2px, border steps up to a neutral (never a topic colour or orange). Primary actions stay blue. */
+html.protoA{--hov:color-mix(in srgb,var(--ink) 32%,var(--line))}
+html.protoA .wrow:hover,html.protoA .wk:hover,html.protoA .daycard:hover,html.protoA .ncard:hover,
+html.protoA .ovcard:hover,html.protoA .ovhero:hover,html.protoA .pa-tile:hover,
+html.protoA .opt:hover:not([disabled]),html.protoA .cd-opt:not([disabled]):hover{border-color:var(--hov)}
+html.protoA .wrow:hover{transform:translateY(-1px)}
+html.protoA .wrow.current:hover{border-color:var(--acc)}
+html.protoA .opt:hover:not([disabled]){transform:translateX(3px)}
+html.protoA .ob-pri:hover,html.protoA .ob-btn.pri:hover,html.protoA .ob-btn.acc:hover{background:#8fa8ff;color:#05102e}
+html.protoA .ob-btn:hover{background:rgba(255,255,255,.08)}
+
+/* ===== Today hero: sleeker (quiet grid, soft glow, flat pill button, lighter type) ===== */
+html.protoA .hero.hv{border-radius:26px;padding:clamp(12px,1.2vw,16px);gap:clamp(20px,3vw,44px);grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);
+  border:1px solid color-mix(in srgb,var(--deep-ink) 9%,transparent);box-shadow:none;
+  background:radial-gradient(70% 90% at 0% 0%,color-mix(in srgb,var(--acc) 13%,transparent),transparent 62%),var(--deep)}
+html.protoA .hero.hv::before{opacity:.5;-webkit-mask-image:radial-gradient(80% 100% at 0% 0%,#000,transparent 75%);mask-image:radial-gradient(80% 100% at 0% 0%,#000,transparent 75%)}
+html.protoA .hero.hv .hbody{padding:clamp(4px,.8vw,10px) 0 clamp(4px,.8vw,10px) clamp(10px,2vw,28px)}
+html.protoA .hero .eyebrow{display:inline-flex;align-items:center;gap:9px;font-size:11.5px;letter-spacing:.14em;font-weight:600;color:color-mix(in srgb,var(--deep-ink) 58%,transparent)}
+html.protoA .hero .eyebrow .pip{width:6px;height:6px;box-shadow:0 0 0 4px color-mix(in srgb,var(--acc) 22%,transparent)}
+html.protoA .hero.hv h2{font-size:clamp(28px,3.5vw,46px);font-weight:700;letter-spacing:-.035em;line-height:1.05;margin:14px 0 12px;text-wrap:balance}
+html.protoA .hero.hv p{font-size:clamp(15px,1.35vw,17px);line-height:1.5;max-width:42ch;font-weight:500;color:color-mix(in srgb,var(--deep-ink) 62%,transparent);
+  max-width:56ch}
+html.protoA .hero.hv .row{margin-top:18px!important;gap:16px}
+html.protoA .hero .chip.dim{border:0;padding:0;background:none;font-weight:600;font-size:13.5px;color:color-mix(in srgb,var(--deep-ink) 55%,transparent)}
+html.protoA .hero .hs{aspect-ratio:auto;height:clamp(270px,26vw,400px);border-radius:18px;box-shadow:0 0 0 1px color-mix(in srgb,var(--deep-ink) 8%,transparent),0 24px 48px -28px rgba(0,0,0,.8)}
+@media (max-width:900px){html.protoA .hero.hv{grid-template-columns:1fr}html.protoA .hero .hs{aspect-ratio:auto;height:200px}html.protoA .hero.hv .hbody{padding:6px 8px 10px}}
+@media (max-width:640px){html.protoA .hero .hs{height:165px}}
+@media (max-width:640px){html.protoA .hero.hv{border-radius:22px;padding:10px}html.protoA .hero.hv h2{font-size:26px;margin:10px 0 8px}html.protoA .hero.hv .row{margin-top:16px!important}}
+
+/* Toggle (Settings): an iOS-style switch instead of the browser checkbox */
+html.protoA .switch input[type=checkbox]{appearance:none;-webkit-appearance:none;flex:none;width:52px;height:32px;border-radius:999px;background:var(--sunk);border:1px solid var(--line);position:relative;cursor:pointer;transition:background .25s,border-color .25s}
+html.protoA .switch input[type=checkbox]::after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 2px 6px rgba(0,0,0,.3);transition:transform .3s cubic-bezier(.32,.72,0,1)}
+html.protoA .switch input[type=checkbox]:checked{background:var(--acc);border-color:var(--acc)}
+html.protoA .switch input[type=checkbox]:checked::after{transform:translateX(20px)}
+html.protoA .switch input[type=checkbox]:focus-visible{outline:3px solid color-mix(in srgb,var(--acc) 55%,transparent);outline-offset:3px}

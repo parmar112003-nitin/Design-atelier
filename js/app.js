@@ -5,7 +5,7 @@ if(/[?&]demo\b/.test(location.search))try{Object.defineProperty(window,'localSto
 if(/[?&]still\b/.test(location.search))document.documentElement.classList.add('still');
 const PROTO=(/[?&]proto=(\w+)/.exec(location.search)||[])[1]||'a'; /* design A is the live design; ?proto=0 shows the previous one */
 try{if(localStorage.getItem('atelier.rail'))document.documentElement.classList.add('rail')}catch(e){}
-if(PROTO==='a'){document.documentElement.classList.add('protoA');[['link','stylesheet','css/proto-a.css']].forEach(([t,r,h])=>{const l=document.createElement(t);l.rel=r;l.href=h;document.head.appendChild(l)})}
+if(PROTO==='a'){document.documentElement.classList.add('protoA');[['link','stylesheet','css/proto-a.css?v=94']].forEach(([t,r,h])=>{const l=document.createElement(t);l.rel=r;l.href=h;document.head.appendChild(l)})}
 const CUR=window.DW_CURRICULUM, WEEKS=window.DW_WEEKS, TRACKS=window.DW_TRACKS, EX=window.DW_EXTRAS||{}, IL=window.DW_ILLUS||{};
 const TC={visual:'#e8603c',cognition:'#4f7cff',research:'#d9a21b',interaction:'#1f9d78',systems:'#8a63e0',access:'#e0508f',ai:'#14a3c7',service:'#7aa62a',product:'#e08a2c',theory:'#9a7355'};
 const CONTENT={};(window.DW_DAYS||[]).forEach(d=>{d.minutes=Math.max(6,Math.round(d.body.split(/\s+/).length/170)+3);d.extras=EX[d.day]||null;d.illus=(IL[d.day]||[]).map(x=>({...x,type:'illus'}));CONTENT[d.day]=d});
@@ -552,7 +552,7 @@ function vSettings(){
   <div class="switch"><div><strong>Welcome tour</strong><div class="muted sm">Replay the short intro to how Atelier works.</div></div><button class="btn sm" id="tour">Replay tour</button></div>
   <div class="switch"><div><strong>Update the app</strong><div class="muted sm">Not seeing the latest version, for example on a home-screen app? This reloads fresh files. Your progress stays.</div></div><button class="btn sm" id="upd">Refresh now</button></div>
   <div class="switch" style="border:0"><div><strong>Reset all progress</strong><div class="muted sm">Erases scores, notes and streak on this device.</div></div><button class="btn sm ghost danger" id="reset">Reset</button></div></div>
-  <p class="muted sm" style="margin-top:20px">Lessons are original write-ups of established design knowledge. Each links to the authoritative sources, which are worth reading in full.</p><p class="muted sm" style="margin-top:8px">App build 85 · ink + blue</p>`;
+  <p class="muted sm" style="margin-top:20px">Lessons are original write-ups of established design knowledge. Each links to the authoritative sources, which are worth reading in full.</p><p class="muted sm" style="margin-top:8px">App build 90 · ink + blue</p>`;
 }
 function afterSettings(){
   $('#upd').onclick=async()=>{toast('Updating…');try{if('serviceWorker' in navigator){const rs=await navigator.serviceWorker.getRegistrations();await Promise.all(rs.map(r=>r.unregister()))}if(window.caches){const ks=await caches.keys();await Promise.all(ks.map(k=>caches.delete(k)))}}catch(e){}setTimeout(()=>location.replace(location.pathname+'?r='+Date.now()+location.hash),500)};

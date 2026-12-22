@@ -1,0 +1,87 @@
+/* Inkblue · design tokens · v1.0
+   Drop-in, framework-free. Link this file first, then components.css.
+   Theme:   <html data-theme="light|dark">   (omit it to follow the operating system)
+   Rebrand: override --ib-primary (and --ib-on-primary). Every hover, soft and deep shade is derived from it. */
+
+@font-face{font-family:"Bricolage Grotesque";font-weight:600;font-display:swap;src:url(fonts/bg-600.ttf) format("truetype")}
+@font-face{font-family:"Bricolage Grotesque";font-weight:800;font-display:swap;src:url(fonts/bg-800.ttf) format("truetype")}
+@font-face{font-family:"Jakarta";font-weight:200 800;font-display:swap;src:url(fonts/jakarta-latin-ext.woff2) format("woff2");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+1E00-1E9F,U+2020,U+20A0-20AB,U+20AD-20C4}
+@font-face{font-family:"Jakarta";font-weight:200 800;font-display:swap;src:url(fonts/jakarta-latin.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+
+/* ───────── 1. Primitives: raw values, never used directly in components ───────── */
+:root{
+  --ib-neutral-0:#ffffff; --ib-neutral-50:#f5f5f6; --ib-neutral-100:#e9e9ec; --ib-neutral-200:#dedee3; --ib-neutral-300:#c4c4cc;
+  --ib-neutral-500:#66666f; --ib-neutral-700:#32323e; --ib-neutral-800:#1b1b23; --ib-neutral-900:#15151b; --ib-neutral-950:#09090c;
+  --ib-blue-300:#9db4ff; --ib-blue-400:#6b8cff; --ib-blue-500:#2457f5; --ib-blue-700:#1a3fb8;
+  --ib-green-500:#0f6d42; --ib-green-400:#4cc38a; --ib-red-500:#c0392b; --ib-red-400:#ff7a6b; --ib-amber-500:#8a5200; --ib-amber-400:#f2b33d;
+
+  /* scales (theme-independent) */
+  --ib-font-display:"Bricolage Grotesque","Jakarta",system-ui,sans-serif;
+  --ib-font-body:"Jakarta",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --ib-font-mono:ui-monospace,SFMono-Regular,Menlo,monospace;
+  --ib-t-xs:12px; --ib-t-sm:14px; --ib-t-md:16px; --ib-t-lg:18px; --ib-t-xl:22px; --ib-t-2xl:28px; --ib-t-3xl:38px; --ib-t-4xl:52px; --ib-t-5xl:72px;
+  --ib-s-1:4px; --ib-s-2:8px; --ib-s-3:12px; --ib-s-4:16px; --ib-s-5:20px; --ib-s-6:24px; --ib-s-8:32px; --ib-s-10:40px; --ib-s-12:48px; --ib-s-16:64px;
+  --ib-r-xs:6px; --ib-r-sm:10px; --ib-r-md:14px; --ib-r-lg:20px; --ib-r-xl:28px; --ib-r-full:999px;
+  --ib-dur-fast:120ms; --ib-dur:200ms; --ib-dur-slow:420ms;
+  --ib-ease:cubic-bezier(.2,.8,.2,1); --ib-ease-spring:cubic-bezier(.34,1.4,.5,1);
+  --ib-z-nav:50; --ib-z-overlay:100;
+}
+
+/* ───────── 2. Semantic tokens: this is the layer you use ───────── */
+:root,[data-theme=light]{
+  color-scheme:light;
+  --ib-bg:var(--ib-neutral-50);            /* page canvas */
+  --ib-surface:var(--ib-neutral-0);        /* default container */
+  --ib-raised:var(--ib-neutral-0);         /* sits above a surface: cards, rows, inputs */
+  --ib-sunk:var(--ib-neutral-100);         /* inset: tracks, empty cells, hover fills */
+  --ib-text:#0a0a0c;                       /* primary text */
+  --ib-text-2:var(--ib-neutral-500);       /* secondary text, inactive icons */
+  --ib-text-3:#8d8d96;                     /* placeholder, disabled hints */
+  --ib-border:var(--ib-neutral-200);       /* hairlines */
+  --ib-border-soft:#e9e9ed;                /* dividers inside a container */
+  --ib-border-strong:#a9a9b3;              /* hovered control borders */
+  --ib-primary:var(--ib-blue-500);
+  --ib-on-primary:#ffffff;
+  --ib-success:var(--ib-green-500);  --ib-warning:var(--ib-amber-500);  --ib-danger:var(--ib-red-500);
+  --ib-dock:linear-gradient(180deg,rgba(30,30,34,.88),rgba(10,10,13,.93)); --ib-dock-pill:rgba(255,255,255,.15); --ib-dock-ink:#ffffff;
+  --ib-e1:0 1px 0 rgba(15,15,30,.04),0 14px 30px -22px rgba(15,15,30,.35);
+  --ib-e2:0 2px 4px rgba(15,15,30,.05),0 22px 44px -22px rgba(15,15,30,.4);
+  --ib-e3:0 30px 80px -24px rgba(10,10,25,.5);
+}
+[data-theme=dark]{
+  color-scheme:dark;
+  --ib-bg:var(--ib-neutral-950); --ib-surface:var(--ib-neutral-900); --ib-raised:var(--ib-neutral-800); --ib-sunk:#23232d;
+  --ib-text:#f4f4f7; --ib-text-2:#a0a0ae; --ib-text-3:#6c6c7a;
+  --ib-border:var(--ib-neutral-700); --ib-border-soft:#272731; --ib-border-strong:#5b5b6b;
+  --ib-primary:var(--ib-blue-400); --ib-on-primary:#05102e;
+  --ib-success:var(--ib-green-400); --ib-warning:var(--ib-amber-400); --ib-danger:var(--ib-red-400);
+  --ib-dock:linear-gradient(180deg,rgba(30,30,34,.88),rgba(10,10,13,.93)); --ib-dock-pill:rgba(255,255,255,.15);
+  --ib-e1:0 1px 0 rgba(255,255,255,.03),0 14px 30px -22px rgba(0,0,0,.7);
+  --ib-e2:0 2px 4px rgba(0,0,0,.3),0 22px 44px -22px rgba(0,0,0,.8);
+  --ib-e3:0 30px 80px -24px rgba(0,0,0,.9);
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme]){
+    color-scheme:dark;
+    --ib-bg:var(--ib-neutral-950); --ib-surface:var(--ib-neutral-900); --ib-raised:var(--ib-neutral-800); --ib-sunk:#23232d;
+    --ib-text:#f4f4f7; --ib-text-2:#a0a0ae; --ib-text-3:#6c6c7a;
+    --ib-border:var(--ib-neutral-700); --ib-border-soft:#272731; --ib-border-strong:#5b5b6b;
+    --ib-primary:var(--ib-blue-400); --ib-on-primary:#05102e;
+    --ib-success:var(--ib-green-400); --ib-warning:var(--ib-amber-400); --ib-danger:var(--ib-red-400);
+    --ib-e1:0 1px 0 rgba(255,255,255,.03),0 14px 30px -22px rgba(0,0,0,.7);
+    --ib-e2:0 2px 4px rgba(0,0,0,.3),0 22px 44px -22px rgba(0,0,0,.8);
+    --ib-e3:0 30px 80px -24px rgba(0,0,0,.9);
+  }
+}
+
+/* ───────── 3. Derived tokens: recomputed wherever --ib-primary or a status colour is overridden ───────── */
+:root,[data-theme]{
+  --ib-primary-hover:color-mix(in srgb,var(--ib-primary) 86%,#fff);
+  --ib-primary-deep:color-mix(in srgb,var(--ib-primary) 68%,#000);
+  --ib-primary-soft:color-mix(in srgb,var(--ib-primary) 12%,var(--ib-surface));
+  --ib-success-soft:color-mix(in srgb,var(--ib-success) 14%,var(--ib-surface));
+  --ib-warning-soft:color-mix(in srgb,var(--ib-warning) 16%,var(--ib-surface));
+  --ib-danger-soft:color-mix(in srgb,var(--ib-danger) 12%,var(--ib-surface));
+  --ib-hover-border:color-mix(in srgb,var(--ib-text) 32%,var(--ib-border));
+  --ib-ring:0 0 0 2px var(--ib-bg),0 0 0 4.5px var(--ib-primary);
+}

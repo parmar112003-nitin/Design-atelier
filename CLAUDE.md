@@ -10,6 +10,8 @@ The non-negotiable one: **check every UI change on all three devices, laptop (14
 
 Other rules that bite most often: nothing clipped or hidden (headings especially), a phone screen with one job fits without scrolling, less text (rule 06), onboarding stays at 4 steps or fewer (rule 07).
 
+**Design system sync (rule 12):** any visual change to the app is made in `design-system/` too, in the same change, and the hand-off says what was updated.
+
 New rules are added to `rules/`. Keep the index in `rules/README.md` in step.
 
 ## Project notes

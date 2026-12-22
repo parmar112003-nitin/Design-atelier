@@ -1,0 +1,463 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Inkblue Design System</title>
+<link rel="stylesheet" href="inkblue/tokens.css">
+<link rel="stylesheet" href="inkblue/components.css">
+<link rel="stylesheet" href="ds.css">
+</head>
+<body class="ib">
+<button class="ib-btn ib-btn--icon ib-btn--ghost ds-menu-btn" type="button" aria-label="Open index"><i data-i="menu"></i></button>
+<div class="ds">
+
+<aside class="ds-side" aria-label="Design system index">
+  <a class="ib-brand" href="#top"><i><svg viewBox="0 0 24 24" width="18" height="18"><path d="M6 19V12.5a6 6 0 0 1 12 0V19" fill="none" stroke="currentColor" stroke-width="2.8"/><circle cx="12" cy="13.6" r="2.2" fill="#6b8cff"/></svg></i>Inkblue</a>
+  <p class="ds-ver">Design system · v1.0</p>
+  <div class="ds-theme"><div class="ib-segmented" role="group" aria-label="Preview theme"><button type="button" data-t="light" aria-pressed="true">Light</button><button type="button" data-t="dark">Dark</button></div></div>
+  <nav class="ib-sidebar" id="dsnav" aria-label="Sections"></nav>
+</aside>
+
+<main class="ds-main" id="top">
+
+<section class="ds-hero">
+  <p class="ib-overline">Inkblue · a portable UI system</p>
+  <h1 class="ib-display">Small parts.<br>Big interfaces.</h1>
+  <p>A neutral-first, single-accent design system you can drop into any product. It is built atomically: tokens first, then atoms, molecules, organisms, templates and pages. Every example on this page is live, themeable and comes with copy-ready HTML.</p>
+  <div class="ib-row"><a class="ib-btn ib-btn--primary ib-btn--lg" href="#atomic">How it is built <i data-i="arrow-right"></i></a><a class="ib-btn ib-btn--ghost ib-btn--lg" href="#adopt">Use it in a project</a></div>
+</section>
+
+<!-- ═══════════ START ═══════════ -->
+<section class="ds-sec" id="principles" data-group="Start" data-title="Principles">
+  <p class="ds-lead">Five rules decide every choice. When two options both look fine, the earlier rule wins.</p>
+  <div class="ds-grid ds-g3">
+    <div class="ds-box"><p class="ib-overline">1</p><h3 class="ib-h3">Neutral first</h3><p class="ds-note">Surfaces, borders and text carry about 90% of any screen. Colour is a signal, not decoration.</p></div>
+    <div class="ds-box"><p class="ib-overline">2</p><h3 class="ib-h3">One accent</h3><p class="ds-note">A single primary colour means “act here” or “you are here”. Never two competing accents.</p></div>
+    <div class="ds-box"><p class="ib-overline">3</p><h3 class="ib-h3">Tokens, not values</h3><p class="ds-note">Components read semantic tokens only. Change a token and every screen follows, light and dark.</p></div>
+    <div class="ds-box"><p class="ib-overline">4</p><h3 class="ib-h3">Every state, designed</h3><p class="ds-note">Default, hover, focus, pressed, disabled, loading and error exist for each control, not just the happy path.</p></div>
+    <div class="ds-box"><p class="ib-overline">5</p><h3 class="ib-h3">Composable by size</h3><p class="ds-note">Small parts combine into bigger ones. If you can build it from existing atoms, you do not add a new one.</p></div>
+    <div class="ds-box"><p class="ib-overline">6</p><h3 class="ib-h3">Accessible by default</h3><p class="ds-note">Contrast, visible focus, 44px touch targets and reduced motion are built in, not bolted on.</p></div>
+  </div>
+</section>
+
+<section class="ds-sec" id="atomic" data-group="Start" data-title="Atomic structure">
+  <p class="ds-lead">The system follows atomic design. Each level is made only from the level below it, so any piece can be traced back to tokens.</p>
+  <div class="ds-levels">
+    <div class="ds-level"><b>0 · TOKENS</b><h4 class="ib-h4">Foundations</h4><p>Colour, type, space, radius, elevation, motion, icons.</p><div class="ex"><span class="ib-badge ib-badge--primary">--ib-primary</span></div></div>
+    <div class="ds-level"><b>1 · ATOMS</b><h4 class="ib-h4">Single elements</h4><p>One job, no children of their own. Cannot be split further.</p><div class="ex"><button class="ib-btn ib-btn--primary ib-btn--sm" data-ds-skip>Button</button></div></div>
+    <div class="ds-level"><b>2 · MOLECULES</b><h4 class="ib-h4">Small groups</h4><p>A few atoms working as one unit.</p><div class="ex" style="width:100%"><div class="ib-search" style="width:100%"><i data-i="search"></i><input class="ib-input" style="padding-right:12px" placeholder="Search" aria-label="Search"></div></div></div>
+    <div class="ds-level"><b>3 · ORGANISMS</b><h4 class="ib-h4">Distinct sections</h4><p>Molecules and atoms forming a recognisable part of a screen.</p><div class="ex" style="width:100%;padding:0"><div class="ib-dock" style="border-radius:18px"><a href="#"><i data-i="home"></i></a><a href="#" aria-current="page"><i data-i="search"></i></a><a href="#"><i data-i="user"></i></a></div></div></div>
+    <div class="ds-level"><b>4 · TEMPLATES · PAGES</b><h4 class="ib-h4">Layout, then content</h4><p>Templates place organisms in slots. Pages fill them with real content.</p><div class="ex" style="width:100%"><div class="ds-wf" style="height:84px;width:100%;grid-template-columns:22px 1fr;grid-template-rows:14px 1fr;padding:5px;gap:4px;font-size:8px"><div style="grid-row:1/3"></div><div></div><div class="pr">page</div></div></div></div>
+  </div>
+  <div class="ds-sub"><h3 class="ib-h3">One screen, traced down</h3></div>
+  <pre class="ds-tree"><em>Page</em>       Sales dashboard
+└─ <em>Template</em>   Dashboard shell                 .ib-shell
+   ├─ <em>Organism</em>   Sidebar                     .ib-sidebar
+   │  └─ <em>Molecule</em>   Nav link + count         a  +  .ib-count
+   │     └─ <em>Atom</em>       Icon, text            .ib-icon
+   └─ <em>Organism</em>   Data table                  .ib-table
+      └─ <em>Molecule</em>   Row: avatar + name + badge
+         └─ <em>Atom</em>       Avatar, badge         .ib-avatar  .ib-badge
+                      <em>all colours, sizes and radii come from tokens</em></pre>
+</section>
+
+<!-- ═══════════ FOUNDATIONS ═══════════ -->
+<section class="ds-sec" id="colour" data-group="Foundations" data-title="Colour">
+  <p class="ds-lead">Two layers. <b>Primitives</b> are raw palette steps. <b>Semantic tokens</b> give a colour a job (<code>--ib-text</code>, <code>--ib-primary</code>) and are the only layer components use. Swatches below read the live values, so they follow the theme switch.</p>
+  <div class="ds-sub"><h3 class="ib-h3">Primitives</h3><code>--ib-{hue}-{step}</code></div>
+  <div class="ds-grid ds-g2" id="prims"></div>
+  <div class="ds-sub"><h3 class="ib-h3">Surfaces</h3><code>stack: bg → surface → raised</code></div>
+  <div class="ds-grid ds-g4" data-sw="bg|Background|Page canvas;surface|Surface|Default container;raised|Raised|Cards, rows, inputs;sunk|Sunk|Tracks, hover fills"></div>
+  <div class="ds-sub"><h3 class="ib-h3">Text &amp; lines</h3></div>
+  <div class="ds-grid ds-g4" data-sw="text|Text|Headings and body;text-2|Text secondary|Captions, inactive icons;text-3|Text tertiary|Placeholder, hints;border|Border|Hairlines;border-soft|Border soft|Inner dividers;border-strong|Border strong|Hovered controls"></div>
+  <div class="ds-sub"><h3 class="ib-h3">Primary</h3><code>derive everything from one value</code></div>
+  <div class="ds-grid ds-g4" data-sw="primary|Primary|Main action, current, progress;on-primary|On primary|Content on primary;primary-hover|Hover|14% lighter;primary-deep|Deep|Button lip, pressed;primary-soft|Soft|12% tint for fills"></div>
+  <div class="ds-sub"><h3 class="ib-h3">Status</h3></div>
+  <div class="ds-grid ds-g4" data-sw="success|Success|Done, saved;success-soft|Success soft|Badge, alert fill;warning|Warning|Caution;warning-soft|Warning soft|Badge, alert fill;danger|Danger|Error, destructive;danger-soft|Danger soft|Badge, alert fill"></div>
+  <div class="ds-sub"><h3 class="ib-h3">Proportion</h3></div>
+  <div class="ds-bar"><span style="flex:70;background:var(--ib-bg);color:var(--ib-text-2)">Neutral surfaces 70%</span><span style="flex:20;background:var(--ib-raised);color:var(--ib-text-2)">Text &amp; lines 20%</span><span style="flex:8;background:var(--ib-primary);color:var(--ib-on-primary)">Primary</span><span style="flex:2;background:var(--ib-danger)"></span></div>
+  <div class="ds-dd"><div class="ds-do"><h5>Do</h5><ul><li>Use primary for one main action per screen.</li><li>Use soft tints for status backgrounds.</li><li>Pair every status colour with an icon or word.</li></ul></div><div class="ds-dont"><h5>Don't</h5><ul><li>Put raw hex values in components.</li><li>Use primary for decoration or large areas.</li><li>Rely on colour alone to show state.</li></ul></div></div>
+</section>
+
+<section class="ds-sec" id="type" data-group="Foundations" data-title="Typography">
+  <p class="ds-lead">Two families. <b>Bricolage Grotesque</b> for display and headings, <b>Jakarta</b> for everything else. Sizes follow one scale; line height tightens as size grows.</p>
+  <div class="ds-box" style="padding-top:6px;padding-bottom:6px">
+    <div class="ds-type"><small>.ib-display<br>72 · 800 · −4%</small><p class="ib-display">Display</p></div>
+    <div class="ds-type"><small>.ib-h1<br>38 · 800 · −3.5%</small><p class="ib-h1">Heading one</p></div>
+    <div class="ds-type"><small>.ib-h2<br>28 · 800 · −3%</small><p class="ib-h2">Heading two</p></div>
+    <div class="ds-type"><small>.ib-h3<br>22 · 800 · −2.5%</small><p class="ib-h3">Heading three</p></div>
+    <div class="ds-type"><small>.ib-h4<br>18 · 700 · body face</small><p class="ib-h4">Heading four, for card titles</p></div>
+    <div class="ds-type"><small>.ib-body<br>16 · 500 · 1.55</small><p class="ib-body">Body text is set at sixteen pixels with generous leading so that paragraphs stay comfortable to read.</p></div>
+    <div class="ds-type"><small>.ib-body-sm<br>14 · 500 · 1.5</small><p class="ib-body-sm">Small body for dense UI, table cells and helper copy.</p></div>
+    <div class="ds-type"><small>.ib-caption<br>12 · 500</small><p class="ib-caption">Caption, timestamps and footnotes</p></div>
+    <div class="ds-type"><small>.ib-overline<br>11 · 800 · +12% caps</small><p class="ib-overline">Overline label</p></div>
+    <div class="ds-type"><small>.ib-code<br>mono · 600</small><p class="ib-body">Inline <span class="ib-code">--ib-primary</span> reference</p></div>
+  </div>
+  <div class="ds-sub"><h3 class="ib-h3">Size scale</h3><code>--ib-t-xs … --ib-t-5xl</code></div>
+  <div class="ds-box"><div class="ds-step"><code>xs · 12</code><span style="font-size:12px">The quick brown fox</span></div><div class="ds-step"><code>sm · 14</code><span style="font-size:14px">The quick brown fox</span></div><div class="ds-step"><code>md · 16</code><span style="font-size:16px">The quick brown fox</span></div><div class="ds-step"><code>lg · 18</code><span style="font-size:18px">The quick brown fox</span></div><div class="ds-step"><code>xl · 22</code><span style="font-size:22px">The quick brown fox</span></div><div class="ds-step"><code>2xl · 28</code><span style="font-size:28px">The quick brown fox</span></div><div class="ds-step"><code>3xl · 38</code><span style="font-size:38px">The quick brown fox</span></div></div>
+</section>
+
+<section class="ds-sec" id="space" data-group="Foundations" data-title="Space &amp; layout">
+  <p class="ds-lead">A 4px base unit. Use the scale for padding, gaps and margins; never invent in-between values.</p>
+  <div class="ds-box" id="spaceScale"><div class="ds-step"><code>--ib-s-1 · 4</code><i style="width:4px"></i></div><div class="ds-step"><code>--ib-s-2 · 8</code><i style="width:8px"></i></div><div class="ds-step"><code>--ib-s-3 · 12</code><i style="width:12px"></i></div><div class="ds-step"><code>--ib-s-4 · 16</code><i style="width:16px"></i></div><div class="ds-step"><code>--ib-s-5 · 20</code><i style="width:20px"></i></div><div class="ds-step"><code>--ib-s-6 · 24</code><i style="width:24px"></i></div><div class="ds-step"><code>--ib-s-8 · 32</code><i style="width:32px"></i></div><div class="ds-step"><code>--ib-s-10 · 40</code><i style="width:40px"></i></div><div class="ds-step"><code>--ib-s-12 · 48</code><i style="width:48px"></i></div><div class="ds-step"><code>--ib-s-16 · 64</code><i style="width:64px"></i></div></div>
+  <div class="ds-sub"><h3 class="ib-h3">Layout helpers</h3><code>.ib-stack · .ib-row · .ib-grid</code></div>
+  <div class="ds-demo"><div class="ds-stage col"><div class="ib-grid" style="--min:140px"><div class="ib-card"><div class="ib-card__body"><p class="ib-body-sm">Cell</p></div></div><div class="ib-card"><div class="ib-card__body"><p class="ib-body-sm">Cell</p></div></div><div class="ib-card"><div class="ib-card__body"><p class="ib-body-sm">Cell</p></div></div><div class="ib-card"><div class="ib-card__body"><p class="ib-body-sm">Cell</p></div></div></div></div></div>
+  <p class="ds-note">Breakpoints: phone up to 640, tablet 641–1024, laptop 1025 and up. Content never touches the screen edge: minimum 16px gutter on phone, 24px elsewhere. Touch targets are at least 44×44px.</p>
+</section>
+
+<section class="ds-sec" id="shape" data-group="Foundations" data-title="Shape &amp; elevation">
+  <p class="ds-lead">Radius grows with the size of the thing. Elevation is subtle: a hairline plus a soft, tall shadow.</p>
+  <div class="ds-sub"><h3 class="ib-h3">Radius</h3><code>--ib-r-*</code></div>
+  <div class="ib-row" style="gap:18px"><div class="ds-rad" style="border-radius:6px">xs 6</div><div class="ds-rad" style="border-radius:10px">sm 10</div><div class="ds-rad" style="border-radius:14px">md 14</div><div class="ds-rad" style="border-radius:20px">lg 20</div><div class="ds-rad" style="border-radius:28px">xl 28</div><div class="ds-rad" style="border-radius:999px">full</div></div>
+  <p class="ds-note" style="margin-top:12px">Controls and buttons: full (pill) or md. Cards: lg. Hero and dialogs: xl.</p>
+  <div class="ds-sub"><h3 class="ib-h3">Elevation</h3><code>--ib-e1 · e2 · e3</code></div>
+  <div class="ds-grid ds-g3"><div class="ds-elev" style="box-shadow:var(--ib-e1)">e1 · cards</div><div class="ds-elev" style="box-shadow:var(--ib-e2)">e2 · menus, toasts</div><div class="ds-elev" style="box-shadow:var(--ib-e3)">e3 · dialogs</div></div>
+</section>
+
+<section class="ds-sec" id="motion" data-group="Foundations" data-title="Motion">
+  <p class="ds-lead">Motion confirms an action and shows where something went. It is short, eased out and switched off for people who ask for reduced motion. Click a track to run it.</p>
+  <div class="ds-box ds-motion">
+    <div class="ds-track" data-motion data-d="120ms" data-e="cubic-bezier(.2,.8,.2,1)"><i></i><span>fast · 120ms · hover, press</span></div>
+    <div class="ds-track" data-motion data-d="200ms" data-e="cubic-bezier(.2,.8,.2,1)"><i></i><span>base · 200ms · state changes</span></div>
+    <div class="ds-track" data-motion data-d="420ms" data-e="cubic-bezier(.2,.8,.2,1)"><i></i><span>slow · 420ms · dialogs, panels</span></div>
+    <div class="ds-track" data-motion data-d="550ms" data-e="cubic-bezier(.34,1.4,.5,1)"><i></i><span>spring · 550ms · dock glide, switch</span></div>
+  </div>
+  <div class="ds-spec-wrap" style="margin-top:14px"><table class="ds-spec"><thead><tr><th>Token</th><th>Value</th><th>Use</th></tr></thead><tbody><tr><td><code>--ib-dur-fast</code></td><td>120ms</td><td>Hover colour, press</td></tr><tr><td><code>--ib-dur</code></td><td>200ms</td><td>Most transitions</td></tr><tr><td><code>--ib-dur-slow</code></td><td>420ms</td><td>Dialogs, large movement</td></tr><tr><td><code>--ib-ease</code></td><td>cubic-bezier(.2,.8,.2,1)</td><td>Default, decelerates</td></tr><tr><td><code>--ib-ease-spring</code></td><td>cubic-bezier(.34,1.4,.5,1)</td><td>Playful overshoot, used sparingly</td></tr></tbody></table></div>
+</section>
+
+<section class="ds-sec" id="icons" data-group="Foundations" data-title="Iconography">
+  <p class="ds-lead">One outline set: 24px grid, 1.75px stroke, round caps and joins. Icons inherit text colour through <code>currentColor</code>, so they re-theme for free. Click an icon to copy its name.</p>
+  <div class="ds-grid ds-g6" id="iconGrid"></div>
+  <script type="application/json" id="iconNames">["home", "search", "plus", "minus", "x", "check", "chevron-down", "chevron-up", "chevron-left", "chevron-right", "arrow-right", "arrow-left", "bell", "user", "users", "sliders", "mail", "heart", "star", "trash", "edit", "calendar", "menu", "upload", "download", "filter", "eye", "log-out", "info", "alert", "check-circle", "chart", "grid", "folder", "lock", "clock", "copy", "external", "more", "compass", "book", "repeat", "map", "file", "sun", "moon", "bookmark", "message", "share", "image"]</script>
+  <div class="ds-demo" style="margin-top:20px"><p class="ds-cap">Usage and sizes</p><div class="ds-stage"><svg class="ib-icon ib-icon--sm"><use href="inkblue/icons.svg#star"/></svg><svg class="ib-icon"><use href="inkblue/icons.svg#star"/></svg><svg class="ib-icon ib-icon--lg"><use href="inkblue/icons.svg#star"/></svg><svg class="ib-icon ib-icon--lg" style="color:var(--ib-primary)"><use href="inkblue/icons.svg#heart"/></svg></div></div>
+</section>
+
+<!-- ═══════════ ATOMS ═══════════ -->
+<section class="ds-sec" id="atoms-button" data-group="Atoms" data-title="Button" data-tag="Atom">
+  <p class="ds-lead">Triggers an action. One <b>primary</b> button per view; everything else is quieter.</p>
+  <div class="ds-demo"><p class="ds-cap">Variants</p><div class="ds-stage">
+    <button class="ib-btn ib-btn--primary">Primary</button>
+    <button class="ib-btn ib-btn--secondary">Secondary</button>
+    <button class="ib-btn ib-btn--ghost">Ghost</button>
+    <button class="ib-btn ib-btn--quiet">Quiet</button>
+    <button class="ib-btn ib-btn--danger">Delete</button>
+  </div></div>
+  <div class="ds-demo"><p class="ds-cap">Sizes</p><div class="ds-stage">
+    <button class="ib-btn ib-btn--primary ib-btn--sm">Small · 34</button>
+    <button class="ib-btn ib-btn--primary">Medium · 44</button>
+    <button class="ib-btn ib-btn--primary ib-btn--lg">Large · 54</button>
+  </div></div>
+  <div class="ds-demo"><p class="ds-cap">With icon · icon only · loading · disabled</p><div class="ds-stage">
+    <button class="ib-btn ib-btn--primary"><i data-i="plus"></i>New project</button>
+    <button class="ib-btn ib-btn--secondary">Continue<i data-i="arrow-right"></i></button>
+    <button class="ib-btn ib-btn--ghost ib-btn--icon" aria-label="Settings"><i data-i="sliders"></i></button>
+    <button class="ib-btn ib-btn--primary" data-load>Click to load</button>
+    <button class="ib-btn ib-btn--primary" disabled>Disabled</button>
+  </div></div>
+  <div class="ds-spec-wrap"><table class="ds-spec"><thead><tr><th>Class</th><th>Purpose</th></tr></thead><tbody>
+    <tr><td><code>.ib-btn--primary</code></td><td>Main action. Pressable lip, lightens on hover, sinks on press.</td></tr>
+    <tr><td><code>.ib-btn--secondary</code></td><td>Second most important. Ink outline, fills on hover.</td></tr>
+    <tr><td><code>.ib-btn--ghost</code></td><td>Neutral border. Tertiary actions in toolbars.</td></tr>
+    <tr><td><code>.ib-btn--quiet</code></td><td>No border. Inline and low-priority actions.</td></tr>
+    <tr><td><code>.ib-btn--danger</code></td><td>Destructive. Pair with a confirm dialog.</td></tr>
+    <tr><td><code>--sm / --lg / --block / --icon</code></td><td>Size and shape modifiers. <code>.is-loading</code> and <code>disabled</code> are states.</td></tr>
+  </tbody></table></div>
+</section>
+
+<section class="ds-sec" id="atoms-badge" data-group="Atoms" data-title="Badge, tag &amp; avatar" data-tag="Atom">
+  <p class="ds-lead">Small labels that describe or filter. Badges are read-only; tags can be removed.</p>
+  <div class="ds-demo"><p class="ds-cap">Badge</p><div class="ds-stage">
+    <span class="ib-badge">Neutral</span><span class="ib-badge ib-badge--primary">New</span><span class="ib-badge ib-badge--success ib-badge--dot">Active</span><span class="ib-badge ib-badge--warning ib-badge--dot">Pending</span><span class="ib-badge ib-badge--danger ib-badge--dot">Failed</span><span class="ib-badge ib-badge--solid">Pro</span><span class="ib-count">3</span>
+  </div></div>
+  <div class="ds-demo"><p class="ds-cap">Tag · removable</p><div class="ds-stage">
+    <span class="ib-tag">Design<button type="button" aria-label="Remove Design"><i data-i="x" data-c="ib-icon--sm"></i></button></span>
+    <span class="ib-tag">Research<button type="button" aria-label="Remove Research"><i data-i="x" data-c="ib-icon--sm"></i></button></span>
+    <span class="ib-tag ib-tag--static">Static tag</span>
+  </div></div>
+  <div class="ds-demo"><p class="ds-cap">Avatar</p><div class="ds-stage">
+    <span class="ib-avatar ib-avatar--sm">AK</span><span class="ib-avatar">MJ</span><span class="ib-avatar ib-avatar--lg">RS</span><span class="ib-avatar ib-avatar--xl">TN</span><span class="ib-avatar ib-avatar--lg ib-avatar--square">PL</span>
+  </div></div>
+</section>
+
+<section class="ds-sec" id="atoms-input" data-group="Atoms" data-title="Inputs" data-tag="Atom">
+  <p class="ds-lead">Text entry and choice controls. Each is a single native element, styled. A label is always required; see <i>Form field</i> in Molecules for the label + help pattern.</p>
+  <div class="ds-demo"><p class="ds-cap">Text, select, textarea</p><div class="ds-stage col" style="max-width:520px">
+    <input class="ib-input" placeholder="Default" aria-label="Default">
+    <input class="ib-input" value="With a value" aria-label="Value">
+    <input class="ib-input" value="Invalid value" aria-invalid="true" aria-label="Invalid">
+    <input class="ib-input" value="Disabled" disabled aria-label="Disabled">
+    <select class="ib-select" aria-label="Select"><option>Select an option</option><option>One</option><option>Two</option></select>
+    <textarea class="ib-textarea" placeholder="Textarea" aria-label="Textarea"></textarea>
+  </div></div>
+  <div class="ds-demo"><p class="ds-cap">Checkbox · radio · switch</p><div class="ds-stage">
+    <label class="ib-choice"><input class="ib-check" type="checkbox" checked>Checked</label>
+    <label class="ib-choice"><input class="ib-check" type="checkbox">Unchecked</label>
+    <label class="ib-choice"><input class="ib-radio" type="radio" name="r1" checked>Radio on</label>
+    <label class="ib-choice"><input class="ib-radio" type="radio" name="r1">Radio off</label>
+    <label class="ib-choice"><input class="ib-switch" type="checkbox" role="switch" checked>Switch on</label>
+    <label class="ib-choice"><input class="ib-switch" type="checkbox" role="switch">Switch off</label>
+    <label class="ib-choice" style="opacity:1"><input class="ib-check" type="checkbox" disabled>Disabled</label>
+  </div></div>
+</section>
+
+<section class="ds-sec" id="atoms-misc" data-group="Atoms" data-title="Link, divider &amp; indicators" data-tag="Atom">
+  <p class="ds-lead">The remaining single-purpose elements.</p>
+  <div class="ds-demo"><p class="ds-cap">Link · divider · key</p><div class="ds-stage col">
+    <p class="ib-body">Read the <a class="ib-link" href="#">full guidelines</a> before you start. Press <span class="ib-kbd">⌘</span> <span class="ib-kbd">K</span> to search.</p>
+    <hr class="ib-divider">
+    <p class="ib-body-sm ib-muted">Content continues below the divider.</p>
+  </div></div>
+  <div class="ds-demo"><p class="ds-cap">Progress · spinner · skeleton</p><div class="ds-stage col" style="max-width:520px">
+    <div class="ib-progress" role="progressbar" aria-valuenow="62" aria-valuemin="0" aria-valuemax="100" aria-label="Progress"><i style="--v:62%"></i></div>
+    <div class="ib-progress" data-anim aria-label="Animated progress"><i></i></div>
+    <div class="ib-row"><span class="ib-spinner" role="status" aria-label="Loading"></span><span class="ib-body-sm ib-muted">Loading…</span></div>
+    <span class="ib-skeleton" style="width:70%"></span><span class="ib-skeleton" style="width:90%"></span><span class="ib-skeleton" style="width:50%"></span>
+  </div></div>
+  <div class="ds-demo"><p class="ds-cap">Tooltip · hover or focus</p><div class="ds-stage" style="padding-top:44px">
+    <button class="ib-btn ib-btn--ghost ib-btn--icon ib-tip" data-tip="Add to favourites" aria-label="Add to favourites"><i data-i="heart"></i></button>
+    <button class="ib-btn ib-btn--ghost ib-btn--icon ib-tip" data-tip="Share" aria-label="Share"><i data-i="share"></i></button>
+  </div></div>
+</section>
+
+<!-- ═══════════ MOLECULES ═══════════ -->
+<section class="ds-sec" id="mol-field" data-group="Molecules" data-title="Form field &amp; search" data-tag="Molecule">
+  <p class="ds-lead">A field joins three atoms: <b>label</b>, <b>control</b> and <b>help text</b>. Search joins an icon, an input and a key hint.</p>
+  <div class="ds-demo"><p class="ds-cap">Form field · default, helper, error</p><div class="ds-stage col" style="max-width:420px">
+    <div class="ib-field"><label class="ib-label" for="f1">Full name</label><input class="ib-input" id="f1" placeholder="Ada Lovelace"></div>
+    <div class="ib-field"><label class="ib-label" for="f2">Email</label><input class="ib-input" id="f2" type="email" placeholder="you@example.com" aria-describedby="f2h"><p class="ib-help" id="f2h">We only use this to send your receipt.</p></div>
+    <div class="ib-field"><label class="ib-label" for="f3">Password</label><input class="ib-input" id="f3" type="password" value="abc" aria-invalid="true" aria-describedby="f3h"><p class="ib-help ib-help--error" id="f3h">Use at least 8 characters.</p></div>
+  </div></div>
+  <div class="ds-demo"><p class="ds-cap">Search</p><div class="ds-stage col" style="max-width:420px">
+    <div class="ib-search"><i data-i="search"></i><input class="ib-input" placeholder="Search anything" aria-label="Search"><span class="ib-kbd">/</span></div>
+  </div></div>
+</section>
+
+<section class="ds-sec" id="mol-nav" data-group="Molecules" data-title="Segmented, tabs &amp; paging" data-tag="Molecule">
+  <p class="ds-lead">Groups of buttons that switch view, filter or page. All are keyboard operable and show the current item with more than colour.</p>
+  <div class="ds-demo"><p class="ds-cap">Segmented control</p><div class="ds-stage">
+    <div class="ib-segmented" role="group" aria-label="View"><button type="button" aria-pressed="true">Day</button><button type="button">Week</button><button type="button">Month</button></div>
+  </div></div>
+  <div class="ds-demo"><p class="ds-cap">Tabs</p><div class="ds-stage col">
+    <div class="ib-tabs" role="tablist"><button role="tab" aria-selected="true">Overview</button><button role="tab" aria-selected="false">Activity</button><button role="tab" aria-selected="false">Files</button><button role="tab" aria-selected="false">Settings</button></div>
+  </div></div>
+  <div class="ds-demo"><p class="ds-cap">Breadcrumb · pagination · stepper</p><div class="ds-stage col" style="gap:22px">
+    <ol class="ib-crumbs"><li><a href="#">Home</a></li><li><a href="#">Projects</a></li><li aria-current="page">Brand refresh</li></ol>
+    <div class="ib-pages" role="navigation" aria-label="Pages"><button aria-label="Previous"><i data-i="chevron-left" data-c="ib-icon--sm"></i></button><button data-p aria-current="page">1</button><button data-p>2</button><button data-p>3</button><button data-p>4</button><button aria-label="Next"><i data-i="chevron-right" data-c="ib-icon--sm"></i></button></div>
+    <ol class="ib-steps"><li class="is-done">Account</li><li class="is-current">Details</li><li>Review</li></ol>
+  </div></div>
+</section>
+
+<section class="ds-sec" id="mol-feedback" data-group="Molecules" data-title="Alert &amp; toast" data-tag="Molecule">
+  <p class="ds-lead">Tell people what happened. Alerts stay in the page; toasts appear briefly and may offer one undo action.</p>
+  <div class="ds-demo"><p class="ds-cap">Alert</p><div class="ds-stage col">
+    <div class="ib-alert" role="status"><i data-i="info"></i><div><b>Heads up</b>Your trial ends in 3 days.</div></div>
+    <div class="ib-alert ib-alert--success" role="status"><i data-i="check-circle"></i><div><b>Saved</b>Your changes are live.</div></div>
+    <div class="ib-alert ib-alert--warning" role="alert"><i data-i="alert"></i><div><b>Storage almost full</b>You have used 92% of your space.</div></div>
+    <div class="ib-alert ib-alert--danger" role="alert"><i data-i="alert"></i><div><b>Payment failed</b>Update your card to keep your plan.</div></div>
+  </div></div>
+  <div class="ds-demo"><p class="ds-cap">Toast</p><div class="ds-stage" style="min-height:120px">
+    <button class="ib-btn ib-btn--ghost" data-toast="#t1">Show toast</button>
+    <div class="ib-toast" id="t1" role="status" hidden><i data-i="check-circle"></i>Project archived<button type="button" data-undo>Undo</button></div>
+  </div></div>
+</section>
+
+<section class="ds-sec" id="mol-item" data-group="Molecules" data-title="List item, stat, menu &amp; accordion" data-tag="Molecule">
+  <p class="ds-lead">Content units that appear in lists and panels.</p>
+  <div class="ds-demo"><p class="ds-cap">List item · default, selected</p><div class="ds-stage col" style="max-width:480px">
+    <a class="ib-item" href="#"><span class="ib-item__icon"><i data-i="folder"></i></span><span class="ib-item__main"><p class="ib-item__title">Brand guidelines</p><p class="ib-item__sub">Updated 2 hours ago</p></span><span class="ib-badge ib-badge--success">Live</span></a>
+    <a class="ib-item is-selected" href="#"><span class="ib-avatar">MJ</span><span class="ib-item__main"><p class="ib-item__title">Maya Johnson</p><p class="ib-item__sub">Product designer</p></span><i data-i="chevron-right"></i></a>
+  </div></div>
+  <div class="ds-demo"><p class="ds-cap">Stat</p><div class="ds-stage" style="gap:40px">
+    <div class="ib-stat"><span class="ib-stat__label">Revenue</span><span class="ib-stat__value">$48.2k</span><span class="ib-stat__delta">▲ 12.4%</span></div>
+    <div class="ib-stat"><span class="ib-stat__label">Churn</span><span class="ib-stat__value">2.1%</span><span class="ib-stat__delta ib-stat__delta--down">▼ 0.3%</span></div>
+  </div></div>
+  <div class="ds-demo"><p class="ds-cap">Menu</p><div class="ds-stage">
+    <ul class="ib-menu" role="menu"><li><button role="menuitem"><i data-i="edit"></i>Rename</button></li><li><button role="menuitem"><i data-i="copy"></i>Duplicate</button></li><li><button role="menuitem"><i data-i="share"></i>Share</button></li><li><hr></li><li><button role="menuitem" class="is-danger"><i data-i="trash"></i>Delete</button></li></ul>
+  </div></div>
+  <div class="ds-demo"><p class="ds-cap">Accordion</p><div class="ds-stage col" style="max-width:560px">
+    <div class="ib-accordion"><details open><summary>What is included?</summary><div>All components, tokens, icons and the light and dark themes.</div></details><details><summary>Can I rebrand it?</summary><div>Yes. Override <code>--ib-primary</code> and every derived shade follows.</div></details><details><summary>Does it need a framework?</summary><div>No. It is plain CSS and HTML.</div></details></div>
+  </div></div>
+</section>
+
+<!-- ═══════════ ORGANISMS ═══════════ -->
+<section class="ds-sec" id="org-nav" data-group="Organisms" data-title="Navigation" data-tag="Organism">
+  <p class="ds-lead">Three navigation organisms, one for each form factor. Each is built from links, icons, badges and counts.</p>
+  <div class="ds-demo"><p class="ds-cap">Navbar · website or web app top bar</p><div class="ds-stage bare">
+    <nav class="ib-navbar" aria-label="Main"><a class="ib-brand" href="#"><i><svg viewBox="0 0 24 24" width="16" height="16"><path d="M6 19V12.5a6 6 0 0 1 12 0V19" fill="none" stroke="currentColor" stroke-width="2.8"/></svg></i>Acme</a>
+      <div class="ib-navbar__links"><a href="#" aria-current="page">Product</a><a href="#">Pricing</a><a href="#">Docs</a><a href="#">Company</a></div>
+      <div class="ib-navbar__actions"><button class="ib-btn ib-btn--quiet ib-btn--sm">Sign in</button><button class="ib-btn ib-btn--primary ib-btn--sm">Get started</button></div></nav>
+  </div></div>
+  <div class="ds-demo"><p class="ds-cap">Sidebar · desktop app</p><div class="ds-stage" style="justify-content:center">
+    <nav class="ib-sidebar" aria-label="App" style="border:1px solid var(--ib-border);border-radius:var(--ib-r-lg);padding-left:20px">
+      <a href="#" aria-current="page"><i data-i="home"></i>Home</a><a href="#"><i data-i="grid"></i>Projects</a><a href="#"><i data-i="message"></i>Inbox<span class="ib-count">4</span></a><a href="#"><i data-i="chart"></i>Reports</a>
+      <div class="ib-sidebar__group">Account</div><a href="#"><i data-i="user"></i>Profile</a><a href="#"><i data-i="sliders"></i>Settings</a></nav>
+  </div></div>
+  <div class="ds-demo"><p class="ds-cap">Tab dock · phone and tablet. Frosted dark glass over any content. Tap to see the pill glide</p><div class="ds-stage" style="justify-content:center;padding:36px 24px;background:radial-gradient(circle at 20% 30%,#2457f5 0,transparent 40%),radial-gradient(circle at 80% 70%,#e8603c 0,transparent 38%),radial-gradient(circle at 55% 20%,#14a3c7 0,transparent 35%),var(--ib-bg)">
+    <div class="ib-dock" style="max-width:360px" role="navigation" aria-label="Tabs"><a href="#" aria-label="Home" aria-current="page"><i data-i="home"></i><span>Home</span></a><a href="#" aria-label="Explore"><i data-i="search"></i><span>Explore</span></a><a href="#" aria-label="Alerts"><i data-i="bell"></i><span>Alerts</span></a><a href="#" aria-label="Profile"><i data-i="user"></i><span>Profile</span></a></div>
+  </div></div>
+  <div class="ds-spec-wrap"><table class="ds-spec"><thead><tr><th>Organism</th><th>Use when</th><th>Active state</th></tr></thead><tbody>
+    <tr><td>Navbar</td><td>Marketing sites, simple apps, up to ~6 destinations</td><td>Sunk pill behind current link</td></tr>
+    <tr><td>Sidebar</td><td>Desktop apps with many destinations and groups</td><td>Soft primary fill and primary icon (no edge marker)</td></tr>
+    <tr><td>Tab dock</td><td>Phone and tablet, 3–5 destinations</td><td>Frosted dark glass (blur 28px), no border. Icon-only tabs; the active tab expands to icon + white label on a gliding charcoal pill, icon in primary. Dark in both themes. Needs <code>dock.js</code> and an <code>aria-label</code> on each tab</td></tr>
+  </tbody></table></div>
+</section>
+
+<section class="ds-sec" id="org-card" data-group="Organisms" data-title="Card" data-tag="Organism">
+  <p class="ds-lead">A container for one idea. Static cards are surfaces; interactive cards lift 2px and brighten their border to a neutral on hover.</p>
+  <div class="ds-demo"><p class="ds-cap">Content card · interactive</p><div class="ds-stage"><div class="ib-grid" style="--min:240px;width:100%">
+    <a class="ib-card" href="#"><div class="ib-card__media"><i data-i="image" data-c="ib-icon--lg"></i></div><div class="ib-card__body"><span class="ib-badge ib-badge--primary" style="justify-self:start">Guide</span><h4 class="ib-h4">Getting started with tokens</h4><p class="ib-body-sm ib-muted">Learn how semantic tokens keep a product consistent.</p></div><div class="ib-card__foot"><span class="ib-caption">6 min read</span><i data-i="arrow-right"></i></div></a>
+    <a class="ib-card" href="#"><div class="ib-card__media"><i data-i="chart" data-c="ib-icon--lg"></i></div><div class="ib-card__body"><span class="ib-badge ib-badge--success" style="justify-self:start">New</span><h4 class="ib-h4">Reading your dashboard</h4><p class="ib-body-sm ib-muted">What each metric means and when to act on it.</p></div><div class="ib-card__foot"><span class="ib-caption">4 min read</span><i data-i="arrow-right"></i></div></a>
+  </div></div></div>
+  <div class="ds-demo"><p class="ds-cap">Panel card · static</p><div class="ds-stage"><div class="ib-card" style="width:min(100%,380px)"><div class="ib-card__body"><div class="ib-fh ds-fh"><h4 class="ib-h4">Storage</h4><span class="ib-badge ib-badge--warning">92%</span></div><div class="ib-progress"><i style="--v:92%"></i></div><p class="ib-body-sm ib-muted">46 GB of 50 GB used.</p></div><div class="ib-card__foot"><span class="ib-caption">Resets monthly</span><button class="ib-btn ib-btn--secondary ib-btn--sm">Upgrade</button></div></div></div></div>
+</section>
+
+<section class="ds-sec" id="org-hero" data-group="Organisms" data-title="Hero &amp; empty state" data-tag="Organism">
+  <p class="ds-lead">The two big “message” organisms: a headline moment and a nothing-here-yet moment.</p>
+  <div class="ds-demo"><p class="ds-cap">Hero · one headline, one primary button, short wide art panel (fixed height, not 4:3)</p><div class="ds-stage bare">
+    <div class="ib-hero"><div class="ib-hero__copy"><span class="ib-hero__eyebrow">Day 1 of 90 · Visual &amp; Craft</span><h2 class="ib-h1" style="font-size:clamp(28px,4vw,44px)">Ship interfaces that feel consistent</h2><p class="ib-body ib-muted">Tokens, components and patterns in one small package.</p><div class="ib-row"><button class="ib-btn ib-btn--primary ib-btn--lg">Start free</button><button class="ib-btn ib-btn--quiet ib-btn--lg">See how it works</button></div></div><div class="ib-hero__art" aria-hidden="true"></div></div>
+  </div></div>
+  <div class="ds-demo"><p class="ds-cap">Empty state</p><div class="ds-stage"><div class="ib-empty" style="width:100%"><span class="ib-empty__icon"><i data-i="folder" data-c="ib-icon--lg"></i></span><h3 class="ib-h3">No projects yet</h3><p class="ib-body-sm ib-muted">Create your first project to start collecting work in one place.</p><button class="ib-btn ib-btn--primary"><i data-i="plus"></i>New project</button></div></div></div>
+</section>
+
+<section class="ds-sec" id="org-table" data-group="Organisms" data-title="Data table" data-tag="Organism">
+  <p class="ds-lead">Dense, scannable rows. Numbers are right-aligned and tabular; status is a badge with a dot.</p>
+  <div class="ds-demo"><p class="ds-cap">Table</p><div class="ds-stage bare surface"><div class="ib-table-wrap" style="border:0;border-radius:0"><table class="ib-table"><thead><tr><th>Customer</th><th>Plan</th><th>Status</th><th class="num">Amount</th><th></th></tr></thead><tbody>
+    <tr><td><div class="ib-row" style="flex-wrap:nowrap"><span class="ib-avatar ib-avatar--sm">AK</span>Asha Kapoor</div></td><td>Team</td><td><span class="ib-badge ib-badge--success ib-badge--dot">Paid</span></td><td class="num">$240.00</td><td><button class="ib-btn ib-btn--quiet ib-btn--icon ib-btn--sm" aria-label="More"><i data-i="more"></i></button></td></tr>
+    <tr><td><div class="ib-row" style="flex-wrap:nowrap"><span class="ib-avatar ib-avatar--sm">LM</span>Leo Martin</div></td><td>Solo</td><td><span class="ib-badge ib-badge--warning ib-badge--dot">Pending</span></td><td class="num">$29.00</td><td><button class="ib-btn ib-btn--quiet ib-btn--icon ib-btn--sm" aria-label="More"><i data-i="more"></i></button></td></tr>
+    <tr><td><div class="ib-row" style="flex-wrap:nowrap"><span class="ib-avatar ib-avatar--sm">SO</span>Sara Okafor</div></td><td>Business</td><td><span class="ib-badge ib-badge--danger ib-badge--dot">Failed</span></td><td class="num">$890.00</td><td><button class="ib-btn ib-btn--quiet ib-btn--icon ib-btn--sm" aria-label="More"><i data-i="more"></i></button></td></tr>
+  </tbody></table></div></div></div>
+</section>
+
+<section class="ds-sec" id="org-dialog" data-group="Organisms" data-title="Dialog &amp; form" data-tag="Organism">
+  <p class="ds-lead">A dialog interrupts to ask for a decision. A form collects several fields toward one action.</p>
+  <div class="ds-demo"><p class="ds-cap">Dialog · native &lt;dialog&gt;</p><div class="ds-stage"><button class="ib-btn ib-btn--danger" data-open="#dlg">Delete project…</button>
+    <dialog class="ib-dialog" id="dlg" aria-labelledby="dlgT"><h3 class="ib-h3" id="dlgT">Delete this project?</h3><p class="ib-body-sm ib-muted">This removes all files and cannot be undone.</p><div class="ib-dialog__actions"><button class="ib-btn ib-btn--ghost" data-close>Cancel</button><button class="ib-btn ib-btn--danger" data-close>Delete</button></div></dialog>
+  </div></div>
+  <div class="ds-demo"><p class="ds-cap">Form · sign in</p><div class="ds-stage"><form class="ib-card" style="width:min(100%,400px)" onsubmit="return false"><div class="ib-card__body" style="gap:16px"><div><h3 class="ib-h3">Welcome back</h3><p class="ib-body-sm ib-muted">Sign in to continue.</p></div>
+    <div class="ib-field"><label class="ib-label" for="s1">Email</label><input class="ib-input" id="s1" type="email" placeholder="you@example.com"></div>
+    <div class="ib-field"><label class="ib-label" for="s2">Password</label><input class="ib-input" id="s2" type="password" placeholder="••••••••"></div>
+    <label class="ib-choice"><input class="ib-check" type="checkbox" checked>Keep me signed in</label>
+    <button class="ib-btn ib-btn--primary ib-btn--block ib-btn--lg">Sign in</button>
+    <p class="ib-body-sm ib-muted" style="text-align:center">New here? <a class="ib-link" href="#">Create an account</a></p></div></form></div></div>
+</section>
+
+<!-- ═══════════ TEMPLATES ═══════════ -->
+<section class="ds-sec" id="templates" data-group="Templates" data-title="Page templates" data-tag="Template">
+  <p class="ds-lead">Templates are content-free layouts: they decide where organisms go and how the page reflows. Blue slots hold the primary content.</p>
+  <div class="ds-grid ds-g4">
+    <div><div class="ds-wf" style="grid-template-columns:34px 1fr;grid-template-rows:22px 1fr"><div style="grid-row:1/3">side</div><div>top bar</div><div class="pr">content grid</div></div><p class="ds-wf-cap"><b>Dashboard</b>Sidebar + top bar + card grid. Sidebar becomes a drawer on tablet.</p></div>
+    <div><div class="ds-wf" style="grid-template-rows:20px 70px 1fr 18px"><div>navbar</div><div class="pr">hero</div><div style="grid-auto-flow:column;gap:5px;background:none;border:0;grid-template-columns:repeat(3,1fr)"><div class="ds-wf" style="height:auto;padding:0;border:1px dashed var(--ib-border-strong);background:var(--ib-sunk);display:grid;place-items:center">card</div><div class="ds-wf" style="height:auto;padding:0;border:1px dashed var(--ib-border-strong);background:var(--ib-sunk);display:grid;place-items:center">card</div><div class="ds-wf" style="height:auto;padding:0;border:1px dashed var(--ib-border-strong);background:var(--ib-sunk);display:grid;place-items:center">card</div></div><div>footer</div></div><p class="ds-wf-cap"><b>Marketing</b>Navbar, hero, a card row, footer. Cards stack to one column on phone.</p></div>
+    <div><div class="ds-wf" style="grid-template-rows:24px 1fr 30px;width:62%;margin:0 auto"><div>header</div><div class="pr">scroll content</div><div style="border-radius:14px">dock</div></div><p class="ds-wf-cap"><b>Mobile app</b>Header, scrolling content, floating tab dock. One job per screen.</p></div>
+    <div><div class="ds-wf" style="grid-template-columns:1fr 1fr"><div class="pr">form card</div><div>brand art</div></div><p class="ds-wf-cap"><b>Auth</b>Form card beside brand art. Art hides below tablet; the form centres.</p></div>
+  </div>
+</section>
+
+<!-- ═══════════ PAGES ═══════════ -->
+<section class="ds-sec" id="pages" data-group="Pages" data-title="Example pages" data-tag="Page">
+  <p class="ds-lead">Pages are templates filled with real content. These two use only the components documented above, nothing custom.</p>
+  <div class="ds-sub"><h3 class="ib-h3">Sales dashboard</h3><code>Dashboard template</code></div>
+  <div class="ds-frame" data-follow-theme style="height:560px"><div class="ib-shell" style="height:100%;background:var(--ib-bg)">
+    <nav class="ib-sidebar" aria-label="App" style="padding-left:20px;width:208px"><a class="ib-brand" href="#"><i><svg viewBox="0 0 24 24" width="16" height="16"><path d="M6 19V12.5a6 6 0 0 1 12 0V19" fill="none" stroke="currentColor" stroke-width="2.8"/></svg></i>Acme</a>
+      <a href="#" aria-current="page"><i data-i="home"></i>Overview</a><a href="#"><i data-i="chart"></i>Reports</a><a href="#"><i data-i="users"></i>Customers</a><a href="#"><i data-i="mail"></i>Inbox<span class="ib-count">4</span></a><a href="#"><i data-i="sliders"></i>Settings</a></nav>
+    <div class="ib-shell__main"><div class="ib-navbar" style="min-height:60px"><h3 class="ib-h3" style="flex:1">Overview</h3><div class="ib-search" style="width:220px"><i data-i="search"></i><input class="ib-input" style="min-height:38px" placeholder="Search" aria-label="Search"></div><button class="ib-btn ib-btn--ghost ib-btn--icon ib-btn--sm" aria-label="Alerts"><i data-i="bell"></i></button><span class="ib-avatar ib-avatar--sm">AK</span></div>
+      <div class="ib-shell__content"><div class="ib-grid" style="--min:130px"><div class="ib-card"><div class="ib-card__body"><div class="ib-stat"><span class="ib-stat__label">Revenue</span><span class="ib-stat__value">$48.2k</span><span class="ib-stat__delta">▲ 12.4%</span></div></div></div><div class="ib-card"><div class="ib-card__body"><div class="ib-stat"><span class="ib-stat__label">Orders</span><span class="ib-stat__value">1,284</span><span class="ib-stat__delta">▲ 4.1%</span></div></div></div><div class="ib-card"><div class="ib-card__body"><div class="ib-stat"><span class="ib-stat__label">Churn</span><span class="ib-stat__value">2.1%</span><span class="ib-stat__delta ib-stat__delta--down">▼ 0.3%</span></div></div></div></div>
+        <div class="ib-table-wrap"><table class="ib-table"><thead><tr><th>Customer</th><th>Status</th><th class="num">Amount</th></tr></thead><tbody><tr><td>Asha Kapoor</td><td><span class="ib-badge ib-badge--success ib-badge--dot">Paid</span></td><td class="num">$240.00</td></tr><tr><td>Leo Martin</td><td><span class="ib-badge ib-badge--warning ib-badge--dot">Pending</span></td><td class="num">$29.00</td></tr><tr><td>Sara Okafor</td><td><span class="ib-badge ib-badge--danger ib-badge--dot">Failed</span></td><td class="num">$890.00</td></tr></tbody></table></div></div></div>
+  </div></div>
+
+  <div class="ds-sub"><h3 class="ib-h3">Mobile app: inbox</h3><code>Mobile app template</code></div>
+  <div class="ds-phone" data-follow-theme><div class="scroll">
+    <div class="ds-fh"><div><p class="ib-overline">Tuesday</p><h2 class="ib-h2">Inbox</h2></div><span class="ib-avatar">AK</span></div>
+    <div class="ib-search"><i data-i="search"></i><input class="ib-input" placeholder="Search messages" aria-label="Search messages"></div>
+    <div class="ib-segmented" role="group" aria-label="Filter" style="justify-self:start"><button type="button" aria-pressed="true">All</button><button type="button">Unread</button><button type="button">Starred</button></div>
+    <div class="ib-stack" style="gap:10px"><a class="ib-item is-selected" href="#"><span class="ib-avatar">MJ</span><span class="ib-item__main"><p class="ib-item__title">Maya Johnson</p><p class="ib-item__sub">Can we move the review to Thursday?</p></span><span class="ib-count">2</span></a>
+    <a class="ib-item" href="#"><span class="ib-avatar">LM</span><span class="ib-item__main"><p class="ib-item__title">Leo Martin</p><p class="ib-item__sub">Invoice #2041 attached</p></span><span class="ib-caption">9:41</span></a>
+    <a class="ib-item" href="#"><span class="ib-avatar">SO</span><span class="ib-item__main"><p class="ib-item__title">Sara Okafor</p><p class="ib-item__sub">Thanks, that works for me</p></span><span class="ib-caption">Mon</span></a>
+    <a class="ib-item" href="#"><span class="ib-item__icon"><i data-i="bell"></i></span><span class="ib-item__main"><p class="ib-item__title">Weekly digest</p><p class="ib-item__sub">12 updates across 3 projects</p></span><span class="ib-caption">Sun</span></a></div>
+  </div><div class="foot"><div class="ib-dock" role="navigation" aria-label="Tabs"><a href="#" aria-label="Inbox" aria-current="page"><i data-i="mail"></i><span>Inbox</span></a><a href="#" aria-label="Plan"><i data-i="calendar"></i><span>Plan</span></a><a href="#" aria-label="Files"><i data-i="folder"></i><span>Files</span></a><a href="#" aria-label="Me"><i data-i="user"></i><span>Me</span></a></div></div></div>
+</section>
+
+<!-- ═══════════ SYSTEM ═══════════ -->
+<section class="ds-sec" id="states" data-group="System" data-title="Interaction states">
+  <p class="ds-lead">Every interactive component uses the same five states. Hover never changes hue: borders step to a neutral, fills lighten, rows lift.</p>
+  <div class="ds-spec-wrap"><table class="ds-spec"><thead><tr><th>State</th><th>Button (primary)</th><th>Card / row / tile</th><th>Input</th><th>Nav item</th></tr></thead><tbody>
+    <tr><td>Default</td><td>Primary fill, lip</td><td>Hairline border</td><td>Border</td><td>Secondary text</td></tr>
+    <tr><td>Hover</td><td>Lightens 14%</td><td>Border to <code>--ib-hover-border</code>, lifts 1–2px</td><td>Border to strong</td><td>Sunk fill, nudge 2px</td></tr>
+    <tr><td>Pressed</td><td>Sinks 2px, lip shrinks</td><td>Settles back</td><td>n/a</td><td>Icon scales 90%</td></tr>
+    <tr><td>Focus</td><td colspan="3">2px gap + 2.5px primary ring (<code>--ib-ring</code>). Always visible for keyboard, never removed.</td><td>Same ring</td></tr>
+    <tr><td>Disabled</td><td>40% opacity, no pointer</td><td>n/a</td><td>Sunk, 50%</td><td>n/a</td></tr>
+  </tbody></table></div>
+  <div class="ds-dd"><div class="ds-do"><h5>Do</h5><ul><li>Keep hover neutral so primary stays meaningful.</li><li>Give touch devices the same information without hover.</li></ul></div><div class="ds-dont"><h5>Don't</h5><ul><li>Turn a hovered card orange, green or any accent.</li><li>Hide required information behind a tooltip.</li></ul></div></div>
+</section>
+
+<section class="ds-sec" id="a11y" data-group="System" data-title="Accessibility">
+  <p class="ds-lead">Contrast is measured live from the tokens in the current theme. Switch theme to check both. Targets: 4.5:1 for text, 3:1 for icons, large text and borders.</p>
+  <div class="ds-grid ds-g3" id="ratios"></div>
+  <div class="ds-spec-wrap" style="margin-top:16px"><table class="ds-spec"><thead><tr><th>Rule</th><th>Detail</th></tr></thead><tbody>
+    <tr><td>Touch target</td><td>At least 44×44px for anything tappable (small buttons add padding or hit area).</td></tr>
+    <tr><td>Focus</td><td>Visible ring on every control with <code>:focus-visible</code>. Never <code>outline:none</code> without a replacement.</td></tr>
+    <tr><td>Colour alone</td><td>Status always pairs colour with an icon, word or shape.</td></tr>
+    <tr><td>Motion</td><td><code>prefers-reduced-motion</code> shortens all transitions to near zero.</td></tr>
+    <tr><td>Semantics</td><td>Native elements first: <code>button</code>, <code>a</code>, <code>input</code>, <code>dialog</code>, <code>details</code>. ARIA only to fill gaps.</td></tr>
+  </tbody></table></div>
+</section>
+
+<section class="ds-sec" id="tokens" data-group="System" data-title="Token reference">
+  <p class="ds-lead">Every semantic token with its live value in the current theme. Copy the <code>var()</code> form straight into your CSS.</p>
+  <div class="ds-spec-wrap"><table class="ds-spec" id="tokTable"><thead><tr><th>Token</th><th>Value</th><th>Role</th><th></th></tr></thead><tbody></tbody></table></div>
+</section>
+
+<section class="ds-sec" id="theming" data-group="System" data-title="Theming &amp; rebrand">
+  <p class="ds-lead">Light and dark are two sets of values for the same token names. Rebranding is one variable: change <code>--ib-primary</code> and hover, deep, soft and focus shades recompute. Try it below, then flip the theme.</p>
+  <div class="ds-demo" data-nocode><p class="ds-cap">Live rebrand</p>
+    <div class="ds-stage col" id="rebrandStage" data-follow-theme style="background:var(--ib-bg)">
+      <div class="ib-row" id="rebrand" style="gap:10px"></div>
+      <div class="ib-row"><button class="ib-btn ib-btn--primary">Primary</button><button class="ib-btn ib-btn--secondary">Secondary</button><span class="ib-badge ib-badge--primary">Badge</span><label class="ib-choice"><input class="ib-switch" type="checkbox" role="switch" checked>Switch</label><input class="ib-check" type="checkbox" checked aria-label="check"><div class="ib-progress" style="width:140px"><i style="--v:60%"></i></div></div>
+      <div class="ib-tabs" role="tablist"><button role="tab" aria-selected="true">Overview</button><button role="tab" aria-selected="false">Activity</button></div>
+      <div class="ib-dock" style="max-width:300px"><a href="#" aria-label="Home" aria-current="page"><i data-i="home"></i><span>Home</span></a><a href="#" aria-label="Alerts"><i data-i="bell"></i><span>Alerts</span></a><a href="#" aria-label="Me"><i data-i="user"></i><span>Me</span></a></div>
+    </div>
+    <details class="ds-code" open><summary><svg class="ib-icon ib-icon--sm"><use href="inkblue/icons.svg#chevron-right"/></svg>CSS to apply</summary><pre><code id="rebrandCode"></code></pre></details>
+  </div>
+  <div class="ds-spec-wrap"><table class="ds-spec"><thead><tr><th>You want</th><th>Do this</th></tr></thead><tbody>
+    <tr><td>Dark mode</td><td><code>&lt;html data-theme="dark"&gt;</code>. Omit the attribute to follow the operating system.</td></tr>
+    <tr><td>Different brand colour</td><td>Override <code>--ib-primary</code> and <code>--ib-on-primary</code> (choose the on-colour for 4.5:1).</td></tr>
+    <tr><td>Another typeface</td><td>Override <code>--ib-font-display</code> and <code>--ib-font-body</code>.</td></tr>
+    <tr><td>Rounder or sharper</td><td>Override the <code>--ib-r-*</code> scale.</td></tr>
+    <tr><td>A themed region</td><td>Add <code>data-theme</code> and any overrides to a wrapper element; derived tokens recompute inside it.</td></tr>
+  </tbody></table></div>
+</section>
+
+<section class="ds-sec" id="adopt" data-group="System" data-title="Use it in a project">
+  <p class="ds-lead">Three files and a font folder. No build step, no framework, no dependencies.</p>
+  <div class="ds-demo" data-nocode><p class="ds-cap">1 · Copy the folder</p><div class="ds-stage col surface"><pre class="ds-tree" style="border:0;padding:0;background:none">inkblue/
+├─ tokens.css       <em>primitives, semantic tokens, themes</em>
+├─ components.css   <em>atoms, molecules, organisms, layout</em>
+├─ dock.js          <em>tiny helper that glides the tab dock pill</em>
+├─ icons.svg        <em>sprite of 50 outline icons</em>
+└─ fonts/           <em>Bricolage Grotesque, Jakarta</em></pre></div></div>
+  <div class="ds-demo" data-nocode><p class="ds-cap">2 · Link it and start building</p><div class="ds-stage col surface"><pre class="ds-tree" style="border:0;padding:0;background:none;color:var(--ib-text)">&lt;link rel="stylesheet" href="inkblue/tokens.css"&gt;
+&lt;link rel="stylesheet" href="inkblue/components.css"&gt;
+
+&lt;body class="ib"&gt;
+  &lt;button class="ib-btn ib-btn--primary"&gt;
+    &lt;svg class="ib-icon"&gt;&lt;use href="inkblue/icons.svg#plus"/&gt;&lt;/svg&gt;New
+  &lt;/button&gt;
+&lt;/body&gt;</pre></div></div>
+  <div class="ds-sub"><h3 class="ib-h3">Naming</h3></div>
+  <div class="ds-spec-wrap"><table class="ds-spec"><thead><tr><th>Pattern</th><th>Example</th><th>Meaning</th></tr></thead><tbody>
+    <tr><td><code>.ib-block</code></td><td><code>.ib-card</code></td><td>A standalone component</td></tr>
+    <tr><td><code>.ib-block__part</code></td><td><code>.ib-card__body</code></td><td>A piece that only exists inside the block</td></tr>
+    <tr><td><code>.ib-block--variant</code></td><td><code>.ib-btn--primary</code></td><td>A visual or size variation</td></tr>
+    <tr><td><code>.is-state</code></td><td><code>.is-loading</code></td><td>A temporary state, usually set by script</td></tr>
+    <tr><td><code>--ib-token</code></td><td><code>--ib-primary</code></td><td>A design token (custom property)</td></tr>
+  </tbody></table></div>
+  <div class="ds-sub"><h3 class="ib-h3">Adding a component</h3></div>
+  <ol class="ds-note" style="padding-left:20px;line-height:1.8"><li>Can it be built from existing atoms? Then compose it; do not add CSS.</li><li>If not, add the smallest atom first, using only semantic tokens.</li><li>Design all states: default, hover, focus, pressed, disabled, plus loading and error where relevant.</li><li>Check light and dark, plus contrast, before documenting it here.</li></ol>
+</section>
+
+</main>
+</div>
+<script src="inkblue/dock.js"></script>
+<script src="ds.js"></script>
+</body>
+</html>
