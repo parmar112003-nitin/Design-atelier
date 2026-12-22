@@ -1,7 +1,10 @@
 (()=>{
 'use strict';
 const PASS=0.75, KEY='atelier.v1';
+if(/[?&]demo\b/.test(location.search))try{Object.defineProperty(window,'localStorage',{value:window.sessionStorage,configurable:true})}catch(e){}
 if(/[?&]still\b/.test(location.search))document.documentElement.classList.add('still');
+const PROTO=(/[?&]proto=(\w+)/.exec(location.search)||[])[1]||'a'; /* design A is the live design; ?proto=0 shows the previous one */
+if(PROTO==='a'){document.documentElement.classList.add('protoA');[['link','stylesheet','css/proto-a.css']].forEach(([t,r,h])=>{const l=document.createElement(t);l.rel=r;l.href=h;document.head.appendChild(l)})}
 const CUR=window.DW_CURRICULUM, WEEKS=window.DW_WEEKS, TRACKS=window.DW_TRACKS, EX=window.DW_EXTRAS||{}, IL=window.DW_ILLUS||{};
 const TC={visual:'#e8603c',cognition:'#4f7cff',research:'#d9a21b',interaction:'#1f9d78',systems:'#8a63e0',access:'#e0508f',ai:'#14a3c7',service:'#7aa62a',product:'#e08a2c',theory:'#9a7355'};
 const CONTENT={};(window.DW_DAYS||[]).forEach(d=>{d.minutes=Math.max(6,Math.round(d.body.split(/\s+/).length/170)+3);d.extras=EX[d.day]||null;d.illus=(IL[d.day]||[]).map(x=>({...x,type:'illus'}));CONTENT[d.day]=d});
@@ -183,6 +186,38 @@ function spark(){
 }
 function weekDots(ds,cd){return ds.map(c=>`<i class="${passed(c.day)?'d':c.day===cd?'c':unlocked(c.day)?'u':''}"></i>`).join('')}
 function wScene(pw,wi,extra){const WA=window.DW_WEEKART;if(!WA||!WA.art)return '';const aw=(pw.w-1)%13,pl=WA.pal[aw]||{a:'#e8603c',b:'#1f7a8c',c:'#f2c14e'};return `<div class="wart hs" aria-hidden="true" style="--a:${pl.a};--b:${pl.b};--c:${pl.c}"><svg viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice">${WA.art(aw,wi+1)}</svg>${extra||''}</div>`}
+/* Living illustrations: wrap the scene's shapes so they can drift, float and spin around each other (CSS does the motion). */
+function liveScenes(root){
+  (root||document).querySelectorAll('.wart svg').forEach(svg=>{
+    if(svg.dataset.live||!svg.getBoundingClientRect().width)return;svg.dataset.live='1';
+    const NS=svg.namespaceURI,wrap=(el,cls)=>{const g=document.createElementNS(NS,'g');g.setAttribute('class',cls);el.replaceWith(g);g.appendChild(el);return g};
+    const items=[],collect=n=>[...n.children].forEach(c=>{if(c.tagName==='defs')return;if(c.tagName==='g'&&c.hasAttribute('filter'))collect(c);else items.push(c)});
+    collect(svg);
+    const cl=e=>e.getAttribute('class')||'',bb=e=>{try{return e.getBBox()}catch(x){return null}};
+    const papers=items.filter(e=>/\bfw\b/.test(cl(e))).map(bb).filter(Boolean);
+    let dots=null,sat=0,bgn=0;
+    items.forEach(e=>{
+      const c=cl(e),t=e.tagName;
+      if(t==='circle'&&e.getAttribute('r')==='2.2'){if(!dots)dots=wrap(e,'fl dots');else dots.appendChild(e);return}
+      if(t==='path'&&/^M-?[\d.]+ -?[\d.]+v-?[\d.]+M-?[\d.]+ -?[\d.]+h/.test(e.getAttribute('d')||'')){wrap(e,'fl plus');return}
+      const isF=/\bf[abc]\b/.test(c),hasO=/\bo[1-9]\b/.test(c);
+      if(isF&&hasO&&t==='circle'&&/\bo1\b/.test(c)){wrap(e,'fl bgd bgd'+(bgn++%2));return}
+      if(isF&&!hasO&&/^(circle|rect|path)$/.test(t)){
+        const b=bb(e);
+        if(b&&b.width>0&&!papers.some(p=>b.x>=p.x-1&&b.y>=p.y-1&&b.x+b.width<=p.x+p.width+1&&b.y+b.height<=p.y+p.height+1)){
+          const k=sat++%3;const px=document.createElementNS(NS,'g');px.setAttribute('class','px px'+k);e.replaceWith(px);const g=document.createElementNS(NS,'g');g.setAttribute('class','fl sat sat'+k);px.appendChild(g);g.appendChild(e);return}
+      }
+      wrap(e,'fl main');
+    });
+  });
+}
+document.addEventListener('pointermove',e=>{const w=e.target.closest&&e.target.closest('.wart');if(!w)return;const r=w.getBoundingClientRect();w.style.setProperty('--px',((e.clientX-r.left)/r.width*2-1).toFixed(2));w.style.setProperty('--py',((e.clientY-r.top)/r.height*2-1).toFixed(2))},{passive:true});
+document.addEventListener('pointerleave',()=>{},{passive:true});
+function comingUp(cd){
+  const list=PLN().map(meta),ix=list.findIndex(x=>x.day===cd),nx=cd?list.slice(ix+1,ix+4):[];
+  if(!nx.length)return '';
+  return `<section class="pa-up" aria-label="Coming up"><div class="pa-sh"><h3>Coming up</h3><a href="#/path">Full path ${icon('arrow',14)}</a></div><div class="pa-tiles">${nx.map(x=>`<a class="pa-tile${unlocked(x.day)?'':' lk'}" href="#/day/${x.day}"><span class="pa-tn">${pad(dayNo(x.day))}</span><b><span class="tfull">${esc(x.title)}</span><span class="tshort" aria-hidden="true">${esc((window.DW_SHORT||{})[x.day]||x.title)}</span></b><small>${esc(TRACKS[x.track].name)}</small>${unlocked(x.day)?'':`<i class="pa-lk">${icon('lock',14)}</i>`}</a>`).join('')}</div></section>`;
+}
 function vHome(){
   const done=doneCount(),cd=currentDay(),m=cd&&meta(cd),c=cd&&CONTENT[cd];
   const PW0=planWeeks(),cwi=Math.max(0,PW0.findIndex(pw=>pw.ds.some(x=>x.day===cd))),heroScene=cd?wScene(PW0[cwi],cwi):'';
@@ -196,7 +231,7 @@ function vHome(){
   const PW=PW0,wk=PW.map((pw,wi)=>{const w=pw.title,ds=pw.ds,d=ds.filter(x=>passed(x.day)).length,open=ds.some(x=>unlocked(x.day)),act=ds.some(x=>x.day===cd);
     const st=d===ds.length?'Done':act?'Now':open?'Open':'Locked';
     return `<a class="wk ${d===ds.length?'full':act?'act':open?'':'lk wlock'}" href="#/week/${wi+1}">${wScene(pw,wi,`<span class="cd-tag">${open||d?'':icon('lock',12)}Week ${wi+1} \u00b7 ${st}</span>`)}<div class="wkb"><h3>${esc(w)}</h3><div class="wdots">${weekDots(ds,cd)}</div><div class="wfoot"><span>${d} / ${ds.length}</span>${icon(open||d?'arrow':'lock',15)}</div></div></a>`}).join('');
-  return `<div class="pghead"><div><div class="eyebrow">${new Date().toLocaleDateString(undefined,{weekday:'long',month:'long',day:'numeric'})}</div><h1>Good to see you.</h1></div></div>${hero}${saveNudge('home')}
+  return `<div class="pghead"><div><div class="eyebrow">${new Date().toLocaleDateString(undefined,{weekday:'long',month:'long',day:'numeric'})}</div><h1>Good to see you.</h1></div></div>${hero}${comingUp(cd)}${saveNudge('home')}
   <section class="prog"><div class="pgrid"><div class="grid90">${cells}</div><div class="legend"><span><i class="d"></i> passed</span><span><i class="c"></i> today</span><span><i></i> ahead</span></div></div>
    <div class="metrics">
     <div class="met"><span class="ml">${icon('check',16)} Completed</span><b>${done}<em>/${planTotal()}</em></b><span class="ring" style="--p:${Math.round(done/planTotal()*100)}" aria-label="${Math.round(done/planTotal()*100)}% of your path"><i>${Math.round(done/planTotal()*100)}%</i></span></div>
@@ -205,6 +240,32 @@ function vHome(){
     <a class="met link" href="#/review"><span class="ml">${icon('repeat',16)} To revisit</span><b>${S.missed.length}<em> questions</em></b><span class="ms">Start a review ${icon('arrow',14)}</span></a>
    </div></section>
   ${cd?`<div class="sechead"><h2>This week</h2></div>${wCard(PW[cwi],cwi,cwi,cd,'today')}`:''}`;
+}
+
+
+/* ---------- Today, prototype A: path first (?proto=a) ---------- */
+function vHomeA(){
+  const done=doneCount(),cd=currentDay(),total=planTotal();
+  const dt=new Date().toLocaleDateString(undefined,{weekday:'long',month:'long',day:'numeric'});
+  const avg=(()=>{const a=CUR.filter(x=>S.days[x.day]&&S.days[x.day].best>0).map(x=>S.days[x.day].best);return a.length?Math.round(a.reduce((x,y)=>x+y,0)/a.length*100):0})();
+  const head=`<header class="pa-head"><div><div class="eyebrow">${dt}</div><h1>Good to see you.</h1></div><span class="pa-streak" title="Day streak">${icon('flame',18)}<b>${S.streak.count}</b></span></header>`;
+  if(!cd)return `<div class="pa">${head}<section class="pa-hero pa-done"><div class="pa-hb"><h2>All ${total} days done.</h2><a class="btn acc pa-go" href="#/compass">Open Compass ${icon('arrow',18)}</a></div></section></div>`;
+  const m=meta(cd),c=CONTENT[cd],cr=CARDS[cd],PW=planWeeks(),cwi=Math.max(0,PW.findIndex(w=>w.ds.some(x=>x.day===cd))),pw=PW[cwi];
+  const hook=cr&&cr.cards&&cr.cards[0]&&cr.cards[0].h||(c?c.summary:'');
+  const mins=(cr&&cr.mins)||(c?c.minutes:8);
+  const started=S.days[cd]&&S.days[cd].read;
+  const art=wScene(pw,cwi);
+  const hero=`<section class="pa-hero" ${tcs(m.track)}><div class="pa-art">${art}</div><div class="pa-hb"><div class="pa-meta"><span class="pa-day">Day ${dayNo(cd)}</span><span>${esc(TRACKS[m.track].name)}</span><span>${icon('clock',14)} ${mins} min</span></div><h2>${esc(m.title)}</h2>${hook?`<p class="pa-hook">${esc(hook)}</p>`:''}<a class="btn acc pa-go" href="#/day/${cd}">${started?'Take the quiz':'Start lesson'} ${icon('arrow',18)}</a></div></section>`;
+  const ci=pw.ds.findIndex(x=>x.day===cd),pp=pw.ds.length>1?Math.max(0,ci)/(pw.ds.length-1)*100:0;
+  const nodes=pw.ds.map(x=>{const p=passed(x.day),u=unlocked(x.day),cls=p?'done':x.day===cd?'now':u?'open':'lock';const inner=p?icon('check',18):x.day===cd?icon('play',20):u?pad(dayNo(x.day)):icon('lock',15);return `<a class="nd ${cls}" href="#/day/${x.day}" ${u||p?'':'aria-disabled="true" tabindex="-1"'} aria-label="Day ${dayNo(x.day)}: ${esc(x.title)}${p?' (done)':x.day===cd?' (today)':!u?' (locked)':''}">${inner}</a>`}).join('');
+  const wd=pw.ds.filter(x=>passed(x.day)).length;
+  const path=`<section class="pa-path" aria-label="This week"><div class="pa-ph"><h3>This week</h3><span>${esc(pw.title)} · ${wd} of ${pw.ds.length}</span></div><div class="pa-nodes" style="--pp:${pp}%">${nodes}</div></section>`;
+  const stats=`<section class="pa-stats" aria-label="Your progress"><div><b>${done}<em>/${total}</em></b><span>days done</span></div><div><b>${avg}<em>%</em></b><span>quiz average</span></div>${S.missed.length?`<a href="#/review"><b>${S.missed.length}</b><span>to revisit</span></a>`:''}<div class="pa-jbar" role="img" aria-label="${Math.round(done/total*100)}% of your path"><i style="width:${Math.max(2,Math.round(done/total*100))}%"></i></div></section>`;
+  const list=PLN().map(meta),ix=list.findIndex(x=>x.day===cd),nx=list.slice(ix+1,ix+4);
+  const tiles=nx.length?`<section aria-label="Coming up"><div class="pa-sh"><h3>Coming up</h3><a href="#/path">Full path ${icon('arrow',14)}</a></div><div class="pa-tiles">${nx.map(x=>`<a class="pa-tile${unlocked(x.day)?'':' lk'}" href="#/day/${x.day}" ${tcs(x.track)}><span class="pa-tn">${pad(dayNo(x.day))}</span><b><span class="tfull">${esc(x.title)}</span><span class="tshort" aria-hidden="true">${esc((window.DW_SHORT||{})[x.day]||x.title)}</span></b><small>${esc(TRACKS[x.track].name)}</small>${unlocked(x.day)?'':`<i class="pa-lk">${icon('lock',14)}</i>`}</a>`).join('')}</div></section>`:'';
+  const cells=list.map(x=>`<i class="${passed(x.day)?'d':x.day===cd?'c':''}" style="--tc:${TC[x.track]}" title="Day ${dayNo(x.day)}"></i>`).join('');
+  const all=`<details class="pa-all"><summary>All ${total} days</summary><div class="grid90">${cells}</div></details>`;
+  return `<div class="pa">${head}${hero}${path}${stats}${tiles}${all}${saveNudge('home')}</div>`;
 }
 
 /* ---------- Path ---------- */
@@ -485,7 +546,7 @@ function vSettings(){
   <div class="switch"><div><strong>Welcome tour</strong><div class="muted sm">Replay the short intro to how Atelier works.</div></div><button class="btn sm" id="tour">Replay tour</button></div>
   <div class="switch"><div><strong>Update the app</strong><div class="muted sm">Not seeing the latest version, for example on a home-screen app? This reloads fresh files. Your progress stays.</div></div><button class="btn sm" id="upd">Refresh now</button></div>
   <div class="switch" style="border:0"><div><strong>Reset all progress</strong><div class="muted sm">Erases scores, notes and streak on this device.</div></div><button class="btn sm ghost danger" id="reset">Reset</button></div></div>
-  <p class="muted sm" style="margin-top:20px">Lessons are original write-ups of established design knowledge. Each links to the authoritative sources, which are worth reading in full.</p><p class="muted sm" style="margin-top:8px">App build 66 · lock badge</p>`;
+  <p class="muted sm" style="margin-top:20px">Lessons are original write-ups of established design knowledge. Each links to the authoritative sources, which are worth reading in full.</p><p class="muted sm" style="margin-top:8px">App build 77 · ink + blue</p>`;
 }
 function afterSettings(){
   $('#upd').onclick=async()=>{toast('Updating…');try{if('serviceWorker' in navigator){const rs=await navigator.serviceWorker.getRegistrations();await Promise.all(rs.map(r=>r.unregister()))}if(window.caches){const ks=await caches.keys();await Promise.all(ks.map(k=>caches.delete(k)))}}catch(e){}setTimeout(()=>location.replace(location.pathname+'?r='+Date.now()+location.hash),500)};
@@ -894,7 +955,7 @@ function render(keepScroll){
   if(route[0]!=='quiz'&&route[0]!=='review')Q=null;
   const main=$('#main');main.innerHTML=html;
   if(!keepScroll){main.style.animation='none';void main.offsetWidth;main.style.animation=''}
-  renderNav(route);if(after)after();bindNudges();
+  renderNav(route);if(after)after();bindNudges();liveScenes(main);
   if(route[0]==='day'&&CARDS[+route[1]]&&route[2]!=='full'&&CONTENT[+route[1]]&&unlocked(+route[1]))mountCards(+route[1]);
   if(keepScroll)window.scrollTo(0,y);
 }
