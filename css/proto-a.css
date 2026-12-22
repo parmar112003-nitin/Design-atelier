@@ -259,3 +259,81 @@ html.protoA:not([data-theme=dark]) .hero{border:1px solid #d3dcf2}
 @keyframes lvB1{from{transform:translate(12px,10px) scale(1.05)}to{transform:translate(-16px,-12px) scale(.95)}}
 @keyframes lvSpin{to{transform:rotate(360deg)}}
 @keyframes lvDots{from{transform:translate(-5px,4px);opacity:.6}to{transform:translate(6px,-5px);opacity:1}}
+
+/* Phone: "This week" on Today is a light grid, not a text list.
+   Short names, no meta line, no Done/Locked pills (the badge says it), the current lesson full width. */
+@media (max-width:759px){
+  html.protoA .wtoday .wlist{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  html.protoA .wtoday .wlist li{display:block}
+  html.protoA .wtoday .wlist li:has(.wrow.current){grid-column:1/-1}
+  html.protoA .wtoday .wlist li:last-child:nth-child(odd){grid-column:1/-1}
+  html.protoA .wtoday .wrow{padding:9px 10px;gap:9px;min-height:52px;border-radius:16px}
+  html.protoA .wtoday .wrow .n{width:30px;height:30px;border-radius:10px;font-size:12.5px}
+  html.protoA .wtoday .wrow b{font-size:14.5px;line-height:1.2}
+  html.protoA .wtoday .wfull{display:none}
+  html.protoA .wtoday .wshort{display:inline}
+  html.protoA .wtoday .wrow.current .wfull{display:inline}
+  html.protoA .wtoday .wrow.current .wshort{display:none}
+  html.protoA .wtoday .wmeta{display:none}
+  html.protoA .wtoday .wrow.current .wmeta{display:block}
+  html.protoA .wtoday .wst2 em{display:none}
+  html.protoA .wtoday .wrow:not(.current) .wst2{display:none}
+  html.protoA .wtoday .wrow.locked{opacity:.55}
+  html.protoA .wtoday .wall{font-size:0;gap:0;width:38px;height:38px;padding:0;justify-content:center}
+  html.protoA .wtoday .wall svg{width:16px;height:16px}
+  html.protoA .wtoday .wsub{font-size:14px}
+}
+
+/* ===== Navigation ===== */
+/* sidebar (laptop): soft blue active item with a marker, hover nudge, collapsible to an icon rail */
+html.protoA .nav{position:relative;border-radius:16px;transition:background .18s,color .18s,transform .18s}
+html.protoA .nav:hover{background:var(--sunk);color:var(--ink);transform:translateX(2px)}
+html.protoA .nav[aria-current=page]{background:color-mix(in srgb,var(--acc) 13%,transparent);color:var(--ink)}
+html.protoA .nav[aria-current=page] svg{color:var(--acc)}
+html.protoA .nav[aria-current=page]::before{content:"";position:absolute;left:-14px;top:50%;width:4px;height:22px;margin-top:-11px;border-radius:0 4px 4px 0;background:var(--acc)}
+html.protoA .nb{margin-left:auto;min-width:20px;height:20px;padding:0 6px;border-radius:10px;background:var(--acc);color:var(--acc-ink);font:800 11px/20px var(--font);font-style:normal;text-align:center}
+html.protoA .railbtn{display:grid;place-items:center;width:100%;height:36px;margin-top:6px;border-radius:12px;border:1px solid var(--line);background:transparent;color:var(--muted);cursor:pointer;transition:background .18s,color .18s}
+html.protoA .railbtn:hover{background:var(--sunk);color:var(--ink)}
+html.protoA .railbtn svg{transition:transform .3s}
+@media (min-width:901px){
+  html.protoA{--side:236px}
+  html.protoA .shell,html.protoA .side{transition:grid-template-columns .3s cubic-bezier(.2,.7,.2,1)}
+  html.protoA.rail{--side:76px}
+  html.rail.protoA .side{padding-inline:10px;align-items:stretch}
+  html.rail.protoA .brand{padding-inline:0 0;justify-content:center}
+  html.rail.protoA .brand span,html.rail.protoA .nav span,html.rail.protoA .mini{display:none}
+  html.rail.protoA .nav{justify-content:center;padding:13px 0}
+  html.rail.protoA .nav[aria-current=page]::before{left:-10px}
+  html.rail.protoA .nb{position:absolute;top:4px;right:6px;min-width:16px;height:16px;line-height:16px;font-size:10px;padding:0 4px}
+  html.rail.protoA .railbtn svg{transform:rotate(180deg)}
+}
+@media (max-width:900px){.railbtn{display:none}}
+
+/* tab dock (phone + iPad): frosted glass; a soft pill glides under the active tab, whose name appears in the primary colour */
+@media (max-width:900px){
+  html.protoA .tabbar{--n:5;--act:2.5;left:14px;right:14px;bottom:calc(12px + env(safe-area-inset-bottom));height:66px;max-width:500px;margin-inline:auto;padding:7px;gap:0;
+    display:grid;grid-template-columns:var(--cols,repeat(5,1fr));transition:grid-template-columns .55s cubic-bezier(.32,.72,0,1);
+    border:1px solid rgba(255,255,255,.5);border-radius:999px;
+    background:linear-gradient(180deg,rgba(255,255,255,.62),rgba(255,255,255,.38));
+    -webkit-backdrop-filter:blur(30px) saturate(200%);backdrop-filter:blur(30px) saturate(200%);
+    box-shadow:0 20px 44px -18px rgba(10,20,50,.35),0 2px 6px rgba(10,20,50,.06),inset 0 1px 0 rgba(255,255,255,.9),inset 0 -1px 0 rgba(255,255,255,.25)}
+  html.protoA[data-theme=dark] .tabbar{border-color:rgba(255,255,255,.13);background:linear-gradient(180deg,rgba(40,40,50,.62),rgba(18,18,24,.5));
+    box-shadow:0 22px 46px -16px rgba(0,0,0,.8),inset 0 1px 0 rgba(255,255,255,.14),inset 0 -1px 0 rgba(255,255,255,.03)}
+  html.protoA .tabbar::before{display:block;content:"";position:absolute;top:7px;bottom:7px;left:7px;
+    width:calc((100% - 14px) * var(--act) / (var(--n) - 1 + var(--act)));
+    left:calc(7px + (100% - 14px) * var(--i,0) / (var(--n) - 1 + var(--act)));
+    right:auto;height:auto;border-radius:999px;pointer-events:none;
+    background:rgba(15,15,20,.075);border:0;box-shadow:none;
+    transition:left .55s cubic-bezier(.32,.72,0,1),width .55s cubic-bezier(.32,.72,0,1)}
+  html.protoA[data-theme=dark] .tabbar::before{background:rgba(255,255,255,.13);border:0;box-shadow:none}
+  html.protoA .tabbar a{position:relative;z-index:1;display:flex;flex-direction:row;align-items:center;justify-content:center;gap:0;margin:0;padding:0;min-width:0;border-radius:999px;color:var(--muted);background:none!important;box-shadow:none!important;overflow:hidden;transition:color .35s}
+  html.protoA .tabbar a svg{width:23px;height:23px;padding:0;border-radius:0;background:none!important;flex:none;stroke-width:1.7;opacity:.85;transition:opacity .35s,stroke-width .35s}
+  html.protoA .tabbar a span{max-width:0;margin-left:0;opacity:0;white-space:nowrap;font-size:14.5px;font-weight:700;letter-spacing:-.01em;overflow:hidden;transition:max-width .55s cubic-bezier(.32,.72,0,1),margin-left .55s cubic-bezier(.32,.72,0,1),opacity .35s}
+  html.protoA .tabbar a[aria-current=page]{color:var(--ink);background:none!important}
+  html.protoA .tabbar a[aria-current=page] svg{color:var(--acc);opacity:1;stroke-width:2}
+  html.protoA .tabbar a[aria-current=page] span{max-width:84px;margin-left:7px;opacity:1}
+  html.protoA .tabbar a:not([aria-current=page]):active svg{transform:scale(.9)}
+  html.protoA .tabbar .nb{position:absolute;top:10px;right:calc(50% - 20px);min-width:15px;height:15px;padding:0 4px;border-radius:8px;background:var(--acc);color:var(--acc-ink);font:800 9.5px/15px var(--font);font-style:normal;text-align:center}
+  html.protoA .tabbar a[aria-current=page] .nb{opacity:0}
+}
+@media (prefers-reduced-motion:reduce){html.protoA .tabbar,html.protoA .tabbar::before,html.protoA .tabbar a span{transition:none!important}}

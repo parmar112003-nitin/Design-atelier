@@ -4,6 +4,7 @@ const PASS=0.75, KEY='atelier.v1';
 if(/[?&]demo\b/.test(location.search))try{Object.defineProperty(window,'localStorage',{value:window.sessionStorage,configurable:true})}catch(e){}
 if(/[?&]still\b/.test(location.search))document.documentElement.classList.add('still');
 const PROTO=(/[?&]proto=(\w+)/.exec(location.search)||[])[1]||'a'; /* design A is the live design; ?proto=0 shows the previous one */
+try{if(localStorage.getItem('atelier.rail'))document.documentElement.classList.add('rail')}catch(e){}
 if(PROTO==='a'){document.documentElement.classList.add('protoA');[['link','stylesheet','css/proto-a.css']].forEach(([t,r,h])=>{const l=document.createElement(t);l.rel=r;l.href=h;document.head.appendChild(l)})}
 const CUR=window.DW_CURRICULUM, WEEKS=window.DW_WEEKS, TRACKS=window.DW_TRACKS, EX=window.DW_EXTRAS||{}, IL=window.DW_ILLUS||{};
 const TC={visual:'#e8603c',cognition:'#4f7cff',research:'#d9a21b',interaction:'#1f9d78',systems:'#8a63e0',access:'#e0508f',ai:'#14a3c7',service:'#7aa62a',product:'#e08a2c',theory:'#9a7355'};
@@ -172,10 +173,15 @@ function renderNav(route){
   const act=k=>k===r||(k===''&&r==='week')||(k==='path'&&(r==='day'||r==='quiz'))||(k==='more'&&(r==='glossary'||r==='settings'||r==='compass'));
   const dn=doneCount();
   $('#side').innerHTML=`<div class="brand"><i><svg viewBox="0 0 24 24" width="24" height="24"><path d="M6 19V12.5a6 6 0 0 1 12 0V19" fill="none" stroke="currentColor" stroke-width="2.6"/><circle cx="12" cy="13.6" r="2.2" fill="#ff6a43"/></svg></i><span>Atelier<small>Design, daily</small></span></div>
-   <nav class="menu">${NAV.map(n=>`<a class="nav" href="#/${n[0]}" ${act(n[0])?'aria-current="page"':''}>${icon(n[1],19)}<span>${n[2]}</span></a>`).join('')}</nav>
+   <nav class="menu">${NAV.map(n=>`<a class="nav" href="#/${n[0]}" title="${n[2]}" ${act(n[0])?'aria-current="page"':''}>${icon(n[1],19)}<span>${n[2]}</span>${n[0]==='review'&&S.missed.length?`<i class="nb" aria-label="${S.missed.length} to revisit">${S.missed.length}</i>`:''}</a>`).join('')}</nav>
    <div class="spacer"></div>
-   <div class="mini"><div class="mrow"><span>Journey</span><b>${dn}<em>/${planTotal()}</em></b></div><div class="bar"><i style="width:${dn/planTotal()*100}%"></i></div><div class="mrow sm">${icon('flame',15)}<span>${S.streak.count} day streak</span></div></div>`;
-  $('#tabbar').innerHTML=TABS.map(n=>`<a href="#/${n[0]}" ${act(n[0])?'aria-current="page"':''}>${icon(n[1],21)}<span>${n[2]}</span></a>`).join('');
+   <div class="mini"><div class="mrow"><span>Journey</span><b>${dn}<em>/${planTotal()}</em></b></div><div class="bar"><i style="width:${dn/planTotal()*100}%"></i></div><div class="mrow sm">${icon('flame',15)}<span>${S.streak.count} day streak</span></div></div><button type="button" class="railbtn" id="railbtn" aria-label="Collapse menu" title="Collapse menu"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>`;
+  const rb=$('#railbtn');if(rb)rb.onclick=()=>{const on=document.documentElement.classList.toggle('rail');try{localStorage.setItem('atelier.rail',on?'1':'')}catch(e){}rb.setAttribute('aria-label',on?'Expand menu':'Collapse menu')};
+  {const tb=$('#tabbar'),ai=Math.max(0,TABS.findIndex(n=>act(n[0])));
+   if(tb.children.length!==TABS.length)tb.innerHTML=TABS.map(n=>`<a href="#/${n[0]}" aria-label="${n[2]}">${icon(n[1],22)}<span>${n[2]}</span></a>`).join('');
+   [...tb.children].forEach((a,k)=>{a.toggleAttribute('data-x',false);if(k===ai)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');
+     const rv=TABS[k][0]==='review',b=a.querySelector('.nb');if(rv&&S.missed.length){if(b)b.textContent=S.missed.length;else a.insertAdjacentHTML('beforeend',`<i class="nb" aria-hidden="true">${S.missed.length}</i>`)}else if(b)b.remove()});
+   tb.style.setProperty('--i',ai);tb.style.setProperty('--cols',TABS.map((_,k)=>k===ai?'2.5fr':'1fr').join(' '))}
 }
 
 /* ---------- Home ---------- */
@@ -546,7 +552,7 @@ function vSettings(){
   <div class="switch"><div><strong>Welcome tour</strong><div class="muted sm">Replay the short intro to how Atelier works.</div></div><button class="btn sm" id="tour">Replay tour</button></div>
   <div class="switch"><div><strong>Update the app</strong><div class="muted sm">Not seeing the latest version, for example on a home-screen app? This reloads fresh files. Your progress stays.</div></div><button class="btn sm" id="upd">Refresh now</button></div>
   <div class="switch" style="border:0"><div><strong>Reset all progress</strong><div class="muted sm">Erases scores, notes and streak on this device.</div></div><button class="btn sm ghost danger" id="reset">Reset</button></div></div>
-  <p class="muted sm" style="margin-top:20px">Lessons are original write-ups of established design knowledge. Each links to the authoritative sources, which are worth reading in full.</p><p class="muted sm" style="margin-top:8px">App build 77 · ink + blue</p>`;
+  <p class="muted sm" style="margin-top:20px">Lessons are original write-ups of established design knowledge. Each links to the authoritative sources, which are worth reading in full.</p><p class="muted sm" style="margin-top:8px">App build 82 · ink + blue</p>`;
 }
 function afterSettings(){
   $('#upd').onclick=async()=>{toast('Updating…');try{if('serviceWorker' in navigator){const rs=await navigator.serviceWorker.getRegistrations();await Promise.all(rs.map(r=>r.unregister()))}if(window.caches){const ks=await caches.keys();await Promise.all(ks.map(k=>caches.delete(k)))}}catch(e){}setTimeout(()=>location.replace(location.pathname+'?r='+Date.now()+location.hash),500)};
