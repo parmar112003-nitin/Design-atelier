@@ -5,7 +5,7 @@ if(/[?&]demo\b/.test(location.search))try{Object.defineProperty(window,'localSto
 if(/[?&]still\b/.test(location.search))document.documentElement.classList.add('still');
 const PROTO=(/[?&]proto=(\w+)/.exec(location.search)||[])[1]||'a'; /* design A is the live design; ?proto=0 shows the previous one */
 try{if(localStorage.getItem('atelier.rail'))document.documentElement.classList.add('rail')}catch(e){}
-if(PROTO==='a'){document.documentElement.classList.add('protoA');[['link','stylesheet','css/proto-a.css?v=96']].forEach(([t,r,h])=>{const l=document.createElement(t);l.rel=r;l.href=h;document.head.appendChild(l)})}
+if(PROTO==='a'){document.documentElement.classList.add('protoA');[['link','stylesheet','css/proto-a.css?v=97']].forEach(([t,r,h])=>{const l=document.createElement(t);l.rel=r;l.href=h;document.head.appendChild(l)})}
 const CUR=window.DW_CURRICULUM, WEEKS=window.DW_WEEKS, TRACKS=window.DW_TRACKS, EX=window.DW_EXTRAS||{}, IL=window.DW_ILLUS||{};
 const TC={visual:'#e8603c',cognition:'#4f7cff',research:'#d9a21b',interaction:'#1f9d78',systems:'#8a63e0',access:'#e0508f',ai:'#14a3c7',service:'#7aa62a',product:'#e08a2c',theory:'#9a7355'};
 const CONTENT={};(window.DW_DAYS||[]).forEach(d=>{d.minutes=Math.max(6,Math.round(d.body.split(/\s+/).length/170)+3);d.extras=EX[d.day]||null;d.illus=(IL[d.day]||[]).map(x=>({...x,type:'illus'}));CONTENT[d.day]=d});
@@ -172,7 +172,7 @@ function renderNav(route){
   const r=route[0]||'';
   const act=k=>k===r||(k===''&&r==='week')||(k==='path'&&(r==='day'||r==='quiz'))||(k==='more'&&(r==='glossary'||r==='settings'||r==='compass'));
   const dn=doneCount();
-  $('#side').innerHTML=`<div class="brand"><i><svg viewBox="0 0 24 24" width="24" height="24"><path d="M6 19V12.5a6 6 0 0 1 12 0V19" fill="none" stroke="currentColor" stroke-width="2.6"/><circle cx="12" cy="13.6" r="2.2" fill="#ff6a43"/></svg></i><span>Atelier<small>Design, daily</small></span></div>
+  $('#side').innerHTML=`<div class="brand"><i><svg viewBox="0 0 24 24" width="24" height="24"><path d="M6 19V12.5a6 6 0 0 1 12 0V19" fill="none" stroke="currentColor" stroke-width="2.6"/><circle cx="12" cy="13.6" r="2.2" fill="#6b8cff"/></svg></i><span>Atelier<small>Design, daily</small></span></div>
    <nav class="menu">${NAV.map(n=>`<a class="nav" href="#/${n[0]}" title="${n[2]}" ${act(n[0])?'aria-current="page"':''}>${icon(n[1],19)}<span>${n[2]}</span>${n[0]==='review'&&S.missed.length?`<i class="nb" aria-label="${S.missed.length} to revisit">${S.missed.length}</i>`:''}</a>`).join('')}</nav>
    <div class="spacer"></div>
    <div class="mini"><div class="mrow"><span>Journey</span><b>${dn}<em>/${planTotal()}</em></b></div><div class="bar"><i style="width:${dn/planTotal()*100}%"></i></div><div class="mrow sm">${icon('flame',15)}<span>${S.streak.count} day streak</span></div></div><button type="button" class="railbtn" id="railbtn" aria-label="Collapse menu" title="Collapse menu"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>`;
@@ -552,7 +552,7 @@ function vSettings(){
   <div class="switch"><div><strong>Welcome tour</strong><div class="muted sm">Replay the short intro to how Atelier works.</div></div><button class="btn sm" id="tour">Replay tour</button></div>
   <div class="switch"><div><strong>Update the app</strong><div class="muted sm">Not seeing the latest version, for example on a home-screen app? This reloads fresh files. Your progress stays.</div></div><button class="btn sm" id="upd">Refresh now</button></div>
   <div class="switch" style="border:0"><div><strong>Reset all progress</strong><div class="muted sm">Erases scores, notes and streak on this device.</div></div><button class="btn sm ghost danger" id="reset">Reset</button></div></div>
-  <p class="muted sm" style="margin-top:20px">Lessons are original write-ups of established design knowledge. Each links to the authoritative sources, which are worth reading in full.</p><p class="muted sm" style="margin-top:8px">App build 96 · ink + blue</p>`;
+  <p class="muted sm" style="margin-top:20px">Lessons are original write-ups of established design knowledge. Each links to the authoritative sources, which are worth reading in full.</p><p class="muted sm" style="margin-top:8px">App build 97 · ink + blue</p>`;
 }
 function afterSettings(){
   $('#upd').onclick=async()=>{toast('Updating…');try{if('serviceWorker' in navigator){const rs=await navigator.serviceWorker.getRegistrations();await Promise.all(rs.map(r=>r.unregister()))}if(window.caches){const ks=await caches.keys();await Promise.all(ks.map(k=>caches.delete(k)))}}catch(e){}setTimeout(()=>location.replace(location.pathname+'?r='+Date.now()+location.hash),500)};
@@ -717,10 +717,10 @@ function bindNudges(){
 const OB_FULL=['welcome','plan','path','keep'],OB_PATH=['plan','path'];
 let OBQ=OB_FULL,OBMODE='full',OBCH={level:null,len:null},OBI=-1,OBD=1,OBT=null,OBS=null,OBK=null;
 function obLogo(){
-  return `<svg class="ob-logo" viewBox="0 0 512 512" aria-hidden="true"><defs><radialGradient id="obga" cx="30%" cy="15%" r="90%"><stop offset="0" stop-color="#2f2a25"/><stop offset="1" stop-color="#0d0c0a"/></radialGradient><linearGradient id="obgb" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff8a5c"/><stop offset="1" stop-color="#e8431a"/></linearGradient></defs>
+  return `<svg class="ob-logo" viewBox="0 0 512 512" aria-hidden="true"><defs><radialGradient id="obga" cx="30%" cy="15%" r="90%"><stop offset="0" stop-color="#22222c"/><stop offset="1" stop-color="#09090c"/></radialGradient><linearGradient id="obgb" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8fa8ff"/><stop offset="1" stop-color="#2457f5"/></linearGradient></defs>
   <rect class="l-tile" width="512" height="512" rx="116" fill="url(#obga)"/>
-  <path class="l-arch" pathLength="1" d="M136 390V268a120 120 0 0 1 240 0v122" fill="none" stroke="#f6f1e7" stroke-width="54"/>
-  <circle class="l-ring" cx="256" cy="290" r="44" fill="none" stroke="#ff8a5c" stroke-width="6"/>
+  <path class="l-arch" pathLength="1" d="M136 390V268a120 120 0 0 1 240 0v122" fill="none" stroke="#f4f4f7" stroke-width="54"/>
+  <circle class="l-ring" cx="256" cy="290" r="44" fill="none" stroke="#8fa8ff" stroke-width="6"/>
   <circle class="l-sun" cx="256" cy="290" r="44" fill="url(#obgb)"/></svg>`;
 }
 
@@ -792,7 +792,7 @@ function drawOb(){
   }
   const id=OBQ[OBI],last=OBI===OBQ.length-1,N=OBQ.length;
   const nl=id==='welcome'?'Get started':id==='path'?(OBMODE==='path'?'Save my path':'Looks good'):last?'Start Day 1':'Next';
-  o.innerHTML=`<div class="ob-bg"></div><div class="ob-shell"><header class="ob-head"><div class="ob-brand"><i><svg viewBox="0 0 24 24" width="22" height="22"><path d="M6 19V12.5a6 6 0 0 1 12 0V19" fill="none" stroke="currentColor" stroke-width="2.6"/><circle cx="12" cy="13.6" r="2.2" fill="#ff6a43"/></svg></i>Atelier</div>
+  o.innerHTML=`<div class="ob-bg"></div><div class="ob-shell"><header class="ob-head"><div class="ob-brand"><i><svg viewBox="0 0 24 24" width="22" height="22"><path d="M6 19V12.5a6 6 0 0 1 12 0V19" fill="none" stroke="currentColor" stroke-width="2.6"/><circle cx="12" cy="13.6" r="2.2" fill="#6b8cff"/></svg></i>Atelier</div>
    <div class="ob-prog" role="progressbar" aria-valuemin="1" aria-valuemax="${N}" aria-valuenow="${OBI+1}">${OBQ.map((_,i)=>`<i class="${i<OBI?'d':i===OBI?'c':''}"></i>`).join('')}</div>
    <button class="ob-skip" id="obskip">${OBMODE==='path'?'Cancel':'Skip intro'}</button></header>
    <div class="ob-main"><section class="ob-slide ${OBD>0?'fwd':'back'}" aria-live="polite">${obSlide(id)}</section></div>
