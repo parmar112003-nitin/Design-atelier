@@ -12,20 +12,20 @@ html.protoA{
   --bg:#f5f5f6;--surface:#ffffff;--raise:#ffffff;--sunk:#e9e9ec;--ink:#0a0a0c;--muted:#66666f;--line:#dedee3;--line2:#e9e9ed;
   --acc:#2457f5;--acc-ink:#ffffff;--deep:#e2e8f8;--deep-ink:#0a0a0c;
   --shadow:0 1px 0 rgba(15,31,26,.04),0 14px 30px -22px rgba(15,31,26,.35);
-  --line-strong:#c9c9d2;--hero-line:#d3dcf2;--hero-pat:3%;
+  --line-strong:#c9c9d2;--hero-line:#d3dcf2;--hero-pat:1.6%;--bg-pat:5%;--cd-deep:#16231f;
 }
 html.protoA[data-theme=dark]{
   --bg:#09090c;--surface:#15151b;--raise:#1b1b23;--sunk:#23232d;--ink:#f4f4f7;--muted:#a0a0ae;--line:#32323e;--line2:#272731;
   --acc:#6b8cff;--acc-ink:#05102e;--deep:#1a1a22;--deep-ink:#f4f4f7;
   --shadow:0 1px 0 rgba(255,255,255,.03),0 14px 30px -22px rgba(0,0,0,.7);
-  --line-strong:#3a3a47;--hero-line:transparent;--hero-pat:4%;
+  --line-strong:#3a3a47;--hero-line:transparent;--hero-pat:2%;--bg-pat:6%;--cd-deep:var(--deep);
 }
 @media (prefers-color-scheme:dark){
   html.protoA:not([data-theme=light]){
     --bg:#09090c;--surface:#15151b;--raise:#1b1b23;--sunk:#23232d;--ink:#f4f4f7;--muted:#a0a0ae;--line:#32323e;--line2:#272731;
     --acc:#6b8cff;--acc-ink:#05102e;--deep:#1a1a22;--deep-ink:#f4f4f7;
     --shadow:0 1px 0 rgba(255,255,255,.03),0 14px 30px -22px rgba(0,0,0,.7);
-    --line-strong:#3a3a47;--hero-line:transparent;--hero-pat:4%;
+    --line-strong:#3a3a47;--hero-line:transparent;--hero-pat:2%;--bg-pat:6%;--cd-deep:var(--deep);
   }
 }
 
@@ -189,7 +189,7 @@ html.protoA .t-tc .btn.acc{background:var(--acc);border:0;color:var(--acc-ink)}
 html.protoA .t-tc .cd-tag.ok{background:rgba(15,31,26,.1);color:var(--ink)}
 html.protoA .t-tc .cd-art svg,html.protoA .t-cream .cd-art svg,html.protoA .t-sun .cd-art svg{filter:brightness(0)}
 html.protoA .t-tc .cd-art{opacity:.07}
-html.protoA .t-deep{background:var(--deep)}
+html.protoA .t-deep{background:var(--cd-deep)} /* dark: the original near-black; light: deep green, so its light text stays readable */
 html.protoA .cd-prog i.d,html.protoA .cd-prog i.c{background:var(--acc)}
 html.protoA .cd-prog i.c{box-shadow:0 0 0 2px color-mix(in srgb,var(--acc) 28%,transparent)}
 html.protoA .cd-card h1{font-weight:800}
@@ -203,6 +203,27 @@ html.protoA[data-theme=dark] .t-tc{
   background:color-mix(in srgb,var(--tc) 22%,#121b18)}
 html.protoA[data-theme=dark] .t-tc .cd-art svg,html.protoA[data-theme=dark] .t-cream .cd-art svg,html.protoA[data-theme=dark] .t-sun .cd-art svg{filter:brightness(0) invert(1)}
 html.protoA[data-theme=dark] .t-tc .cd-tag.ok{background:rgba(255,255,255,.14)}
+
+/* lesson card palette: each card a colour of its own; pastel in light (lilac, indigo, mint, peach, topic tint),
+   vivid mid-tones in dark (violet, cobalt, teal, rose, topic colour) so cards stand out on the near-black page */
+html.protoA .cdx .cd-card.t-cream{--ink:#1d1640;--muted:#5d5683;--surface:rgba(255,255,255,.64);--raise:#fff;--sunk:rgba(29,22,64,.07);--line:rgba(29,22,64,.16);--bg:#f3f0ff;--good:#1d7a4b;--good-bg:#dff1e6;--bad:#b53a28;--bad-bg:#fae0da;background:#ece7ff}
+html.protoA .cdx .cd-card.t-mint{--ink:#0c2d22;--muted:#3f6658;--surface:rgba(255,255,255,.64);--raise:#fff;--sunk:rgba(12,45,34,.07);--line:rgba(12,45,34,.16);--bg:#effbf5;--good:#1d7a4b;--good-bg:#dff1e6;--bad:#b53a28;--bad-bg:#fae0da;background:#d8f3e6}
+html.protoA .cdx .cd-card.t-sun{--ink:#3b1c0c;--muted:#7d5440;--surface:rgba(255,255,255,.64);--raise:#fff;--sunk:rgba(59,28,12,.07);--line:rgba(59,28,12,.16);--bg:#fff3ea;--good:#1d7a4b;--good-bg:#dff1e6;--bad:#b53a28;--bad-bg:#fae0da;background:#ffe4cf}
+html.protoA .cdx .cd-card.t-tc{--good:#1d7a4b;--good-bg:#dff1e6;--bad:#b53a28;--bad-bg:#fae0da;background:color-mix(in srgb,var(--tc) 22%,#fff)}
+html.protoA .cdx .cd-card.t-deep{--ink:#f4f2ff;--muted:#c6c3ee;--surface:rgba(255,255,255,.08);--raise:rgba(255,255,255,.12);--sunk:rgba(0,0,0,.22);--line:rgba(255,255,255,.17);--bg:#141a4d;--good:#8be3ae;--good-bg:rgba(139,227,174,.16);--bad:#f5a090;--bad-bg:rgba(245,160,144,.16);background:#2a3591}
+html.protoA .cdx .cd-card.t-deep .btn.acc{background:#fff;border:0;color:#1d2569}
+html.protoA .cdx .cd-card.t-mint .cd-art svg{filter:brightness(0)}
+html.protoA[data-theme=dark] .cdx .cd-card.t-cream{--ink:#ffffff;--muted:rgba(255,255,255,.8);--surface:rgba(255,255,255,.13);--raise:rgba(255,255,255,.2);--sunk:rgba(0,0,0,.18);--line:rgba(255,255,255,.28);--good:#a6f0c4;--good-bg:rgba(10,40,25,.35);--bad:#ffc2b6;--bad-bg:rgba(60,10,5,.35);--bg:#5b44cf;background:#5b44cf}
+html.protoA[data-theme=dark] .cdx .cd-card.t-mint{--ink:#ffffff;--muted:rgba(255,255,255,.8);--surface:rgba(255,255,255,.13);--raise:rgba(255,255,255,.2);--sunk:rgba(0,0,0,.18);--line:rgba(255,255,255,.28);--good:#a6f0c4;--good-bg:rgba(10,40,25,.35);--bad:#ffc2b6;--bad-bg:rgba(60,10,5,.35);--bg:#0d7a67;background:#0d7a67}
+html.protoA[data-theme=dark] .cdx .cd-card.t-sun{--ink:#ffffff;--muted:rgba(255,255,255,.8);--surface:rgba(255,255,255,.13);--raise:rgba(255,255,255,.2);--sunk:rgba(0,0,0,.18);--line:rgba(255,255,255,.28);--good:#a6f0c4;--good-bg:rgba(10,40,25,.35);--bad:#ffc2b6;--bad-bg:rgba(60,10,5,.35);--bg:#a8366e;background:#a8366e}
+html.protoA[data-theme=dark] .cdx .cd-card.t-tc{--ink:#ffffff;--muted:rgba(255,255,255,.8);--surface:rgba(255,255,255,.13);--raise:rgba(255,255,255,.2);--sunk:rgba(0,0,0,.18);--line:rgba(255,255,255,.28);--good:#a6f0c4;--good-bg:rgba(10,40,25,.35);--bad:#ffc2b6;--bad-bg:rgba(60,10,5,.35);background:color-mix(in srgb,var(--tc) 62%,#1a1a22)}
+html.protoA[data-theme=dark] .cdx .cd-card.t-deep{--ink:#ffffff;--muted:rgba(255,255,255,.8);--surface:rgba(255,255,255,.13);--raise:rgba(255,255,255,.2);--sunk:rgba(0,0,0,.18);--line:rgba(255,255,255,.28);--good:#a6f0c4;--good-bg:rgba(10,40,25,.35);--bad:#ffc2b6;--bad-bg:rgba(60,10,5,.35);--bg:#2a49c9;background:#2a49c9}
+html.protoA[data-theme=dark] .cdx .cd-card.t-mint .cd-art svg{filter:brightness(0) invert(1)}
+
+/* lesson card deck background (rule 14): one overall pattern, a design-canvas dot grid, flat and even, no gradient glows.
+   The cards keep their own colourful themes above. Strength per theme in --bg-pat. */
+html.protoA .cdx::before,html.protoA .cdx::after{display:none}
+html.protoA .cdx{background:radial-gradient(circle,color-mix(in srgb,var(--ink) var(--bg-pat),transparent) 1.3px,transparent 1.7px) 0 0/24px 24px,var(--bg)}
 
 .pa-up{margin:clamp(16px,2.2vw,24px) 0}
 .pa-up .pa-sh h3{font-family:var(--disp)}
@@ -401,13 +422,13 @@ html.protoA .ob-btn.ob-ghost:hover{background:rgba(255,255,255,.08)}
 html.protoA .hero.hv{border-radius:26px;padding:clamp(12px,1.2vw,16px);gap:clamp(20px,3vw,44px);grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);
   border:1px solid color-mix(in srgb,var(--deep-ink) 9%,transparent);box-shadow:none;
   background:var(--deep)}
-/* hero pattern: the same concept as the Path cards (rule 14): one design-themed outline drawing, ink at --hero-pat (3% light, 4% dark).
+/* hero pattern: the same concept as the Path cards (rule 14): one design-themed outline drawing, ink at --hero-pat (1.6% light, 2% dark).
    Here a golden-ratio spiral with construction circles, anchored bottom-left and spanning most of the text side. */
 html.protoA .hero.hv{position:relative;isolation:isolate;overflow:hidden}
 html.protoA .hero.hv::before{content:"";display:block;position:absolute;inset:0;z-index:-1;pointer-events:none;
   background:color-mix(in srgb,var(--deep-ink) var(--hero-pat),transparent);
   -webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;-webkit-mask-position:0 100%;mask-position:0 100%;
-  -webkit-mask-size:min(64%,780px) auto;mask-size:min(64%,780px) auto;-webkit-mask-image:url("data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20viewBox=%270%200%20490%20320%27%20fill=%27none%27%20stroke=%27%23000%27%20stroke-width=%271.8%27%20stroke-linecap=%27round%27%20stroke-linejoin=%27round%27%3E%3Crect%20x=%270%27%20y=%2780%27%20width=%27485%27%20height=%27300%27/%3E%3Cpath%20d=%27M300%2080V380M300%20265H485M370%20265V380%27/%3E%3Cpath%20d=%27M0%20380A300%20300%200%200%201%20300%2080M300%2080A185%20185%200%200%201%20485%20265M485%20265A115%20115%200%200%201%20370%20380%27%20stroke-width=%272.6%27/%3E%3Ccircle%20cx=%27150%27%20cy=%27230%27%20r=%27150%27/%3E%3Ccircle%20cx=%27150%27%20cy=%27230%27%20r=%2793%27/%3E%3Ccircle%20cx=%27150%27%20cy=%27230%27%20r=%2757.5%27/%3E%3Cpath%20d=%27M0%2080L300%20380M300%2080L0%20380%27/%3E%3Cpath%20d=%27M0%20230H490M150%200V320%27%20stroke-dasharray=%275%209%27%20stroke-width=%271.3%27/%3E%3Crect%20x=%27-4%27%20y=%2776%27%20width=%278%27%20height=%278%27%20fill=%27%23000%27%20stroke=%27none%27/%3E%3Crect%20x=%27296%27%20y=%2776%27%20width=%278%27%20height=%278%27%20fill=%27%23000%27%20stroke=%27none%27/%3E%3Crect%20x=%27481%27%20y=%2776%27%20width=%278%27%20height=%278%27%20fill=%27%23000%27%20stroke=%27none%27/%3E%3Crect%20x=%27296%27%20y=%27261%27%20width=%278%27%20height=%278%27%20fill=%27%23000%27%20stroke=%27none%27/%3E%3Crect%20x=%27481%27%20y=%27261%27%20width=%278%27%20height=%278%27%20fill=%27%23000%27%20stroke=%27none%27/%3E%3Crect%20x=%27366%27%20y=%27261%27%20width=%278%27%20height=%278%27%20fill=%27%23000%27%20stroke=%27none%27/%3E%3Ccircle%20cx=%27150%27%20cy=%27230%27%20r=%274%27%20fill=%27%23000%27%20stroke=%27none%27/%3E%3C/svg%3E");mask-image:url("data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20viewBox=%270%200%20490%20320%27%20fill=%27none%27%20stroke=%27%23000%27%20stroke-width=%271.8%27%20stroke-linecap=%27round%27%20stroke-linejoin=%27round%27%3E%3Crect%20x=%270%27%20y=%2780%27%20width=%27485%27%20height=%27300%27/%3E%3Cpath%20d=%27M300%2080V380M300%20265H485M370%20265V380%27/%3E%3Cpath%20d=%27M0%20380A300%20300%200%200%201%20300%2080M300%2080A185%20185%200%200%201%20485%20265M485%20265A115%20115%200%200%201%20370%20380%27%20stroke-width=%272.6%27/%3E%3Ccircle%20cx=%27150%27%20cy=%27230%27%20r=%27150%27/%3E%3Ccircle%20cx=%27150%27%20cy=%27230%27%20r=%2793%27/%3E%3Ccircle%20cx=%27150%27%20cy=%27230%27%20r=%2757.5%27/%3E%3Cpath%20d=%27M0%2080L300%20380M300%2080L0%20380%27/%3E%3Cpath%20d=%27M0%20230H490M150%200V320%27%20stroke-dasharray=%275%209%27%20stroke-width=%271.3%27/%3E%3Crect%20x=%27-4%27%20y=%2776%27%20width=%278%27%20height=%278%27%20fill=%27%23000%27%20stroke=%27none%27/%3E%3Crect%20x=%27296%27%20y=%2776%27%20width=%278%27%20height=%278%27%20fill=%27%23000%27%20stroke=%27none%27/%3E%3Crect%20x=%27481%27%20y=%2776%27%20width=%278%27%20height=%278%27%20fill=%27%23000%27%20stroke=%27none%27/%3E%3Crect%20x=%27296%27%20y=%27261%27%20width=%278%27%20height=%278%27%20fill=%27%23000%27%20stroke=%27none%27/%3E%3Crect%20x=%27481%27%20y=%27261%27%20width=%278%27%20height=%278%27%20fill=%27%23000%27%20stroke=%27none%27/%3E%3Crect%20x=%27366%27%20y=%27261%27%20width=%278%27%20height=%278%27%20fill=%27%23000%27%20stroke=%27none%27/%3E%3Ccircle%20cx=%27150%27%20cy=%27230%27%20r=%274%27%20fill=%27%23000%27%20stroke=%27none%27/%3E%3C/svg%3E")}
+  -webkit-mask-size:min(38%,460px) auto;mask-size:min(38%,460px) auto;-webkit-mask-image:url("data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20viewBox=%270%200%20490%20320%27%20fill=%27none%27%20stroke=%27%23000%27%20stroke-width=%271.8%27%20stroke-linecap=%27round%27%20stroke-linejoin=%27round%27%3E%3Crect%20x=%270%27%20y=%2780%27%20width=%27485%27%20height=%27300%27/%3E%3Cpath%20d=%27M300%2080V380M300%20265H485M370%20265V380%27/%3E%3Cpath%20d=%27M0%20380A300%20300%200%200%201%20300%2080M300%2080A185%20185%200%200%201%20485%20265M485%20265A115%20115%200%200%201%20370%20380%27%20stroke-width=%272.6%27/%3E%3Ccircle%20cx=%27150%27%20cy=%27230%27%20r=%27150%27/%3E%3Ccircle%20cx=%27150%27%20cy=%27230%27%20r=%2793%27/%3E%3Ccircle%20cx=%27150%27%20cy=%27230%27%20r=%2757.5%27/%3E%3Cpath%20d=%27M0%2080L300%20380M300%2080L0%20380%27/%3E%3Cpath%20d=%27M0%20230H490M150%200V320%27%20stroke-dasharray=%275%209%27%20stroke-width=%271.3%27/%3E%3Crect%20x=%27-4%27%20y=%2776%27%20width=%278%27%20height=%278%27%20fill=%27%23000%27%20stroke=%27none%27/%3E%3Crect%20x=%27296%27%20y=%2776%27%20width=%278%27%20height=%278%27%20fill=%27%23000%27%20stroke=%27none%27/%3E%3Crect%20x=%27481%27%20y=%2776%27%20width=%278%27%20height=%278%27%20fill=%27%23000%27%20stroke=%27none%27/%3E%3Crect%20x=%27296%27%20y=%27261%27%20width=%278%27%20height=%278%27%20fill=%27%23000%27%20stroke=%27none%27/%3E%3Crect%20x=%27481%27%20y=%27261%27%20width=%278%27%20height=%278%27%20fill=%27%23000%27%20stroke=%27none%27/%3E%3Crect%20x=%27366%27%20y=%27261%27%20width=%278%27%20height=%278%27%20fill=%27%23000%27%20stroke=%27none%27/%3E%3Ccircle%20cx=%27150%27%20cy=%27230%27%20r=%274%27%20fill=%27%23000%27%20stroke=%27none%27/%3E%3C/svg%3E");mask-image:url("data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20viewBox=%270%200%20490%20320%27%20fill=%27none%27%20stroke=%27%23000%27%20stroke-width=%271.8%27%20stroke-linecap=%27round%27%20stroke-linejoin=%27round%27%3E%3Crect%20x=%270%27%20y=%2780%27%20width=%27485%27%20height=%27300%27/%3E%3Cpath%20d=%27M300%2080V380M300%20265H485M370%20265V380%27/%3E%3Cpath%20d=%27M0%20380A300%20300%200%200%201%20300%2080M300%2080A185%20185%200%200%201%20485%20265M485%20265A115%20115%200%200%201%20370%20380%27%20stroke-width=%272.6%27/%3E%3Ccircle%20cx=%27150%27%20cy=%27230%27%20r=%27150%27/%3E%3Ccircle%20cx=%27150%27%20cy=%27230%27%20r=%2793%27/%3E%3Ccircle%20cx=%27150%27%20cy=%27230%27%20r=%2757.5%27/%3E%3Cpath%20d=%27M0%2080L300%20380M300%2080L0%20380%27/%3E%3Cpath%20d=%27M0%20230H490M150%200V320%27%20stroke-dasharray=%275%209%27%20stroke-width=%271.3%27/%3E%3Crect%20x=%27-4%27%20y=%2776%27%20width=%278%27%20height=%278%27%20fill=%27%23000%27%20stroke=%27none%27/%3E%3Crect%20x=%27296%27%20y=%2776%27%20width=%278%27%20height=%278%27%20fill=%27%23000%27%20stroke=%27none%27/%3E%3Crect%20x=%27481%27%20y=%2776%27%20width=%278%27%20height=%278%27%20fill=%27%23000%27%20stroke=%27none%27/%3E%3Crect%20x=%27296%27%20y=%27261%27%20width=%278%27%20height=%278%27%20fill=%27%23000%27%20stroke=%27none%27/%3E%3Crect%20x=%27481%27%20y=%27261%27%20width=%278%27%20height=%278%27%20fill=%27%23000%27%20stroke=%27none%27/%3E%3Crect%20x=%27366%27%20y=%27261%27%20width=%278%27%20height=%278%27%20fill=%27%23000%27%20stroke=%27none%27/%3E%3Ccircle%20cx=%27150%27%20cy=%27230%27%20r=%274%27%20fill=%27%23000%27%20stroke=%27none%27/%3E%3C/svg%3E")}
 html.protoA .hero.hv .hbody{padding:clamp(4px,.8vw,10px) 0 clamp(4px,.8vw,10px) clamp(10px,2vw,28px)}
 html.protoA .hero .eyebrow{display:inline-flex;align-items:center;gap:9px;font-size:11.5px;letter-spacing:.14em;font-weight:600;color:color-mix(in srgb,var(--deep-ink) 58%,transparent)}
 html.protoA .hero .eyebrow .pip{width:6px;height:6px;box-shadow:0 0 0 4px color-mix(in srgb,var(--acc) 22%,transparent)}

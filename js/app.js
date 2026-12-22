@@ -559,7 +559,7 @@ function vSettings(){
   <div class="switch"><div><strong>Welcome tour</strong><div class="muted sm">Replay the short intro to how Atelier works.</div></div><button class="btn sm" id="tour">Replay tour</button></div>
   <div class="switch"><div><strong>Update the app</strong><div class="muted sm">Not seeing the latest version, for example on a home-screen app? This reloads fresh files. Your progress stays.</div></div><button class="btn sm" id="upd">Refresh now</button></div>
   <div class="switch" style="border:0"><div><strong>Reset all progress</strong><div class="muted sm">Erases scores, notes and streak on this device.</div></div><button class="btn sm ghost danger" id="reset">Reset</button></div></div>
-  <p class="muted sm" style="margin-top:20px">Lessons are original write-ups of established design knowledge. Each links to the authoritative sources, which are worth reading in full.</p><p class="muted sm" style="margin-top:8px">App build 123 · ink + blue</p>`;
+  <p class="muted sm" style="margin-top:20px">Lessons are original write-ups of established design knowledge. Each links to the authoritative sources, which are worth reading in full.</p><p class="muted sm" style="margin-top:8px">App build 131 · ink + blue</p>`;
 }
 function afterSettings(){
   $('#upd').onclick=async()=>{toast('Updating…');try{if('serviceWorker' in navigator){const rs=await navigator.serviceWorker.getRegistrations();await Promise.all(rs.map(r=>r.unregister()))}if(window.caches){const ks=await caches.keys();await Promise.all(ks.map(k=>caches.delete(k)))}}catch(e){}setTimeout(()=>location.replace(location.pathname+'?r='+Date.now()+location.hash),500)};
@@ -857,10 +857,21 @@ function realPanel(n){
   const L=CARDS[n];if(!L||!L.real)return '';const r=L.real;
   return `<aside class="panel real"><h3>${icon('star',15)} In real life</h3><span class="rl-h">${esc(r.h)}</span><p>${esc(r.p)}</p>${r.also?`<p class="muted sm">${esc(r.also)}</p>`:''}</aside>`;
 }
+const cdWhyBox=(c,pick,cls='')=>`<div class="cd-why ${pick===c.right?'ok':'no'}${cls}" role="status"><span class="cd-wi">${icon(pick===c.right?'check':'close',16)}</span><p>${pick===c.right?'':'Not this one. '}${cdWhy(c.why)}</p></div>`;
+/* answering a "Your call" card: update it in place (no rebuild), so option colours animate, the explanation fades in
+   and the question glides to its new place instead of jumping */
+function cdPick(card,j){
+  const c=CARDS[CK.n].cards[j],pick=CK.pick[j],cp=card.querySelector('.cd-copy'),y0=cp?cp.getBoundingClientRect().top:0;
+  card.querySelectorAll('.cd-opt').forEach((b,k)=>{b.classList.add(k===c.right?'ok':k===pick?'no':'dim');b.disabled=true});
+  const hint=card.querySelector('.cd-hint');if(hint)hint.outerHTML=cdWhyBox(c,pick,' cd-in');
+  if(cp&&!matchMedia('(prefers-reduced-motion:reduce)').matches){const dy=y0-cp.getBoundingClientRect().top;
+    if(Math.abs(dy)>1){cp.style.transition='none';cp.style.transform=`translateY(${dy}px)`;cp.getBoundingClientRect();
+      cp.style.transition='transform .35s cubic-bezier(.2,.7,.2,1)';cp.style.transform='';cp.addEventListener('transitionend',()=>{cp.style.transition=''},{once:true})}}
+}
 const cdWhy=t=>{const m=/^([ABC])\.\s+(.*)$/.exec(t);return m?`<strong>${m[1]} is right.</strong> ${esc(m[2])}`:esc(t)};
 const cdWrap=t=>esc(t).replace(/\./g,'.<wbr>');
 const cdNum=i=>String(i+1).padStart(2,'0');
-function cdThemes(L){let k=0;return L.cards.map(c=>c.k==='hook'||c.k==='done'?'tc':c.k==='real'?'sun':c.k==='try'?'cream':(k++%2?'deep':'cream'))}
+function cdThemes(L){let k=0;return L.cards.map(c=>c.k==='hook'||c.k==='done'?'tc':c.k==='real'?'sun':c.k==='try'?'deep':['cream','deep','mint'][k++%3])}
 function cdInner(i){
   const n=CK.n,L=CARDS[n],c=L.cards[i],m=meta(n),st=D(n),pick=CK.pick[i],num=`<span class="cd-num" aria-hidden="true">${cdNum(i)}</span>`;
   if(c.k==='hook')return `${num}<div class="cd-art" aria-hidden="true">${art(n,m.track)}</div><div class="cd-top"><span class="cd-tag">Day ${dayNo(n)} · ${esc(TRACKS[m.track].name)}</span></div>
@@ -870,7 +881,7 @@ function cdInner(i){
   if(c.k==='guess'){const done=pick!==undefined;
     return `${num}<div class="cd-top"><span class="cd-eye"><i class="dot"></i>Your call</span></div>
       <div class="cd-opts n${c.opts.length}" role="group" aria-label="Choose one">${c.opts.map((o,j)=>`<button type="button" class="cd-opt ${done?(j===c.right?'ok':(j===pick?'no':'dim')):''}" data-pick="${j}" ${done?'disabled':''} aria-label="Option ${esc(o.t)}${o.text?': '+esc(o.text):''}"><span class="cd-ol">${esc(o.t)}</span>${o.text?`<span class="cd-ot">${cdWrap(o.text)}</span>`:cdMock(o.mock)}</button>`).join('')}</div>
-      <div class="cd-copy"><h1>${esc(c.h)}</h1>${done?`<div class="cd-why ${pick===c.right?'ok':'no'}" role="status"><span class="cd-wi">${icon(pick===c.right?'check':'close',16)}</span><p>${pick===c.right?'':'Not this one. '}${cdWhy(c.why)}</p></div>`:'<p class="lead cd-hint">Tap one.</p>'}</div>`}
+      <div class="cd-copy"><h1>${esc(c.h)}</h1>${done?cdWhyBox(c,pick):'<p class="lead cd-hint">Tap one.</p>'}</div>`}
   if(c.k==='real'){const r=L.real;
     return `${num}<div class="cd-top"><span class="cd-tag">${icon('star',14)} In real life</span></div><div class="cd-vis">${r.v?cdVis(r.v):cdMock(r.mock)}${r.mock==='search'?`<button type="button" class="btn ghost sm" id="cdsq" aria-pressed="false">Squint at it</button>`:''}</div>
       <div class="cd-copy"><h1>${esc(r.h)}</h1><p class="lead">${esc(r.p)}</p>${r.also?`<p class="cd-also">${esc(r.also)}</p>`:''}</div>`}
@@ -927,7 +938,7 @@ function mountCards(n){
     const j=+card.dataset.i;
     if(j!==CK.i){e.preventDefault();cdGo(j);return}
     const pk=e.target.closest('[data-pick]');
-    if(pk){CK.pick[j]=+pk.dataset.pick;card.innerHTML=cdInner(j);return}
+    if(pk){CK.pick[j]=+pk.dataset.pick;cdPick(card,j);return}
     const sq=e.target.closest('#cdsq');
     if(sq){const on=cdEl('cdsrch').classList.toggle('sq');sq.setAttribute('aria-pressed',on);sq.textContent=on?'Look clearly':'Squint at it'}
   });

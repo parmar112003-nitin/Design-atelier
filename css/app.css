@@ -678,10 +678,12 @@ html.still .ob-r{animation:none;opacity:1;transform:none}html.still .ob-days i{a
 .cd-track{position:absolute;inset:0;display:flex;align-items:center;gap:clamp(12px,2.4vw,28px);padding:10px 0 18px;transform:translate3d(calc(var(--tx,0px) + var(--dx,0px)),0,0);transition:transform .6s cubic-bezier(.22,.8,.24,1);will-change:transform}
 .cd-stage{cursor:pointer}
 .cd-track.drag{transition:none}
-.cd-card{--s:.9;--o:.5;position:relative;flex:none;width:var(--cw);height:min(100%,680px);border-radius:32px;padding:clamp(20px,3vw,30px);display:flex;flex-direction:column;gap:14px;overflow:hidden auto;scrollbar-width:none;color:var(--ink);transform:scale(var(--s));opacity:var(--o);transition:transform .6s cubic-bezier(.22,.8,.24,1),opacity .45s,box-shadow .45s;box-shadow:0 10px 30px -18px rgba(0,0,0,.5);cursor:pointer}
+.cd-card{--s:.9;--o:.5;position:relative;flex:none;width:var(--cw);height:min(100%,680px);border-radius:32px;padding:clamp(20px,3vw,30px);display:flex;flex-direction:column;gap:14px;overflow:hidden auto;scrollbar-width:none;color:var(--ink);transform:scale(var(--s));opacity:var(--o);transition:transform .6s cubic-bezier(.22,.8,.24,1),opacity .45s;box-shadow:0 10px 30px -18px rgba(0,0,0,.5);cursor:pointer}
 .cd-card::-webkit-scrollbar{display:none}
 .cd-card.act{--s:1;--o:1;cursor:auto;box-shadow:0 40px 80px -36px rgba(0,0,0,.7),0 0 0 1px rgba(255,255,255,.06) inset}
 .cd-card.near{--s:.9;--o:.55}.cd-card.far{--s:.8;--o:.18}
+/* smooth slides: the moving cards get their own GPU layer, so a slide is pure compositing (no repaint per frame) */
+.cd-card.act,.cd-card.near{will-change:transform,opacity}
 .cd-track.drag .cd-card{transition:none}
 /* card themes: each sets the same variables the rest of the app uses, so inner pieces adapt */
 .t-cream{--ink:#17160f;--muted:#5d594d;--surface:#fffdf8;--raise:#fff;--sunk:#ece6d8;--line:#d6cfbb;--bg:#f6f1e7;--good:#1d7a4b;--good-bg:#dff1e6;--bad:#b53a28;--bad-bg:#fae0da;background:#f6f1e7}
@@ -734,7 +736,7 @@ html.still .ob-r{animation:none;opacity:1;transform:none}html.still .ob-days i{a
 .v-pair figcaption{font-size:14px;font-weight:700;color:var(--muted)}
 /* guess */
 .cd-opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:auto 0}
-.cd-opt{position:relative;display:flex;flex-direction:column;gap:10px;text-align:left;padding:12px;border-radius:20px;border:2px solid var(--line);background:var(--surface);cursor:pointer;min-height:44px;transition:border-color .15s,transform .15s,opacity .2s}
+.cd-opt{position:relative;display:flex;flex-direction:column;gap:10px;text-align:left;padding:12px;border-radius:20px;border:2px solid var(--line);background:var(--surface);cursor:pointer;min-height:44px;transition:border-color .2s,background-color .2s,transform .15s,opacity .2s}
 .cd-opt:not([disabled]):hover{border-color:var(--ink);transform:translateY(-2px)}
 .cd-opt[disabled]{cursor:default;color:inherit}
 .cd-opt.ok{border-color:var(--good);background:var(--good-bg)}
@@ -747,6 +749,7 @@ html.still .ob-r{animation:none;opacity:1;transform:none}html.still .ob-days i{a
 .cd-why.ok{background:var(--good-bg);color:var(--good)}.cd-why.no{background:var(--bad-bg);color:var(--bad)}
 .cd-wi{flex:none;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;background:currentColor}
 .cd-wi svg{color:var(--bg)}
+@media (prefers-reduced-motion:no-preference){.cd-why.cd-in{animation:rise .35s cubic-bezier(.2,.7,.2,1) both}}
 /* mocks */
 .mk{display:block}
 .mk.plans{display:flex;gap:6px;align-items:flex-end;min-height:128px}
@@ -882,7 +885,7 @@ html.still .ob-r{animation:none;opacity:1;transform:none}html.still .ob-days i{a
 /* lesson rows: small cards with a number badge, title, track and minutes, and a clear state on the right */
 .wlist{grid-area:list;list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px;min-width:0;align-self:center}
 /* laptop: the lessons sit on the same centre line as the picture, not centred against picture + title */
-@media (min-width:1000px){.wlist{transform:translateY(calc(var(--wfoot,0px)/-2))}}
+@media (min-width:1000px){.wcard:not(.wtoday) .wlist{transform:translateY(calc(var(--wfoot,0px)/-2))}} /* Path cards only: the Today card's list sits under its title, not beside a picture */
 .wlist li{display:flex}
 .wrow{flex:1;display:flex;align-items:center;gap:14px;padding:8px 12px 8px 10px;border-radius:16px;background:var(--wc-row);border:1px solid var(--wc-rowline);box-shadow:var(--wc-rowshadow);color:var(--ink);text-decoration:none;min-height:54px;min-width:0;transition:transform .15s,border-color .15s,background .15s}
 .wrow:hover{transform:translateY(-2px);border-color:var(--tc)}
