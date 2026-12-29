@@ -42,10 +42,20 @@
   --ib-border-strong:#a9a9b3;              /* hovered control borders */
   --ib-border-locked:#c9c9d2;               /* dashed locked rows */
   --ib-pattern:1.6%;                          /* hero corner-motif strength (dark needs a little more, rule 14) */
+  --ib-hero-art:var(--ib-panel-indigo);     /* hero picture panel: deep in both modes, any --ib-panel-* works */
   --ib-primary:var(--ib-blue-500);
   --ib-on-primary:#ffffff;
   --ib-success:var(--ib-green-500);  --ib-warning:var(--ib-amber-500);  --ib-danger:var(--ib-red-500);
   --ib-dock:rgba(20,20,23,.92); --ib-dock-pill:rgba(255,255,255,.15); --ib-dock-ink:#ffffff;
+  /* hues: topics, charts and pictures. One colour, two shades: light mode is deep enough for text on white, dark mode is lifted. */
+  --ib-hue-coral:#c8411f; --ib-hue-amber:#a85a08; --ib-hue-gold:#8a6200; --ib-hue-lime:#56790f; --ib-hue-green:#147a5a; --ib-hue-cyan:#0b7896; --ib-hue-blue:#2f5fe0; --ib-hue-violet:#6f49cf; --ib-hue-pink:#c7347a; --ib-hue-clay:#7f5a40;
+  --ib-art-coral:#f4704a; --ib-art-amber:#f09a35; --ib-art-gold:#f4bd3f; --ib-art-lime:#86b833; --ib-art-green:#27a880; --ib-art-cyan:#22aecb; --ib-art-blue:#5c88ff; --ib-art-violet:#9b7df2; --ib-art-pink:#ee5c9c; --ib-art-clay:#b28460;
+  --ib-panel-indigo:#2b3180; --ib-panel-violet:#3a2a7e; --ib-panel-teal:#0f5061; --ib-panel-navy:#1f3a7a; --ib-panel-plum:#4a2266; --ib-panel-forest:#14504a; --ib-on-hue:#ffffff;
+  --ib-dot:#6e6e76;   /* carousel dots on the sunk pill */
+  --ib-arch-base:#09090c;   /* launch and onboarding screens: dark in both modes */
+  --ib-on-panel:#ffffff; --ib-on-panel-2:rgba(255,255,255,.88); --ib-on-panel-ink:#0a0a0c;   /* text, quieter text and button label on a deep --ib-panel-*: the same in both modes */
+  --ib-card-hover-line:var(--ib-primary);   /* card hover: only the border changes, to 2px primary */
+  --ib-box-line:transparent; --ib-box-shadow:0 1px 2px rgba(18,20,45,.05),0 10px 28px -8px rgba(18,20,45,.14);   /* containers: shadow, no border */
   --ib-e1:0 1px 0 rgba(15,15,30,.04),0 14px 30px -22px rgba(15,15,30,.35);
   --ib-e2:0 2px 4px rgba(15,15,30,.05),0 22px 44px -22px rgba(15,15,30,.4);
   --ib-e3:0 30px 80px -24px rgba(10,10,25,.5);
@@ -54,10 +64,15 @@
   color-scheme:dark;
   --ib-bg:var(--ib-neutral-950); --ib-surface:var(--ib-neutral-900); --ib-raised:var(--ib-neutral-800); --ib-sunk:#23232d;
   --ib-text:#f4f4f7; --ib-text-2:#a0a0ae; --ib-text-3:#6c6c7a;
-  --ib-border:var(--ib-neutral-700); --ib-border-soft:#272731; --ib-border-strong:#5b5b6b; --ib-border-locked:#3a3a47; --ib-pattern:2%;
+  --ib-border:var(--ib-neutral-700); --ib-border-soft:#272731; --ib-border-strong:#5b5b6b; --ib-border-locked:#3a3a47; --ib-pattern:2%; --ib-hero-art:var(--ib-panel-indigo);
   --ib-primary:var(--ib-blue-400); --ib-on-primary:#05102e;
   --ib-success:var(--ib-green-400); --ib-warning:var(--ib-amber-400); --ib-danger:var(--ib-red-400);
   --ib-dock:rgba(20,20,23,.92); --ib-dock-pill:rgba(255,255,255,.15);
+  --ib-hue-coral:#ff8c6e; --ib-hue-amber:#ffb566; --ib-hue-gold:#f5cc66; --ib-hue-lime:#b0d567; --ib-hue-green:#52cfa2; --ib-hue-cyan:#56cbe6; --ib-hue-blue:#86a6ff; --ib-hue-violet:#b39bff; --ib-hue-pink:#ff8dbb; --ib-hue-clay:#d3ab8b;
+  --ib-art-coral:#ff8c6e; --ib-art-amber:#ffb566; --ib-art-gold:#f5cc66; --ib-art-lime:#b0d567; --ib-art-green:#52cfa2; --ib-art-cyan:#56cbe6; --ib-art-blue:#86a6ff; --ib-art-violet:#b39bff; --ib-art-pink:#ff8dbb; --ib-art-clay:#d3ab8b;
+  --ib-panel-indigo:#262b66; --ib-panel-violet:#2f2662; --ib-panel-teal:#12414f; --ib-panel-navy:#1d315f; --ib-panel-plum:#3c2353; --ib-panel-forest:#15423d; --ib-on-hue:#0b0b12;
+  --ib-card-hover-line:var(--ib-primary); --ib-dot:#7d7d8a;
+  --ib-box-line:var(--ib-border); --ib-box-shadow:var(--ib-e1);
   --ib-e1:0 1px 0 rgba(255,255,255,.03),0 14px 30px -22px rgba(0,0,0,.7);
   --ib-e2:0 2px 4px rgba(0,0,0,.3),0 22px 44px -22px rgba(0,0,0,.8);
   --ib-e3:0 30px 80px -24px rgba(0,0,0,.9);
@@ -67,10 +82,15 @@
     color-scheme:dark;
     --ib-bg:var(--ib-neutral-950); --ib-surface:var(--ib-neutral-900); --ib-raised:var(--ib-neutral-800); --ib-sunk:#23232d;
     --ib-text:#f4f4f7; --ib-text-2:#a0a0ae; --ib-text-3:#6c6c7a;
-    --ib-border:var(--ib-neutral-700); --ib-border-soft:#272731; --ib-border-strong:#5b5b6b; --ib-border-locked:#3a3a47; --ib-pattern:2%;
+    --ib-border:var(--ib-neutral-700); --ib-border-soft:#272731; --ib-border-strong:#5b5b6b; --ib-border-locked:#3a3a47; --ib-pattern:2%; --ib-hero-art:var(--ib-panel-indigo);
     --ib-primary:var(--ib-blue-400); --ib-on-primary:#05102e;
     --ib-success:var(--ib-green-400); --ib-warning:var(--ib-amber-400); --ib-danger:var(--ib-red-400);
-    --ib-e1:0 1px 0 rgba(255,255,255,.03),0 14px 30px -22px rgba(0,0,0,.7);
+    --ib-hue-coral:#ff8c6e; --ib-hue-amber:#ffb566; --ib-hue-gold:#f5cc66; --ib-hue-lime:#b0d567; --ib-hue-green:#52cfa2; --ib-hue-cyan:#56cbe6; --ib-hue-blue:#86a6ff; --ib-hue-violet:#b39bff; --ib-hue-pink:#ff8dbb; --ib-hue-clay:#d3ab8b;
+  --ib-art-coral:#ff8c6e; --ib-art-amber:#ffb566; --ib-art-gold:#f5cc66; --ib-art-lime:#b0d567; --ib-art-green:#52cfa2; --ib-art-cyan:#56cbe6; --ib-art-blue:#86a6ff; --ib-art-violet:#b39bff; --ib-art-pink:#ff8dbb; --ib-art-clay:#d3ab8b;
+  --ib-panel-indigo:#262b66; --ib-panel-violet:#2f2662; --ib-panel-teal:#12414f; --ib-panel-navy:#1d315f; --ib-panel-plum:#3c2353; --ib-panel-forest:#15423d; --ib-on-hue:#0b0b12;
+  --ib-card-hover-line:var(--ib-primary); --ib-dot:#7d7d8a;
+  --ib-box-line:var(--ib-border); --ib-box-shadow:var(--ib-e1);
+  --ib-e1:0 1px 0 rgba(255,255,255,.03),0 14px 30px -22px rgba(0,0,0,.7);
     --ib-e2:0 2px 4px rgba(0,0,0,.3),0 22px 44px -22px rgba(0,0,0,.8);
     --ib-e3:0 30px 80px -24px rgba(0,0,0,.9);
   }

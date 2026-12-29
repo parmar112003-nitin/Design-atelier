@@ -9,6 +9,15 @@
 - **Max widths:** reading text at most about 65 characters (`max-width: 65ch`). Page content at most about 1240px.
 - **Use flex and grid with `gap`**, not margins on every child. Add `min-width: 0` to children that must shrink.
 - **Cards:** same padding, radius and border on every card in a set. One elevation style per role.
+- **Container or card:** a container is a big box that holds a section (Today's journey box, progress box, week card, settings, sidebar). A card is one item in a set (lesson tile, list row, answer).
+
+  | | Light | Dark |
+  |---|---|---|
+  | Container | shadow, no border | border |
+  | Card | border, no shadow | border |
+
+  Containers use `--box-line` and `--box-shadow`; cards use `--line`. Broken if a light-mode box has both, or neither.
+- **Card hover:** only the border changes, to 2px in the primary colour (`--card-hov-line`), drawn inside the edge so nothing moves. On a coloured lesson slide it uses the slide's own text colour, because blue clashes there. No shadow, no lift, no fill change. Never shows on touch.
 - **Fixed bars** (tab bar, headers) must not cover content. Reserve their height with padding on the scroll area.
 - **Hierarchy through layout:** one primary action per screen, visually the strongest. Secondary actions are quieter.
 
