@@ -9,7 +9,7 @@ A pattern is texture, not content. The agreed approach, for every card that has 
 - **Where:**
   - Path cards: bottom-right, a different motif per week (`.wp0` to `.wp4` on `.wcard::before`).
   - Lesson card deck: the cards carry colour, not patterns (vivid mid-tones in dark mode so they stand out on the near-black page). The page behind them has one overall pattern: a flat design-canvas dot grid (24px, ink at `--bg-pat`, 5% light / 6% dark, barely there). No gradient glows.
-  - Today: no pattern. The news slides carry deep colour and pictures, and the journey box stays plain.
+  - Today: no pattern. The news slides and phone story tiles carry deep colour and pictures, and the journey box stays plain.
   - Hero (kept in the design system and in `?proto=0`): a small, quiet drawing: a golden-ratio spiral with construction circles anchored bottom-left, about 38% of the card width (it was 64% and 3-4%, and read as too much) (`.hero.hv::before`); the art covers the right.
   - Logo screen and onboarding: not a pattern but a scene. The logo's arch, nested four times, in solid deep `--panel-*` tones (`.ob-bg`): centred behind the logo, then moved aside with a new hue per step. Cards on it are solid so no edge shows through.
 - **How:** an SVG used as a CSS mask, so the colour comes from the token and flips with the theme.

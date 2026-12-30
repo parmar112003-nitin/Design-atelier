@@ -2,31 +2,32 @@
    - title: under 8 words. text: one short sentence, only what the source says. url: the original article (https).
    - date: YYYY-MM-DD. The app works out "Today", "Yesterday", This week (7 days) and This month (8 to 31 days) from it.
      No date? Use label (such as 'Coming up') and until (the story hides after that day).
+   - short: one word, up to 8 letters, shown under the story tile on phones. Needed on every story with a top.
    - top: place in the "All" list. trend: place in "Trends". Each list shows 6 at most.
    - Picture: photo for real events, places and things, otherwise a drawing with the same id in data/news-art.js. With neither, the card is plain colour.
      Photos live in img/news/ (1280px wide) and must be free to use; the credit is shown on the card and at the foot of Today.
    - panel and hues: names from css/app.css (rule 13). After a change, bump the cache name in sw.js and run node data/validate-news.js. */
 window.DW_NEWS=[
- {id:'miami',topic:'Event',title:'What stood out at Design Miami 2026',
+ {id:'miami',short:'Miami',topic:'Event',title:'What stood out at Design Miami 2026',
   text:'More than 75 exhibitors in Miami Beach, under one theme: Unveiling.',
   source:'Interior Design',date:'2026-12-07',url:'https://interiordesign.net/designwire/highlights-from-design-miami-2026/',
   panel:'plum',hues:['pink','amber','cyan'],top:2,
   photo:{src:'miami.jpg',alt:'Visitors walking between furniture stands at Design Miami',pos:'62% 50%',by:'Farrisbukhari',year:'2015',name:'Design Miami 2015',page:'https://commons.wikimedia.org/wiki/File:Design_Miami_2015.jpg',lic:'CC BY-SA 4.0',licUrl:'https://creativecommons.org/licenses/by-sa/4.0'}},
- {id:'milan',topic:'Event',title:'Milan’s big design fair returns in April',
+ {id:'milan',short:'Milan',topic:'Event',title:'Milan’s big design fair returns in April',
   text:'Salone del Mobile runs from 13 to 18 April 2027.',
   source:'Salone del Mobile',label:'Coming up',until:'2027-04-18',url:'https://www.salonemilano.it/en',
   panel:'violet',hues:['pink','amber','cyan'],top:5,trend:3,
   photo:{src:'milan.jpg',alt:'A row of chairs in bright colours on a white stand',pos:'60% 60%',by:'Lord Brummel',year:'2009',name:'Il salone è mobile, color chairs',page:'https://commons.wikimedia.org/wiki/File:Il_salone_%C3%A8_mobile_color_chairs.jpg',lic:'CC BY 2.0',licUrl:'https://creativecommons.org/licenses/by/2.0'}},
- {id:'a11y',topic:'Accessibility',title:'Accessibility tests miss different things',
+ {id:'a11y',short:'Testing',topic:'Accessibility',title:'Accessibility tests miss different things',
   text:'One tester compares checking by hand with automated tools. Using both finds more.',
   source:'Smashing Magazine',date:'2026-12-29',url:'https://www.smashingmagazine.com/2026/12/manual-vs-automated-accessibility-testing/',
   panel:'indigo',hues:['cyan','coral','gold'],top:1},
- {id:'aqua',topic:'Colour',title:'Aqua Splash is the colour of 2027',
+ {id:'aqua',short:'Aqua',topic:'Colour',title:'Aqua Splash is the colour of 2027',
   text:'Pantone picks a blue-green, tied to a water charity partnership.',
   source:'Creative Boom',date:'2026-12-01',url:'https://www.creativeboom.com/news/pantones-colour-of-the-year-for-2027/',
   panel:'teal',hues:['cyan','green','gold'],top:3,trend:2,
   photo:{src:'aqua.jpg',alt:'Pale blue-green sea between two cliffs',pos:'50% 100%',by:'Monika Majkowska',name:'Beach between cliffs',page:'https://commons.wikimedia.org/wiki/File:AcquaBeach@cliffs(byMonikaMajkowska).JPG',lic:'CC0',licUrl:'https://creativecommons.org/publicdomain/zero/1.0/'}},
- {id:'trends',topic:'UI trends',title:'The UI trends that stay in 2027',
+ {id:'trends',short:'Trends',topic:'UI trends',title:'The UI trends that stay in 2027',
   text:'Agents that ask first, glass on navigation only, and layouts for every window size.',
   source:'Setproduct',date:'2026-12-24',url:'https://www.setproduct.com/blog/ui-design-trends',
   panel:'plum',hues:['pink','violet','amber'],top:4,trend:1},
@@ -38,7 +39,7 @@ window.DW_NEWS=[
   text:'Brands are turning back to human creativity.',
   source:'Creative Bloq',date:'2026-12-27',url:'https://www.creativebloq.com/news/2026-was-the-year-ai-finally-became-a-pr-disaster-for-brands',
   panel:'violet',hues:['gold','pink','coral']},
- {id:'slack',topic:'Tools',title:'Figma’s agent now works inside Slack',
+ {id:'slack',short:'Figma',topic:'Tools',title:'Figma’s agent now works inside Slack',
   text:'Mention @Figma in a thread to apply feedback or make a prototype.',
   source:'Figma',date:'2026-12-16',url:'https://www.figma.com/release-notes/',
   panel:'forest',hues:['coral','violet','gold'],top:6},

@@ -5,7 +5,7 @@ if(/[?&]demo\b/.test(location.search))try{Object.defineProperty(window,'localSto
 if(/[?&]still\b/.test(location.search))document.documentElement.classList.add('still');
 const PROTO=(/[?&]proto=(\w+)/.exec(location.search)||[])[1]||'a'; /* design A is the live design; ?proto=0 shows the previous one */
 try{if(localStorage.getItem('atelier.rail'))document.documentElement.classList.add('rail')}catch(e){}
-if(PROTO==='a'){document.documentElement.classList.add('protoA');[['link','stylesheet','css/proto-a.css?v=150']].forEach(([t,r,h])=>{const l=document.createElement(t);l.rel=r;l.href=h;document.head.appendChild(l)})}
+if(PROTO==='a'){document.documentElement.classList.add('protoA');[['link','stylesheet','css/proto-a.css?v=151']].forEach(([t,r,h])=>{const l=document.createElement(t);l.rel=r;l.href=h;document.head.appendChild(l)})}
 const CUR=window.DW_CURRICULUM, WEEKS=window.DW_WEEKS, TRACKS=window.DW_TRACKS, EX=window.DW_EXTRAS||{}, IL=window.DW_ILLUS||{};
 const TC={visual:'coral',cognition:'blue',research:'gold',interaction:'green',systems:'violet',access:'pink',ai:'cyan',service:'lime',product:'amber',theory:'clay'}; /* topic -> hue; the light and dark shades live in css/app.css */
 const CONTENT={};(window.DW_DAYS||[]).forEach(d=>{d.minutes=Math.max(6,Math.round(d.body.split(/\s+/).length/170)+3);d.extras=EX[d.day]||null;d.illus=(IL[d.day]||[]).map(x=>({...x,type:'illus'}));CONTENT[d.day]=d});
@@ -270,7 +270,7 @@ function nwSets(){
   Object.keys(o).forEach(k=>{o[k]=o[k].slice(0,6);if(k!=='All'&&o[k].length<2)delete o[k]});return o;
 }
 const nwArt=id=>{const A=(window.DW_NEWSART||{})[id];return A?`<svg viewBox="0 0 400 300" preserveAspectRatio="xMidYMid meet" aria-hidden="true">${A()}</svg>`:''};
-const nwSlide=s=>`<a class="nw-s" draggable="false" href="${esc(s.url)}" target="_blank" rel="noopener" style="${artVars({a:s.hues[0],b:s.hues[1],c:s.hues[2],p:s.panel})}">${s.photo
+const nwSlide=s=>`<a class="nw-s" draggable="false" href="${esc(s.url)}" target="_blank" rel="noopener" style="${nwVars(s)}">${s.photo
   ?`<div class="nw-art nw-ph"><img draggable="false" data-id="${esc(s.id)}" src="img/news/${esc(s.photo.src)}" alt="${esc(s.photo.alt)}" style="object-position:${esc(s.photo.pos||'50% 50%')}"><small>Photo: ${esc(s.photo.by)}${s.photo.year?', '+esc(s.photo.year):''}</small></div>`
   :`<div class="nw-art">${nwArt(s.id)}</div>`}<div class="nw-t"><span class="nw-k">${esc(s.topic)}</span><h2>${esc(s.title)}</h2><p>${esc(s.text)}</p><span class="nw-src"><b class="nw-read">Read story ${icon('ext',16)}</b>${esc(s.source)} · ${esc(nwWhen(s))}</span></div></a>`;
 function vToday(){
@@ -280,6 +280,7 @@ function vToday(){
   const list=sets[NW.f],date=new Date().toLocaleDateString(undefined,{weekday:'long',month:'long',day:'numeric'});
   const news=list.length?`<section class="nw" aria-label="Design news">
    <svg class="nw-defs" width="0" height="0" aria-hidden="true"><clipPath id="nwPool"><circle cx="200" cy="150" r="132"/></clipPath><filter id="nwSh" x="-20%" y="-20%" width="140%" height="150%"><feDropShadow dx="0" dy="7" stdDeviation="7" flood-color="#000" flood-opacity=".22"/></filter></svg>
+   <div class="nt" id="nt" role="group" aria-label="Stories">${sets.All.map(ntTile).join('')}</div>
    <div class="nw-track" id="nwTrack">${list.map(nwSlide).join('')}</div>
    <div class="nw-ctl" id="nwCtl"><div class="nw-dots" id="nwDots" role="group" aria-label="Stories">${nwDots(list)}</div><button type="button" class="nw-play" id="nwPlay"></button><span class="nw-pos" id="nwPos"></span></div></section>`:'';
   const seg=list.length&&Object.keys(sets).length>1?`<div class="nw-seg" id="nwSeg" role="group" aria-label="Choose stories">${Object.keys(sets).map(k=>`<button type="button" aria-pressed="${k===NW.f}">${k}</button>`).join('')}</div>`:'';
@@ -316,15 +317,51 @@ document.addEventListener('visibilitychange',()=>nwHold('tab',document.hidden));
 /* the browser does the scrolling; this only fades the text, slows the picture a little and keeps the dots in step */
 /* a leaving card: the text holds its place (sticky, in the CSS) and fades fast, so it never runs into the edge */
 function nwPaint(force){
-  NW.raf=0;const t=$('#nwTrack');if(!t)return;const n=t.children.length,p=t.scrollLeft/nwStep(t),end=n>1&&t.scrollLeft>2&&t.scrollLeft>=t.scrollWidth-t.clientWidth-2,i=end?n-1:Math.max(0,Math.min(n-1,Math.round(p)));
+  NW.raf=0;const t=$('#nwTrack');if(!t||!t.clientWidth)return;const n=t.children.length,p=t.scrollLeft/nwStep(t),end=n>1&&t.scrollLeft>2&&t.scrollLeft>=t.scrollWidth-t.clientWidth-2,i=end?n-1:Math.max(0,Math.min(n-1,Math.round(p)));
   if(!nwCalm())[...t.children].forEach((e,k)=>{const o=end&&k===n-1?0:Math.max(-1,Math.min(1,k-p));e.style.setProperty('--o',Math.max(0,1-Math.abs(o)*(o<0?3.5:1.5)).toFixed(3));e.style.setProperty('--tx',Math.max(0,o*70).toFixed(1)+'px');e.style.setProperty('--ax',(o*-110).toFixed(1)+'px')});
   if(i===NW.at&&force!==true)return;if(NW.touch&&i!==NW.at)nwStop();NW.at=i;
   [...$('#nwDots').children].forEach((b,k)=>k===i?b.setAttribute('aria-current','true'):b.removeAttribute('aria-current'));
   $('#nwPos').textContent=`Story ${i+1} of ${n}`;
 }
 const nwGo=i=>{const t=$('#nwTrack');if(t)t.scrollTo({left:Math.max(0,Math.min(t.children.length-1,i))*nwStep(t),behavior:nwCalm()?'auto':'smooth'})};
-function nwBindPhotos(t){t.querySelectorAll('.nw-ph img').forEach(g=>{const f=()=>{const p=g.parentNode;if(p){p.className='nw-art';p.innerHTML=nwArt(g.dataset.id)}};g.onerror=f;if(g.complete&&!g.naturalWidth)f()})}
+function nwBindPhotos(t){t.querySelectorAll('.nw-ph img,.nw-pic img').forEach(g=>{const f=()=>{const p=g.parentNode;if(p){p.className='nw-art';p.innerHTML=nwArt(g.dataset.id)}};g.onerror=f;if(g.complete&&!g.naturalWidth)f()})}
+/* phones: the stories are a row of small tiles, and a tap opens them full screen (nvOpen). Which one shows, tiles or carousel, is decided by width in the CSS */
+const NSEEN='atelier.news.seen';
+const nwSeen=()=>{try{return JSON.parse(localStorage.getItem(NSEEN))||[]}catch(e){return []}};
+const nwMark=id=>{const s=nwSeen(),now=(window.DW_NEWS||[]).map(x=>x.id);if(!s.includes(id))try{localStorage.setItem(NSEEN,JSON.stringify([...s.filter(x=>now.includes(x)),id]))}catch(e){}};
+const nwVars=s=>artVars({a:s.hues[0],b:s.hues[1],c:s.hues[2],p:s.panel});
+const nwPic=(s,big)=>`<span class="nw-pic${s.photo?'':' draw'}"><span class="nw-art">${s.photo?`<img draggable="false" data-id="${esc(s.id)}" src="img/news/${esc(s.photo.src)}" alt="${big?esc(s.photo.alt):''}" style="object-position:${esc(s.photo.pos||'50% 50%')}">`:big?nwArt(s.id):nwArt(s.id).replace('xMidYMid meet','xMidYMid slice')}</span></span>`;
+const ntTile=s=>`<button type="button" class="${nwSeen().includes(s.id)?'seen':''}" style="${nwVars(s)}" aria-label="${esc(s.title)}"><span class="rim">${nwPic(s)}</span><span class="nm">${esc(s.short||s.topic)}</span></button>`;
+/* full-screen stories: each bar fills in CSS (nvBar), then the next story shows; after the last one it closes. Tap right or left, swipe, arrow keys; swipe down, Escape, the close button or Back to leave */
+function nvOpen(L,i,row){
+  const v=document.createElement('div'),holds=new Set(),rest=[...document.body.children].filter(e=>!e.inert);let press=0,x=0,y=0,down=false,swiped=false;
+  v.className='nv'+(nwCalm()?' calm':'');v.setAttribute('role','dialog');v.setAttribute('aria-modal','true');v.setAttribute('aria-label','Design news');
+  const hold=(k,on)=>{on?holds.add(k):holds.delete(k);v.classList.toggle('hold',holds.size>0)};
+  const vis=()=>hold('tab',document.hidden),fit=()=>{if(!row.offsetParent)close()};
+  const shut=()=>{document.removeEventListener('keydown',key,true);document.removeEventListener('visibilitychange',vis);removeEventListener('popstate',shut);removeEventListener('resize',fit);rest.forEach(e=>{e.inert=false});v.remove();const b=row.children[i];if(b&&b.isConnected){b.scrollIntoView({block:'nearest',inline:'nearest'});b.focus({preventScroll:true})}};
+  const close=()=>{if(!v.isConnected)return;shut();if(history.state&&history.state.nv)history.back()};
+  const go=n=>{if(n>=L.length)return close();i=Math.max(0,n);draw()};
+  const key=e=>{const d={ArrowRight:1,ArrowLeft:-1}[e.key];if(e.key==='Escape')close();else if(d)go(i+d);else return;e.preventDefault();e.stopPropagation()};
+  const pp=()=>{const b=v.querySelector('.nv-pp'),p=holds.has('user');b.innerHTML=`<svg viewBox="0 0 24 24" aria-hidden="true">${NWI[p?'play':'pause']}</svg>`;b.setAttribute('aria-label',p?'Play stories':'Pause stories')};
+  function draw(){
+    const s=L[i],f=document.activeElement,keep=v.contains(f)&&f.classList[0];nwMark(s.id);row.children[i].classList.add('seen');v.style.cssText=nwVars(s);
+    v.innerHTML=`${nwPic(s,1)}<div class="nv-top"><div class="nv-bars" aria-hidden="true">${L.map((_,k)=>`<i class="${k<i?'was':k===i?'now':''}"><b></b></i>`).join('')}</div><div class="nv-row"><span>${esc(s.topic)}</span><button type="button" class="nv-pp"></button><button type="button" class="nv-x" aria-label="Close stories">${icon('close',20)}</button></div></div>
+      <div class="nv-z"><button type="button" class="nv-b" tabindex="-1" aria-label="Previous story"></button><button type="button" class="nv-n" tabindex="-1" aria-label="Next story"></button></div>
+      <div class="nv-t"><h2>${esc(s.title)}</h2><p>${esc(s.text)}</p><a class="nv-a" href="${esc(s.url)}" target="_blank" rel="noopener">Read story ${icon('ext',18)}</a><small><span>${esc(s.source)} · ${esc(nwWhen(s))}</span>${s.photo?`<span>Photo: ${esc(s.photo.by)}${s.photo.year?', '+esc(s.photo.year):''}</span>`:''}</small></div>`;
+    nwBindPhotos(v);pp();v.querySelector('.nv-x').onclick=close;v.querySelector('.nv-pp').onclick=()=>{hold('user',!holds.has('user'));pp()};v.querySelector('.nv-a').onclick=()=>{hold('user',true);pp()};
+    const tap=d=>()=>{if(Date.now()-press<350)go(i+d)};v.querySelector('.nv-b').onclick=tap(-1);v.querySelector('.nv-n').onclick=tap(1);
+    v.querySelector('.now b').addEventListener('animationend',()=>go(i+1));
+    (keep&&v.querySelector('.'+keep)||v.querySelector('.nv-x')).focus({preventScroll:true});
+  }
+  v.addEventListener('pointerdown',e=>{x=e.clientX;y=e.clientY;down=true;press=Date.now();hold('press',true);});
+  const up=e=>{if(!down)return;down=false;hold('press',false);if(e.type!=='pointerup')return;const dx=e.clientX-x,dy=e.clientY-y,side=Math.abs(dx)>40&&Math.abs(dx)>Math.abs(dy);if(!side&&dy<=80)return;swiped=true;setTimeout(()=>{swiped=false},60);side?go(i+(dx<0?1:-1)):close()};
+  v.addEventListener('pointerup',up);v.addEventListener('pointercancel',up);v.addEventListener('pointerleave',up);
+  v.addEventListener('click',e=>{if(swiped){e.preventDefault();e.stopPropagation()}},true);
+  document.body.appendChild(v);rest.forEach(e=>{e.inert=true});draw();
+  history.pushState({nv:1},'');addEventListener('popstate',shut);addEventListener('resize',fit);document.addEventListener('keydown',key,true);document.addEventListener('visibilitychange',vis);
+}
 function afterToday(){
+  const nt=$('#nt');if(nt){nwBindPhotos(nt);nt.onclick=e=>{const b=e.target.closest('button');if(b)nvOpen(nwSets().All,[...nt.children].indexOf(b),nt)}}
   const t=$('#nwTrack');if(NW.ro){NW.ro.disconnect();NW.ro=null}
   if(t){
     nwBindPhotos(t);
@@ -340,7 +377,7 @@ function afterToday(){
     t.onkeydown=e=>{const d={ArrowRight:1,ArrowLeft:-1}[e.key];if(!d)return;e.preventDefault();nwStop();const k=t.children[NW.at+d];nwGo(NW.at+d);if(k)k.focus({preventScroll:true})};
     t.onpointerdown=e=>{NW.moved=false;if(e.pointerType==='mouse'&&e.button===0)NW.drag={x:e.clientX,l:t.scrollLeft,i:NW.at,t}};
     t.addEventListener('click',e=>{const a=e.target.closest('.nw-s');if(!a)return;const i=[...t.children].indexOf(a);if(NW.moved){e.preventDefault();NW.moved=false}else if(i!==NW.at&&e.detail){e.preventDefault();nwStop();nwGo(i)}});
-    const place=()=>{const i=NW.at;t.scrollLeft=i*nwStep(t);NW.at=i;nwPaint(true)};place();
+    const place=()=>{if(!t.clientWidth)return;const i=NW.at;t.scrollLeft=i*nwStep(t);NW.at=i;nwPaint(true)};place();
     /* place again when the width changes, and when the stylesheet arrives after the first paint */
     if(window.ResizeObserver){const size=()=>t.clientWidth+':'+nwStep(t);let was=size();NW.ro=new ResizeObserver(()=>{if(size()!==was){was=size();place()}});NW.ro.observe(t);NW.ro.observe(t.children[0])}
     const seg=$('#nwSeg');if(seg)seg.onclick=e=>{const b=e.target.closest('button');if(!b||b.textContent===NW.f)return;NW.f=b.textContent;NW.at=0;[...seg.children].forEach(x=>x.setAttribute('aria-pressed',x===b));const l=nwSets()[NW.f];t.innerHTML=l.map(nwSlide).join('');$('#nwDots').innerHTML=nwDots(l);nwBindPhotos(t);t.scrollLeft=0;nwPaint(true)};
@@ -660,7 +697,7 @@ function vSettings(){
   <div class="switch"><div><strong>Welcome tour</strong><div class="muted sm">Replay the short intro to how Atelier works.</div></div><button class="btn sm" id="tour">Replay tour</button></div>
   <div class="switch"><div><strong>Update the app</strong><div class="muted sm">Not seeing the latest version, for example on a home-screen app? This reloads fresh files. Your progress stays.</div></div><button class="btn sm" id="upd">Refresh now</button></div>
   <div class="switch" style="border:0"><div><strong>Reset all progress</strong><div class="muted sm">Erases scores, notes and streak on this device.</div></div><button class="btn sm ghost danger" id="reset">Reset</button></div></div>
-  <p class="muted sm" style="margin-top:20px">Lessons are original write-ups of established design knowledge. Each links to the authoritative sources, which are worth reading in full.</p><p class="muted sm" style="margin-top:8px">App build 150 · ink + blue</p>`;
+  <p class="muted sm" style="margin-top:20px">Lessons are original write-ups of established design knowledge. Each links to the authoritative sources, which are worth reading in full.</p><p class="muted sm" style="margin-top:8px">App build 151 · ink + blue</p>`;
 }
 function afterSettings(){
   $('#upd').onclick=async()=>{toast('Updating…');try{if('serviceWorker' in navigator){const rs=await navigator.serviceWorker.getRegistrations();await Promise.all(rs.map(r=>r.unregister()))}if(window.caches){const ks=await caches.keys();await Promise.all(ks.map(k=>caches.delete(k)))}}catch(e){}setTimeout(()=>location.replace(location.pathname+'?r='+Date.now()+location.hash),500)};
