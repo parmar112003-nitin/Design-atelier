@@ -5,7 +5,7 @@ if(/[?&]demo\b/.test(location.search))try{Object.defineProperty(window,'localSto
 if(/[?&]still\b/.test(location.search))document.documentElement.classList.add('still');
 const PROTO=(/[?&]proto=(\w+)/.exec(location.search)||[])[1]||'a'; /* design A is the live design; ?proto=0 shows the previous one */
 try{if(localStorage.getItem('atelier.rail'))document.documentElement.classList.add('rail')}catch(e){}
-if(PROTO==='a'){document.documentElement.classList.add('protoA');[['link','stylesheet','css/proto-a.css?v=145']].forEach(([t,r,h])=>{const l=document.createElement(t);l.rel=r;l.href=h;document.head.appendChild(l)})}
+if(PROTO==='a'){document.documentElement.classList.add('protoA');[['link','stylesheet','css/proto-a.css?v=150']].forEach(([t,r,h])=>{const l=document.createElement(t);l.rel=r;l.href=h;document.head.appendChild(l)})}
 const CUR=window.DW_CURRICULUM, WEEKS=window.DW_WEEKS, TRACKS=window.DW_TRACKS, EX=window.DW_EXTRAS||{}, IL=window.DW_ILLUS||{};
 const TC={visual:'coral',cognition:'blue',research:'gold',interaction:'green',systems:'violet',access:'pink',ai:'cyan',service:'lime',product:'amber',theory:'clay'}; /* topic -> hue; the light and dark shades live in css/app.css */
 const CONTENT={};(window.DW_DAYS||[]).forEach(d=>{d.minutes=Math.max(6,Math.round(d.body.split(/\s+/).length/170)+3);d.extras=EX[d.day]||null;d.illus=(IL[d.day]||[]).map(x=>({...x,type:'illus'}));CONTENT[d.day]=d});
@@ -272,7 +272,7 @@ function nwSets(){
 const nwArt=id=>{const A=(window.DW_NEWSART||{})[id];return A?`<svg viewBox="0 0 400 300" preserveAspectRatio="xMidYMid meet" aria-hidden="true">${A()}</svg>`:''};
 const nwSlide=s=>`<a class="nw-s" draggable="false" href="${esc(s.url)}" target="_blank" rel="noopener" style="${artVars({a:s.hues[0],b:s.hues[1],c:s.hues[2],p:s.panel})}">${s.photo
   ?`<div class="nw-art nw-ph"><img draggable="false" data-id="${esc(s.id)}" src="img/news/${esc(s.photo.src)}" alt="${esc(s.photo.alt)}" style="object-position:${esc(s.photo.pos||'50% 50%')}"><small>Photo: ${esc(s.photo.by)}${s.photo.year?', '+esc(s.photo.year):''}</small></div>`
-  :`<div class="nw-art">${nwArt(s.id)}</div>`}<div class="nw-t"><span class="nw-k">${esc(s.topic)}</span><h2>${esc(s.title)}</h2><p>${esc(s.text)}</p><span class="nw-src">${esc(s.source)} · ${esc(nwWhen(s))}</span><span class="nw-read">Read story ${icon('ext',16)}</span></div></a>`;
+  :`<div class="nw-art">${nwArt(s.id)}</div>`}<div class="nw-t"><span class="nw-k">${esc(s.topic)}</span><h2>${esc(s.title)}</h2><p>${esc(s.text)}</p><span class="nw-src"><b class="nw-read">Read story ${icon('ext',16)}</b>${esc(s.source)} · ${esc(nwWhen(s))}</span></div></a>`;
 function vToday(){
   const done=doneCount(),cd=currentDay(),total=planTotal(),PW=planWeeks(),wi=Math.max(0,PW.findIndex(w=>w.ds.some(x=>x.day===cd)));
   const sets=nwSets(),dates=(window.DW_NEWS||[]).filter(s=>s.date).map(s=>nwAge(s.date)),fresh=dates.length&&Math.min(...dates)<=3;
@@ -314,9 +314,10 @@ const nwLoop=t=>{t.classList.add('fade');setTimeout(()=>{t.classList.remove('fad
 const nwStop=()=>{if(NW.play!=='stop')nwMode('stop')};
 document.addEventListener('visibilitychange',()=>nwHold('tab',document.hidden));
 /* the browser does the scrolling; this only fades the text, slows the picture a little and keeps the dots in step */
+/* a leaving card: the text holds its place (sticky, in the CSS) and fades fast, so it never runs into the edge */
 function nwPaint(force){
   NW.raf=0;const t=$('#nwTrack');if(!t)return;const n=t.children.length,p=t.scrollLeft/nwStep(t),end=n>1&&t.scrollLeft>2&&t.scrollLeft>=t.scrollWidth-t.clientWidth-2,i=end?n-1:Math.max(0,Math.min(n-1,Math.round(p)));
-  if(!nwCalm())[...t.children].forEach((e,k)=>{const o=end&&k===n-1?0:Math.max(-1,Math.min(1,k-p));e.style.setProperty('--o',Math.max(0,1-Math.abs(o)*1.5).toFixed(3));e.style.setProperty('--tx',(o*70).toFixed(1)+'px');e.style.setProperty('--ax',(o*-110).toFixed(1)+'px')});
+  if(!nwCalm())[...t.children].forEach((e,k)=>{const o=end&&k===n-1?0:Math.max(-1,Math.min(1,k-p));e.style.setProperty('--o',Math.max(0,1-Math.abs(o)*(o<0?3.5:1.5)).toFixed(3));e.style.setProperty('--tx',Math.max(0,o*70).toFixed(1)+'px');e.style.setProperty('--ax',(o*-110).toFixed(1)+'px')});
   if(i===NW.at&&force!==true)return;if(NW.touch&&i!==NW.at)nwStop();NW.at=i;
   [...$('#nwDots').children].forEach((b,k)=>k===i?b.setAttribute('aria-current','true'):b.removeAttribute('aria-current'));
   $('#nwPos').textContent=`Story ${i+1} of ${n}`;
@@ -659,7 +660,7 @@ function vSettings(){
   <div class="switch"><div><strong>Welcome tour</strong><div class="muted sm">Replay the short intro to how Atelier works.</div></div><button class="btn sm" id="tour">Replay tour</button></div>
   <div class="switch"><div><strong>Update the app</strong><div class="muted sm">Not seeing the latest version, for example on a home-screen app? This reloads fresh files. Your progress stays.</div></div><button class="btn sm" id="upd">Refresh now</button></div>
   <div class="switch" style="border:0"><div><strong>Reset all progress</strong><div class="muted sm">Erases scores, notes and streak on this device.</div></div><button class="btn sm ghost danger" id="reset">Reset</button></div></div>
-  <p class="muted sm" style="margin-top:20px">Lessons are original write-ups of established design knowledge. Each links to the authoritative sources, which are worth reading in full.</p><p class="muted sm" style="margin-top:8px">App build 145 · ink + blue</p>`;
+  <p class="muted sm" style="margin-top:20px">Lessons are original write-ups of established design knowledge. Each links to the authoritative sources, which are worth reading in full.</p><p class="muted sm" style="margin-top:8px">App build 150 · ink + blue</p>`;
 }
 function afterSettings(){
   $('#upd').onclick=async()=>{toast('Updating…');try{if('serviceWorker' in navigator){const rs=await navigator.serviceWorker.getRegistrations();await Promise.all(rs.map(r=>r.unregister()))}if(window.caches){const ks=await caches.keys();await Promise.all(ks.map(k=>caches.delete(k)))}}catch(e){}setTimeout(()=>location.replace(location.pathname+'?r='+Date.now()+location.hash),500)};
